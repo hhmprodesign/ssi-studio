@@ -1,0 +1,80 @@
+[
+ {
+  "i": 1,
+  "start": 0.3,
+  "end": 1.7,
+  "screen": "Kya aap jaante hain?"
+ },
+ {
+  "i": 2,
+  "start": 1.9,
+  "end": 4.88,
+  "screen": "Bharat ka SABSE LAMBA border kiske saath hai?"
+ },
+ {
+  "i": 3,
+  "start": 5.28,
+  "end": 6.19,
+  "screen": "CHINA?"
+ },
+ {
+  "i": 4,
+  "start": 6.54,
+  "end": 7.86,
+  "screen": "PAKISTAN?"
+ },
+ {
+  "i": 5,
+  "start": 8.21,
+  "end": 9.03,
+  "screen": "NAHI!"
+ },
+ {
+  "i": 6,
+  "start": 9.78,
+  "end": 11.03,
+  "screen": "BANGLADESH!"
+ },
+ {
+  "i": 7,
+  "start": 11.38,
+  "end": 15.96,
+  "screen": "4,096.7 km · 7 padosi deshon mein sabse lamba"
+ },
+ {
+  "i": 8,
+  "start": 16.21,
+  "end": 21.21,
+  "screen": "5 rajya: West Bengal 2,216.7 · Tripura 856 · Meghalaya 443 · Mizoram 318 · Assam 263"
+ },
+ {
+  "i": 9,
+  "start": 21.46,
+  "end": 24.71,
+  "screen": "2nd China 3,488 km · 3rd Pakistan 3,323 km"
+ },
+ {
+  "i": 10,
+  "start": 24.96,
+  "end": 33.15,
+  "screen": "Sabse CHHOTA: Bhutan nahi… AFGHANISTAN! 106 km · Ladakh (MHA)"
+ },
+ {
+  "i": 11,
+  "start": 33.4,
+  "end": 35.62,
+  "screen": "Bhutan 699 km = 2nd sabse chhota"
+ },
+ {
+  "i": 12,
+  "start": 35.87,
+  "end": 41.22,
+  "screen": "Exam Q: India ki kul zameeni seema kitni hai? A 7,516.6 B 15,106.7 C 12,000 D 4,096.7 km · Comment your answer!"
+ },
+ {
+  "i": 13,
+  "start": 41.47,
+  "end": 43.53,
+  "screen": "Follow @thesmartstudyindia"
+ }
+]

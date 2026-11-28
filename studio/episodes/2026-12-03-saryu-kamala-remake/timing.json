@@ -1,0 +1,44 @@
+[
+ {
+  "i": 1,
+  "start": 0.3,
+  "end": 4.25,
+  "screen": "INDIA → NEPAL · na flight, na bus · ab seedhi TRAIN!"
+ },
+ {
+  "i": 2,
+  "start": 4.65,
+  "end": 11.6,
+  "screen": "SARYU-KAMALA EXPRESS · India ke Ayodhya → Nepal ke Janakpur Dham · 604 km · ~19 ghante"
+ },
+ {
+  "i": 3,
+  "start": 11.85,
+  "end": 19.85,
+  "screen": "EXAM POINT · Jaynagar–Kurtha · 1st broad gauge passenger link India–Nepal · 2022"
+ },
+ {
+  "i": 4,
+  "start": 20.1,
+  "end": 25.82,
+  "screen": "India ke Jaynagar → 3 km → BORDER → Inarwa (Nepal ka pehla station)"
+ },
+ {
+  "i": 5,
+  "start": 26.07,
+  "end": 32.99,
+  "screen": "VISA ✗ · 1950 India–Nepal Treaty of Peace & Friendship"
+ },
+ {
+  "i": 6,
+  "start": 33.24,
+  "end": 40.16,
+  "screen": "Exam Q: Nepal ki seema India ke kitne rajyon se lagti hai? A 4 B 5 C 6 D 7 · Comment your answer!"
+ },
+ {
+  "i": 7,
+  "start": 40.41,
+  "end": 42.88,
+  "screen": "Follow @thesmartstudyindia"
+ }
+]

@@ -1,0 +1,204 @@
+# Studio render: one story → the 9:16 Short and the 16:9 YouTube video (studio/build.py + studio/scenes.py).
+#   - Runs only on studio-* branches when an episode's render_request.json changes, or by hand (Actions → Run workflow).
+#   - Moved from the private ca-agent repo to this public repo (29 Nov 2026) so Actions minutes are free.
+#   - Blender train shots are shared assets (studio/assets/b3d). Only shots that are missing get rendered (once per
+#     shot and aspect, in parallel chunks) and are committed back, so a normal episode is just two video jobs.
+#   - Videos + review sheets are attached to the run as artifacts (kept 7 days); nothing large is committed.
+# render_request.json: {"cuts": ["short", "long"]}
+name: Studio render
+on:
+  push:
+    branches: ["studio-*"]
+    paths: ["studio/episodes/*/render_request.json"]
+  workflow_dispatch:
+    inputs:
+      episode:
+        description: "Episode folder under studio/episodes (e.g. 2026-12-06-vivek-express)"
+        required: true
+      cuts:
+        description: "short, long or both"
+        required: true
+        default: "both"
+permissions:
+  contents: write
+concurrency: { group: "studio-render-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      episode: ${{ steps.p.outputs.episode }}
+      cuts: ${{ steps.p.outputs.cuts }}
+      shots: ${{ steps.p.outputs.shots }}
+      parts: ${{ steps.p.outputs.parts }}
+      need_shots: ${{ steps.p.outputs.need_shots }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - id: p
+        env:
+          IN_EP: ${{ inputs.episode }}
+          IN_CUTS: ${{ inputs.cuts }}
+        run: |
+          if [ -n "$IN_EP" ]; then
+            EP="$IN_EP"; C="$IN_CUTS"
+          else
+            F=$(git diff --name-only HEAD~1 HEAD | grep 'studio/episodes/.*/render_request.json' | head -1)
+            EP=$(basename "$(dirname "$F")")
+            C=$(python -c "import json,sys; c=json.load(open(sys.argv[1])).get('cuts',['short','long']); print('both' if len(c)>1 else c[0])" "$F")
+          fi
+          [ -d "studio/episodes/$EP" ] || { echo "no episode $EP"; exit 1; }
+          case "$C" in both) CJ='["short","long"]';; short) CJ='["short"]';; long) CJ='["long"]';; *) echo "bad cuts $C"; exit 1;; esac
+          # long cut → 3 parallel slices, Short → 1 (2-core runners: wall time, not minutes, is what this saves)
+          PARTS=$(python -c "import json,sys; c=json.loads(sys.argv[1]); print(json.dumps([{'cut':x,'k':k,'n':(3 if x=='long' else 1)} for x in c for k in range(3 if x=='long' else 1)]))" "$CJ")
+          echo "parts=$PARTS" >> $GITHUB_OUTPUT
+          SH=$(python studio/build.py "$EP" --plan)
+          echo "plan: $EP $CJ $SH"
+          echo "episode=$EP" >> $GITHUB_OUTPUT
+          echo "cuts=$CJ" >> $GITHUB_OUTPUT
+          echo "shots=$SH" >> $GITHUB_OUTPUT
+          [ "$SH" = "[]" ] && echo "need_shots=false" >> $GITHUB_OUTPUT || echo "need_shots=true" >> $GITHUB_OUTPUT
+
+  # Missing Blender shots, in parallel chunks (rare: once per shot and aspect)
+  blender:
+    needs: plan
+    if: needs.plan.outputs.need_shots == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(needs.plan.outputs.shots) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install bpy
+      - name: Render
+        env: { ASP: "${{ matrix.job.aspect }}" }
+        run: python studio/blender_train.py ${{ matrix.job.args }} --pct 50 --samples 8 --out "b3d/${ASP/:/x}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: b3d-${{ matrix.job.id }}
+          path: b3d/
+          retention-days: 2
+
+  assemble:
+    needs: [plan, blender]
+    if: needs.plan.outputs.need_shots == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "b3d-*", merge-multiple: true, path: b3d/ }
+      - name: Frames → shared asset clips
+        env:
+          SHOTS: ${{ needs.plan.outputs.shots }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          python3 - <<'EOF'
+          import json, os, subprocess, shutil, glob
+          done = set()
+          for j in json.loads(os.environ["SHOTS"]):
+              if j["shot"] == "sprites":
+                  os.makedirs("studio/assets/b3d/sprites", exist_ok=True)
+                  for f in glob.glob("b3d/*/sprites/*.png"):
+                      shutil.copy(f, "studio/assets/b3d/sprites/")
+                  continue
+              key = (j["shot"], j["aspect"])
+              if key in done:
+                  continue
+              done.add(key)
+              base = j["shot"].split("-")[0]
+              tag = j["aspect"].replace(":", "x")
+              d = f"studio/assets/b3d/{tag}"; os.makedirs(d, exist_ok=True)
+              # blender_train writes b3d/<9x16|16x9>/<base>/NNNN.png; chunks of one shot+aspect share that folder
+              subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", "30", "-i", f"b3d/{tag}/{base}/%04d.png", "-c:v", "libx264",
+                              "-preset", "slow", "-crf", "16", "-pix_fmt", "yuv420p", f"{d}/{j['shot']}.mp4"], check=True)
+          EOF
+      - name: Commit assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add studio/assets/b3d
+          git commit -m "studio: Blender shot assets [skip ci]" || exit 0
+          git pull --rebase -q && git push
+
+  video:
+    needs: [plan, blender, assemble]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.assemble.result != 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.plan.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.ref_name }}" }          # includes assets committed by 'assemble'
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - name: Setup
+        env: { STUDIO_NO_KOKORO: "1" }
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          bash studio/setup.sh
+      - name: Render slice (+ review sheet on the first slice)
+        env:
+          EP: ${{ needs.plan.outputs.episode }}
+          CUT: ${{ matrix.part.cut }}
+        run: |
+          [ "${{ matrix.part.k }}" = "0" ] && python studio/build.py "$EP" --cut $CUT --sheet
+          python studio/build.py "$EP" --cut $CUT --part ${{ matrix.part.k }}/${{ matrix.part.n }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.part.cut }}-${{ matrix.part.k }}
+          path: |
+            studio/episodes/${{ needs.plan.outputs.episode }}/out/${{ matrix.part.cut }}/part*.mp4
+            studio/episodes/${{ needs.plan.outputs.episode }}/out/${{ matrix.part.cut }}/sheet.jpg
+          retention-days: 1
+
+  join:
+    needs: [plan, video]
+    if: ${{ !cancelled() && needs.video.result == 'success' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cut: ${{ fromJSON(needs.plan.outputs.cuts) }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.ref_name }}" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - name: Setup
+        env: { STUDIO_NO_KOKORO: "1" }
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          bash studio/setup.sh
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-${{ matrix.cut }}-*
+          merge-multiple: true
+          path: studio/episodes/${{ needs.plan.outputs.episode }}/out/${{ matrix.cut }}/
+      - name: Join slices + voice
+        run: python studio/build.py "${{ needs.plan.outputs.episode }}" --cut ${{ matrix.cut }} --join
+      - name: Commit review sheet (small JPG, so the sheet can be checked from chat)
+        env:
+          EP: ${{ needs.plan.outputs.episode }}
+        run: |
+          D=studio/episodes/$EP/review; mkdir -p $D
+          cp studio/episodes/$EP/out/${{ matrix.cut }}/sheet.jpg $D/${{ matrix.cut }}-sheet.jpg
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add $D
+          git commit -m "studio: review sheet ${{ matrix.cut }} [skip ci]" || exit 0
+          for i in 1 2 3 4; do git pull --rebase -q && git push && break; sleep $((i * 5)); done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ needs.plan.outputs.episode }}-${{ matrix.cut }}
+          path: |
+            studio/episodes/${{ needs.plan.outputs.episode }}/out/${{ matrix.cut }}/*-${{ matrix.cut }}.mp4
+            studio/episodes/${{ needs.plan.outputs.episode }}/out/${{ matrix.cut }}/sheet.jpg
+          retention-days: 7

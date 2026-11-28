@@ -1,0 +1,13 @@
+.cache/
+**/out/
+__pycache__/
+*.mp4
+*.wav
+*.mp3
+
+# Parler voice clips made on GitHub (studio-voice.yml) must be committed
+!episodes/*/voice/
+!episodes/*/voice/*.wav
+
+# Shared Blender train shots (studio-render.yml) must be committed
+!assets/b3d/**/*.mp4
