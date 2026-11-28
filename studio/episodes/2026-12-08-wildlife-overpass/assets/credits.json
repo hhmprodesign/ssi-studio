@@ -1,0 +1,44 @@
+[
+ {
+  "file": "tiger.jpg",
+  "animal": "tiger",
+  "title": "File:A tiger in Ranthambore National Park (2016).jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Prasanna Subramanian",
+  "date": "2016-04-16 07:30:39",
+  "desc": "This image was made at the Ranthambhore National Park, Rajasthan. An unforgettable morning this, with his majesty deciding to abruptly get up from his waterhole throne and walk behind us for a good 20 mins.. we did notice a deep gash on his left front foot, likely to have been caused by a territoria",
+  "size": [
+   1230,
+   1800
+  ],
+  "page": "https://commons.wikimedia.org/wiki/File:A_tiger_in_Ranthambore_National_Park_(2016).jpg"
+ },
+ {
+  "file": "bear.jpg",
+  "animal": "bear",
+  "title": "File:077 Sloth bear in Ranthambore National Park Photo by Giles Laurent.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Giles Laurent",
+  "date": "2023-03-17 14:36:11",
+  "desc": "Sloth bear in Ranthambore National Park, India",
+  "size": [
+   6946,
+   4631
+  ],
+  "page": "https://commons.wikimedia.org/wiki/File:077_Sloth_bear_in_Ranthambore_National_Park_Photo_by_Giles_Laurent.jpg"
+ },
+ {
+  "file": "mhtr_sign.jpg",
+  "animal": "mukundra",
+  "title": "File:Tiger 🐅 Reserve 01.jpg",
+  "license": "CC BY 4.0",
+  "artist": "Varnika Trivedi",
+  "date": "Tue, 29th July 2025",
+  "desc": "MUKUNDRA HILLS TIGER RESERVE :-&gt; is the third largest tiger reserve in Rajasthan, India declared in 2013 it was established by the Rajasthan government in collaboration with the National Tiger Conservation Authority (NTCA)",
+  "size": [
+   960,
+   1280
+  ],
+  "page": "https://commons.wikimedia.org/wiki/File:Tiger_%F0%9F%90%85_Reserve_01.jpg"
+ }
+]
