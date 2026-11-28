@@ -35,6 +35,17 @@ def shots_of(story_path):
     return sorted(set(re.findall(r'\(\s*"blender"\s*,\s*"([^"]+)"', txt)))
 
 
+def shots_for_cut(story_path, lines):
+    """Blender shots a cut needs: a scene ("blender", shot, LINE, …) is used only if LINE is in that cut."""
+    import re
+    txt = open(story_path).read()
+    out = set()
+    for sh, ln in re.findall(r'\(\s*"blender"\s*,\s*"([^"]+)"\s*,\s*(\d+|None)', txt):
+        if ln == "None" or int(ln) in lines:
+            out.add(sh)
+    return sorted(out)
+
+
 def main():
     a = sys.argv[1:]
     ep = a[0]
@@ -45,17 +56,27 @@ def main():
         need = []
         for cut in script.CUTS:
             asp = ASPECT_OF[cut]
-            for sh in shots_of(os.path.join(ep, "story.py")):
+            for sh in shots_for_cut(os.path.join(ep, "story.py"), set(script.CUTS[cut])):
                 if not os.path.exists(os.path.join(HERE, "assets", "b3d", tag(asp), sh + ".mp4")):
                     need.append({"shot": sh, "aspect": asp})
         if not os.path.exists(os.path.join(HERE, "assets", "b3d", "sprites", "coach_47.png")):
             need.append({"shot": "sprites", "aspect": "9:16"})
         uniq = sorted({(d["shot"], d["aspect"]) for d in need})
+        # an episode can bring its own Blender scene: episodes/<ep>/blender.json {"script": "...py", "frames": {shot: n}}
+        bj = os.path.join(ep, "blender.json")
+        own = json.load(open(bj)) if os.path.exists(bj) else {"frames": {}}
+        own_script = os.path.relpath(os.path.join(ep, own.get("script", "")), os.path.dirname(HERE)) if own["frames"] else None
         jobs = []                                   # split every missing shot into frame chunks for parallel runners
         for sh, asp in uniq:
             if sh == "sprites":
                 jobs += [{"id": f"sprites-{y0}", "shot": "sprites", "aspect": asp, "args": f"sprites --yaw {y0} {y0 + 15}"}
                          for y0 in (0, 16, 32)]
+                continue
+            if sh in own["frames"]:
+                n = own["frames"][sh]
+                for f0 in range(1, n + 1, CHUNK):
+                    jobs.append({"id": f"{sh}-{tag(asp)}-{f0:03d}", "shot": sh, "aspect": asp, "script": own_script,
+                                 "args": f"{sh} --aspect {asp} --frames {f0} {min(n, f0 + CHUNK - 1)}"})
                 continue
             base, _, pillar = sh.partition("-")
             n = FRAMES[base]

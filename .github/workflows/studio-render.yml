@@ -3,6 +3,7 @@
 #   - Moved from the private ca-agent repo to this public repo (29 Nov 2026) so Actions minutes are free.
 #   - Blender train shots are shared assets (studio/assets/b3d). Only shots that are missing get rendered (once per
 #     shot and aspect, in parallel chunks) and are committed back, so a normal episode is just two video jobs.
+#   - An episode can bring its own Blender scene (episodes/<ep>/blender.json → script + frames per shot).
 #   - Videos + review sheets are attached to the run as artifacts (kept 7 days); nothing large is committed.
 # render_request.json: {"cuts": ["short", "long"]}
 name: Studio render
@@ -77,7 +78,7 @@ jobs:
       - run: pip install bpy
       - name: Render
         env: { ASP: "${{ matrix.job.aspect }}" }
-        run: python studio/blender_train.py ${{ matrix.job.args }} --pct 50 --samples 8 --out "b3d/${ASP/:/x}"
+        run: python ${{ matrix.job.script || 'studio/blender_train.py' }} ${{ matrix.job.args }} --pct 50 --samples 8 --out "b3d/${ASP/:/x}"
       - uses: actions/upload-artifact@v4
         with:
           name: b3d-${{ matrix.job.id }}
