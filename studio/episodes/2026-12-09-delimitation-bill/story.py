@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw
 from scenes import *          # noqa: F401,F403
 
 ROUTE, HIGHLIGHT, BORDERS, ZOOMS = [], {}, [], []
-END_CREDIT = ("Sources: PRS Legislative Research · AIR · DD News · Indian Express · Lok Sabha (17 Apr 2026) · "
+END_CREDIT = ("Photos: PIB (2023) · Sources: PRS Legislative Research · AIR · DD News · Indian Express · Lok Sabha (17 Apr 2026) · "
               "Map: Natural Earth (India's official view)")
 SRC_BILL = "Source: AIR / DD News (Nov 2026) · PRS Legislative Research"
 SRC_MAP = "Seats: Union Govt proposal (via Indian Express, PRS) · Map: India's official boundary (Natural Earth)"
@@ -72,6 +72,33 @@ def hemi(n, women=0, label=None, sub=None, grow=1.2, dim=1.0):
     return fn
 
 
+# ── real PIB photos of the Lok Sabha (album 141835, 27 May 2023), always moving (slow zoom + pan) ──
+PH_TOP, PH_FRONT, PH_SIDE, PH_AIR = "pib_ls_132695.jpg", "pib_ls_132689.jpg", "pib_ls_132687.jpg", "pib_ls_132672.jpg"
+PIB = "Photo: PIB (2023)"
+
+
+def _crop(im, cw, ch, z, px, py):
+    sw = min(im.width, im.height * cw / ch) / max(z, 1.0); sh = sw * ch / cw
+    x0 = min(max(px * im.width - sw / 2, 0), im.width - sw); y0 = min(max(py * im.height - sh / 2, 0), im.height - sh)
+    return im.resize((cw, ch), Image.BICUBIC, box=(x0, y0, x0 + sw, y0 + sh))
+
+
+def kb(file, z=(1.04, 1.22), px=(0.45, 0.55), py=(0.5, 0.5), dark=140, dur=7.0, card=None):
+    """Ken Burns photo: full-bleed (default), or in 9:16 `card=(cx, cy, w, h)` = blurred copy + moving photo card."""
+    def fn(img, t, k, t0):
+        q = ease(max(0.0, min(1.0, (t - t0 + 0.3) / dur)))
+        zz, xx, yy = lerp(z[0], z[1], q), lerp(px[0], px[1], q), lerp(py[0], py[1], q)
+        im = photo(file)
+        if card and not WIDE:
+            bg = blurred_bg(file, 0.55).copy(); bg.putalpha(int(255 * k)); img.alpha_composite(bg)
+            cx, cy, cw, ch = card
+            put(img, photo_card(file, cw, ch, zz, xx, yy), cx, cy + (1 - k) * 40, k)
+            return
+        pic = _crop(im, W, H, zz, xx, yy).convert("RGBA"); pic.putalpha(int(255 * k)); img.alpha_composite(pic)
+        img.alpha_composite(Image.new("RGBA", (W, H), DEEP + (int(dark * k),)))
+    return fn
+
+
 def votes(img, t, k, t0):
     """April 2026 division: 298 ayes, 230 noes, needed 352 (2/3 of 528)."""
     x0, y0, wmax, gap = (300, 420, 1250, 200) if WIDE else (110, 900, 820, 240)
@@ -107,18 +134,19 @@ BIG_STATES = [("Uttar Pradesh", ORANGE), ("Maharashtra", CYAN), ("West Bengal", 
 SCENES = [
     # 1 — hook: today's 543 seats
     scene(1, ("color",), items=[
+        custom(0.0, kb(PH_TOP, (1.0, 1.25), (0.5, 0.5), (0.62, 0.55), 190, 5.0)),
         big(1, "Aapke state ke {y}MP 50%", "top", 90),
         big((1, 1), "badhne wale hain… {o}KAISE?", "top2", 76),
         custom((1, 0, 0.2), hemi(543, label="543", sub="Lok Sabha · aaj")),
-    ], src="Lok Sabha: 543 elected seats"),
+    ], src="Lok Sabha: 543 elected seats · " + PIB),
     # 2–4 — the bill
     scene(2, ("color",), items=[
-        custom(0.0, hemi(543, grow=0.01, dim=0.35)),
+        custom(0.0, kb(PH_AIR, (1.0, 1.2), (0.42, 0.55), (0.45, 0.5), 120, 9.0, card=(540, 1450, 960, 540))),
         stamp([2, 3], "SPECIAL SESSION", YELLOW, "top", 900, 180),
-        date([(2, 1), (3, 1)], "SANSAD", "30 NOV", "– 3 DEC 2026", ORANGE, P((620, 640), (540, 760)), 1.0),
-        tag([4, (3, 1, 1.0)], "CONSTITUTION AMENDMENT BILL", "132nd", "2026", CYAN, P((1300, 640), (540, 1050))),
-        pill([(4, 1), (3, 1, 2.2)], "Abhi sirf PESH hoga — kanoon nahi", P((960, 980), (540, 1700)), 46, WHITE),
-    ], src=SRC_BILL),
+        date([(2, 1), (3, 1)], "SANSAD", "30 NOV", "– 3 DEC 2026", ORANGE, P((620, 640), (540, 690)), 1.0),
+        tag([4, (3, 1, 1.0)], "CONSTITUTION AMENDMENT BILL", "132nd", "2026", CYAN, P((1300, 640), (540, 985))),
+        pill([(4, 1), (3, 1, 2.2)], "Abhi sirf PESH hoga — kanoon nahi", P((960, 980), (540, 1110)), 46, WHITE),
+    ], src=SRC_BILL + " · " + PIB),
     # 5–7 — every state ×1.5 on the map
     scene(5, "map", cam=[(0.0, QV), (1.0, QV2)], items=[
         *[fill((5, 0, 0.12 * i), s, c) for i, (s, c) in enumerate(BIG_STATES)],
@@ -137,12 +165,13 @@ SCENES = [
     ], src="Source: DD News · Insights (132nd Amendment Bill, Art. 170)"),
     # 9–11 — the real reason: women's reservation
     scene(9, ("color",), items=[
+        custom(0.0, kb(PH_FRONT, (1.08, 1.3), (0.38, 0.62), (0.55, 0.5), 160, 8.0)),
         stamp([9, 11], "MAHILA AARAKSHAN", ORANGE, "top", 940, 190),
         big([10, (11, 1)], "{y}Nari Shakti Vandan Adhiniyam", "top2", 64),
         tag([(10, 1), (11, 1, 0.6)], "CONSTITUTION AMENDMENT", "106th", "2023", VIOLET, P((960, 380), (540, 700))),
         count([(10, 1, 0.6), (11, 1, 1.0)], 33, "{:,.0f}% seats", P((960, 640), (540, 960)), 120, ORANGE),
         pill([(10, 1, 1.2), (11, 1, 1.6)], "Lok Sabha + Vidhan Sabha", "bottom2", 56, WHITE),
-    ], src=SRC_WOMEN),
+    ], src=SRC_WOMEN + " · " + PIB),
     # 12–17 — 1 in 3 seats; today only 74
     scene(12, ("color",), items=[
         big([12, 14], "Har {o}3 mein se 1{/} seat — mahila", "top", 72, until=[15, 16]),
@@ -165,11 +194,12 @@ SCENES = [
     ], src="Source: 106th Amendment Act, 2023 · LiveLaw · Insights (132nd Amendment Bill)"),
     # 23–25 — April 2026 defeat; still only a proposal
     scene(23, ("color",), items=[
+        custom(0.0, kb(PH_SIDE, (1.0, 1.2), (0.6, 0.4), (0.6, 0.55), 175, 8.0)),
         big([23, 24], "{y}APRIL 2026{/} — aisa bill FAIL", "top", 70),
         custom([(23, 0, 0.3), (24, 0, 0.3)], votes),
         stamp([(23, 1), (24, 0, 1.6)], "54 VOTE KAM", RED, P((960, 900), (540, 1500)), 620, 160),
         pill([25, (24, 4)], "Abhi sirf PRASTAV — 2/3 majority chahiye", P((960, 1010), (540, 1700)), 46, WHITE),
-    ], src=SRC_VOTE),
+    ], src=SRC_VOTE + " · " + PIB),
     # 26–29 — exam question (+ answer in the long cut) and the end card
     scene(26, "map", dim=90, cam=[(0.0, QV), (1.0, QV2)], items=[
         quiz([26, 27], "Lok Sabha seats ka freeze 2026 tak", "kis Amendment ne badhaya?",
