@@ -40,6 +40,25 @@ Poora video channel par.
 Ye Bridge Insaano Ke Liye Nahi Bana! 🐅 Delhi–Mumbai Expressway ke Wildlife Overpass + Mukundra Tunnel | Exam Points
 ```
 
+## YouTube A/B test — title options (long video)
+
+```
+Ye Bridge Insaano Ke Liye NAHI Bana! 🐅 Delhi–Mumbai Expressway ke Wildlife Overpass
+```
+
+```
+Upar Jungle, Neeche 8-Lane Expressway! 🌳 Ranthambore ke 5 Animal Bridges | Exam Points
+```
+
+```
+Tiger Ke Liye Expressway Zameen Ke Neeche! 🐅 5 Overpass + 4.9 km Mukundra Tunnel Explained
+```
+
+## YouTube A/B test — thumbnails
+
+- `thumbnails/thumb_A.jpg` — aerial: forest land bridge swallowing the expressway · "INSAANO KE LIYE NAHI!"
+- `thumbnails/thumb_B.jpg` — road level at the portal: "UPAR JUNGLE / NEECHE EXPRESSWAY" + real tiger photo
+
 ## YouTube long — description
 
 ```
