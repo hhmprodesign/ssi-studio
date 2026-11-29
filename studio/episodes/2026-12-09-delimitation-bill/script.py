@@ -51,6 +51,8 @@ PARLER = [
  "याद रखिए, अप्रैल में ऐसा बिल चौवन वोट से गिर गया था… अभी ये सिर्फ़ प्रस्ताव है।",              # 30
  "कमेंट योर आन्सर!",                                                                         # 31 short
  "फ़ॉलो, द स्मार्ट स्टडी इंडिया!",                                                             # 32 short
+ "प्रस्ताव है कि हर राज्य की लोकसभा सीटें डेढ़ गुना हो जाएं।",                                 # 33 short: = line 4 voice, merged screen
+ "एग्ज़ाम क्वेश्चन! लोकसभा सीटों का फ्रीज़, दो हज़ार छब्बीस तक, किस संशोधन ने बढ़ाया?",          # 34 short quiz, options only on screen
 ]
 SCREEN = [
  "Aapke state ke MP 50% badhne wale hain… KAISE?",
@@ -85,10 +87,13 @@ SCREEN = [
  "⚠️ April mein 54 vote se FAIL · Abhi sirf PRASTAV",
  "Comment your answer!",
  "Follow @thesmartstudyindia",
+ "Har state ki seats ×1.5 → 543 se ~816",
+ "Exam Q: Lok Sabha seats ka freeze 2026 tak kis Amendment ne badhaya? A 42nd B 84th C 91st D 106th",
 ]
 assert len(SCREEN) == len(PARLER)
 LINES = list(zip(SCREEN, PARLER))
 GAPS = {1: 0.5, 3: 0.3, 7: 0.4, 8: 0.3, 16: 0.4, 19: 0.4, 20: 5.6, 21: 0.4}
-GAPS_SHORT = {1: 0.4, 20: 0.3, 31: 0.6}
-CUTS = {"short": [1, 23, 4, 24, 6, 25, 26, 27, 28, 29, 30, 20, 31, 32],
+GAPS_SHORT = {1: 0.4, 34: 0.3, 31: 0.6}
+# Short trimmed 30 Nov 2026 (Harsh): dropped UP/Bihar/Kerala + Target 2029, merged 543→816 into ×1.5, quiz options not read.
+CUTS = {"short": [1, 23, 33, 25, 26, 27, 28, 30, 34, 31, 32],
         "long": list(range(1, 23))}
