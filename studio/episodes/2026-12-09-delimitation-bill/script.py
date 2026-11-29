@@ -1,4 +1,5 @@
 # Delimitation / Constitution (132nd Amendment) Bill, 2026 — explainer of a bill that is GOING TO BE INTRODUCED
+# Voice: re-run after HF_TOKEN was added to ssi-studio (30 Nov 2026).
 # (special Lok Sabha sitting 30 Nov – 3 Dec 2026). Framed as "prastav", not law (Harsh, 30 Nov 2026).
 # Hook "Aapke state ke MP 50% badhne wale hain… kaise?" + Parvati voice picked by Harsh 30 Nov 2026.
 # One story → Short (9:16) + YouTube (16:9). Facts only, no parties / sides.
