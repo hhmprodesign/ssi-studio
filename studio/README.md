@@ -22,7 +22,8 @@ studio/episodes/YYYY-MM-DD-topic/
   make_vo.py    # voice-over (Kokoro hm_omega) -> out/voiceover.wav + timing.json
   render.py     # map, animations, captions, quiz card, end card -> out/<name>.mp4
   timing.json   # when each line is spoken (made by make_vo.py, used by render.py)
-  captions.md   # Instagram + YouTube captions, title, tags, pinned answer, credits (ready to copy)
+  captions.md   # Instagram + YouTube captions, 2–3 A/B title options, tags, pinned answer, credits (ready to copy)
+  thumbnails/   # thumb_A.jpg + thumb_B.jpg (1280×720) for YouTube A/B testing
 ```
 
 Voices (saved presets in `voices.py`, approved 20 Nov 2026):
@@ -101,6 +102,7 @@ Frames go to `out/b3d/` (git-ignored) and `render.py` composites them. ~15 s per
 - Safe area: tall phones crop ~100 px off each side; keep text inside the middle 860 px (`mapkit.fit`, `mapkit.SAFE_W`); logo at top centre (`mapkit.LOGO_POS`).
 - Length: 30–45 seconds.
 - Captions: every finished episode gets a `captions.md` (Instagram caption, YouTube title + description, tags, next-day pinned answer, photo credits), each in its own code block for one-tap copying. Add it in the same PR as the episode.
+- YouTube A/B testing (Harsh, 29 Nov 2026 — every studio video and every compilation): `captions.md` also lists 2–3 title options, and the episode gets 2 thumbnails in `thumbnails/` (`thumb_A.jpg`, `thumb_B.jpg`, 1280×720, each a different angle — e.g. the 3D hero shot vs a real photo). Render thumbnail backgrounds as full-HD stills, not frames from the 50 % shot clips.
 - Real photos: only government (PIB, ministries) or public-domain / CC BY sources; credit on screen with the year; say "during construction" etc. when true. Small photos: AI-upscale 4x with `python studio/upscale.py`, then use full-screen with camera moves (`photo_full_scene` in the Chenab episode).
 - Audio: voice-over only — no sound effects. Music is added in the Instagram / YouTube app.
 - Brand: navy + orange, accents yellow / cyan / red, TSSI logo in the corner, white end card with the full logo.
