@@ -18,7 +18,7 @@
 # Lines in story order (30 Nov 2026) so scenes.py can own them by number; Short variants sit next to their long twins.
 PARLER = [
  'आज लोकसभा में पेश होने वाला… सबसे बड़ा बिल!',   # 1 both
- 'संसद के विशेष सत्र में एक बड़ा बिल पेश होने वाला है।',   # 2 long
+ 'संविधान का एक सौ बत्तीसवां संशोधन… आज से शुरू विशेष सत्र में।',   # 2 long
  'संसद के विशेष सत्र में एक बड़ा संविधान संशोधन बिल पेश होने वाला है।',   # 3 short
  'संविधान का एक सौ बत्तीसवां संशोधन विधेयक।',   # 4 long
  'प्रस्ताव है कि हर राज्य की लोकसभा सीटें डेढ़ गुना हो जाएं।',   # 5 both
@@ -51,7 +51,7 @@ PARLER = [
 ]
 SCREEN = [
  'AAJ Lok Sabha mein pesh hone wala… SABSE BADA BILL!',
- 'Special Session: 30 Nov – 3 Dec',
+ '132nd Amendment Bill · Special Session aaj se',
  'Special Session (30 Nov–3 Dec) · 132nd Amendment Bill',
  '132nd Constitution Amendment Bill, 2026',
  'Har state ki Lok Sabha seats ×1.5',
@@ -87,5 +87,6 @@ LINES = list(zip(SCREEN, PARLER))
 GAPS = {1: 0.5, 4: 0.3, 8: 0.4, 9: 0.3, 21: 0.4, 25: 0.4, 26: 5.6, 29: 0.4}
 GAPS_SHORT = {1: 0.4, 27: 0.3, 28: 0.6}
 # Short trimmed 30 Nov 2026 (Harsh): dropped UP/Bihar/Kerala + Target 2029, merged 543→816 into ×1.5 (screen only), quiz options not read.
-CUTS = {"short": [1, 3, 5, 11, 14, 16, 20, 24, 27, 28, 31],
-        "long": [1, 2, 4, 5, 6, 7, 8, 9, 10, 12, 13, 15, 17, 18, 19, 21, 22, 23, 25, 26, 29, 30]}
+# 30 Nov 2026: line 2 rewritten (no repeat of the new hook) and used in both cuts; line 3 (Short) and 4 (YouTube) dropped.
+CUTS = {"short": [1, 2, 5, 11, 14, 16, 20, 24, 27, 28, 31],
+        "long": [1, 2, 5, 6, 7, 8, 9, 10, 12, 13, 15, 17, 18, 19, 21, 22, 23, 25, 26, 29, 30]}
