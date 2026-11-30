@@ -33,7 +33,7 @@ AAJ Lok Sabha Mein Pesh Hone Wala… SABSE BADA BILL! 🏛️ 543 → 816 Seats 
 ```
 
 ```
-Special Session (30 Nov – 3 Dec 2026) mein pesh hone wala 132nd Constitution Amendment Bill — har state ki Lok Sabha seats ×1.5 (543 → ~816) aur 33% mahila aarakshan. Abhi sirf prastav hai.
+AAJ Lok Sabha mein pesh hone wala sabse bada bill — 132nd Constitution Amendment Bill — har state ki Lok Sabha seats ×1.5 (543 → ~816) aur 33% mahila aarakshan. Abhi sirf prastav hai.
 Exam Q: Lok Sabha seats ka freeze 2026 tak kis Amendment ne badhaya? Comment your answer!
 Poora video channel par.
 #shorts #Delimitation #LokSabha #WomenReservation #Polity
@@ -61,8 +61,8 @@ Har 3 Mein Se 1 Seat Mahila Ki! 👩 Nari Shakti Vandan Adhiniyam + Delimitation
 
 ## YouTube A/B test — thumbnails
 
-- `thumbnails/thumb_A.jpg` — India map with every state coloured · "LOK SABHA 543 → 816?" · "Har state ×1.5 seats"
-- `thumbnails/thumb_B.jpg` — Lok Sabha hemicycle with women's seats in orange · "33% SEATS MAHILA KI?" · ~273
+- `thumbnails/thumb_A.jpg` — aerial Parliament (PIB) · "AAJ LOK SABHA MEIN SABSE BADA BILL!" · "543 → 816 SEATS?"
+- `thumbnails/thumb_B.jpg` — top-down Lok Sabha chamber (PIB) · "LOK SABHA 543 → 816?" · "AAJ pesh hoga sabse bada bill" · "33% seats mahila ki"
 
 ## YouTube long — description
 
