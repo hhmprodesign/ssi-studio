@@ -135,8 +135,8 @@ SCENES = [
     # 1 — hook: today's 543 seats
     scene(1, ("color",), items=[
         custom(0.0, kb(PH_TOP, (1.0, 1.25), (0.5, 0.5), (0.62, 0.55), 190, 5.0)),
-        big(1, "Aapke state ke {y}MP 50%", "top", 90),
-        big((1, 1), "badhne wale hain… {o}KAISE?", "top2", 76),
+        big(1, "{y}AAJ{/} Lok Sabha mein aa raha hai", "top", 74),
+        big((1, 1), "{o}SABSE BADA BADLAAV!", "top2", 92),
         custom((1, 0, 0.2), hemi(543, label="543", sub="Lok Sabha · aaj")),
     ], src="Lok Sabha: 543 elected seats · " + PIB),
     # 2–4 — the bill
