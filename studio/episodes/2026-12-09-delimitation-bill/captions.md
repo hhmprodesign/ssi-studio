@@ -1,5 +1,6 @@
 # Delimitation / Constitution (132nd Amendment) Bill, 2026 — captions
 
+Hook reworked 30 Nov 2026 (low reach): "AAJ Lok Sabha mein pesh hone wala… sabse bada bill!" — post on 30 Nov (says AAJ).
 Framing: a bill that is GOING TO BE INTRODUCED in the special sitting (30 Nov – 3 Dec 2026) — a proposal, not law. Facts only, no parties.
 
 Quiz answer: **B) 84th Amendment (2001)** — extended the Lok Sabha seat freeze to the first census after 2026. Hidden in the Short, revealed in the long video.
@@ -7,9 +8,9 @@ Quiz answer: **B) 84th Amendment (2001)** — extended the Lok Sabha seat freeze
 ## Instagram Reel
 
 ```
-Aapke state ke MP 50% badhne wale hain… KAISE? 🏛️
+AAJ Lok Sabha mein pesh hone wala… SABSE BADA BILL! 🏛️
 
-📜 Sansad ke Special Session (30 Nov – 3 Dec) mein pesh hone wala hai: Constitution (132nd Amendment) Bill, 2026
+📜 Aaj Lok Sabha mein pesh ho raha hai: Constitution (132nd Amendment) Bill, 2026
 📈 Prastav: har state ki Lok Sabha seats ×1.5 → kul seats 543 se ~816
 👩 Asli wajah: Nari Shakti Vandan Adhiniyam — har 3 mein se 1 seat mahila ki (~273 seats)
 📊 Aaj Lok Sabha mein sirf 74 mahila MP (~14%)
@@ -28,7 +29,7 @@ Comment your answer 👇 (answer kal comments mein)
 ## YouTube Short — title + description
 
 ```
-Aapke State ke MP 50% Badhne Wale Hain… KAISE? 🏛️ Delimitation Bill #shorts
+AAJ Lok Sabha Mein Pesh Hone Wala… SABSE BADA BILL! 🏛️ 543 → 816 Seats #shorts
 ```
 
 ```
@@ -47,7 +48,7 @@ Lok Sabha 543 → 816? Delimitation Bill + 33% Mahila Aarakshan Explained | Poli
 ## YouTube A/B test — title options (long video)
 
 ```
-Aapke State ke MP 50% Badhne Wale Hain… KAISE? 🏛️ 132nd Amendment Bill Explained
+AAJ Lok Sabha Mein Pesh Hone Wala… SABSE BADA BILL! 🏛️ 132nd Amendment Bill Explained
 ```
 
 ```

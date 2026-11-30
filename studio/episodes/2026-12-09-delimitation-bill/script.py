@@ -1,6 +1,6 @@
 # Delimitation / Constitution (132nd Amendment) Bill, 2026 — explainer of a bill that is GOING TO BE INTRODUCED
 # (special Lok Sabha sitting 30 Nov – 3 Dec 2026). Framed as "prastav", not law (Harsh, 30 Nov 2026).
-# Hook reworked 30 Nov 2026 (old one got low reach): "AAJ Lok Sabha mein aa raha hai sabse bada badlaav!" — Parvati voice.
+# Hook reworked 30 Nov 2026 (old one got low reach): "AAJ Lok Sabha mein pesh hone wala… sabse bada bill!" — Parvati voice.
 # One story → Short (9:16) + YouTube (16:9). Facts only, no parties / sides.
 # Facts (cross-checked 30 Nov 2026):
 #   Bills: Constitution (132nd Amendment) Bill + Delimitation (Second) Bill + UT Laws (Amendment) Second Bill, 2026
@@ -17,7 +17,7 @@
 # Quiz: Lok Sabha seat freeze extended to 2026 by which Amendment? → B 84th (2001) (PRS, Business Standard).
 # Lines in story order (30 Nov 2026) so scenes.py can own them by number; Short variants sit next to their long twins.
 PARLER = [
- 'आज लोकसभा में आ रहा है… सबसे बड़ा बदलाव!',   # 1 both
+ 'आज लोकसभा में पेश होने वाला… सबसे बड़ा बिल!',   # 1 both
  'संसद के विशेष सत्र में एक बड़ा बिल पेश होने वाला है।',   # 2 long
  'संसद के विशेष सत्र में एक बड़ा संविधान संशोधन बिल पेश होने वाला है।',   # 3 short
  'संविधान का एक सौ बत्तीसवां संशोधन विधेयक।',   # 4 long
@@ -50,7 +50,7 @@ PARLER = [
  'फ़ॉलो, द स्मार्ट स्टडी इंडिया!',   # 31 short
 ]
 SCREEN = [
- 'AAJ Lok Sabha mein aa raha hai SABSE BADA BADLAAV!',
+ 'AAJ Lok Sabha mein pesh hone wala… SABSE BADA BILL!',
  'Special Session: 30 Nov – 3 Dec',
  'Special Session (30 Nov–3 Dec) · 132nd Amendment Bill',
  '132nd Constitution Amendment Bill, 2026',
