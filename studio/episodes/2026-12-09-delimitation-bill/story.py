@@ -134,18 +134,19 @@ BIG_STATES = [("Uttar Pradesh", ORANGE), ("Maharashtra", CYAN), ("West Bengal", 
 SCENES = [
     # 1 — hook: today's 543 seats
     scene(1, ("color",), items=[
-        custom(0.0, kb(PH_TOP, (1.0, 1.25), (0.5, 0.5), (0.62, 0.55), 190, 5.0)),
-        big(1, "{y}AAJ{/} Lok Sabha mein pesh hone wala…", "top", 70),
-        big((1, 1), "{o}SABSE BADA BILL!", "top2", 100),
-        custom((1, 0, 0.2), hemi(543, label="543", sub="Lok Sabha · aaj")),
+        custom(0.0, kb(PH_AIR, (1.0, 1.4), (0.5, 0.5), (0.45, 0.5), 165, 3.6)),
+        big((1, 0, -0.3), "{y}AAJ{/} Lok Sabha mein pesh hone wala…", "top", 70),
+        big((1, 0, -0.3), "{o}SABSE BADA BILL!", "top2", 100),
+        custom((1, 0, 0.3), hemi(543, label="543", sub="Lok Sabha · aaj")),
+        pill((1, 0, 1.6), "543 → 816?", P((1600, 430), (540, 1540)), 64, YELLOW),
     ], src="Lok Sabha: 543 elected seats · " + PIB),
     # 2–4 — the bill
     scene(2, ("color",), items=[
-        custom(0.0, kb(PH_AIR, (1.0, 1.2), (0.42, 0.55), (0.45, 0.5), 120, 9.0, card=(540, 1450, 960, 540))),
-        stamp([2, 3], "SPECIAL SESSION", YELLOW, "top", 900, 180),
-        date([(2, 1), (3, 1)], "SANSAD", "30 NOV", "– 3 DEC 2026", ORANGE, P((620, 640), (540, 690)), 1.0),
-        tag([4, (3, 1, 1.0)], "CONSTITUTION AMENDMENT BILL", "132nd", "2026", CYAN, P((1300, 640), (540, 985))),
-        pill([(4, 1), (3, 1, 2.2)], "Abhi sirf PESH hoga — kanoon nahi", P((960, 980), (540, 1110)), 46, WHITE),
+        custom(0.0, kb(PH_TOP, (1.0, 1.25), (0.5, 0.5), (0.5, 0.62), 150, 7.0, card=(540, 1450, 960, 540))),
+        stamp((2, 1), "SPECIAL SESSION", YELLOW, "top", 900, 180),
+        date((2, 1, 0.4), "SANSAD", "30 NOV", "– 3 DEC 2026", ORANGE, P((620, 640), (540, 690)), 1.0),
+        tag(2, "CONSTITUTION AMENDMENT BILL", "132nd", "2026", CYAN, P((1300, 640), (540, 985))),
+        pill((2, 1, 1.4), "Abhi sirf PESH hoga — kanoon nahi", P((960, 980), (540, 1110)), 46, WHITE),
     ], src=SRC_BILL + " · " + PIB),
     # 5–7 — every state ×1.5 on the map
     scene(5, "map", cam=[(0.0, QV), (1.0, QV2)], items=[
