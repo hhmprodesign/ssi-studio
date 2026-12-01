@@ -39,6 +39,25 @@ Poora video (route, 9 rajya, exam points) channel par.
 India ki SABSE LAMBI Train! 🚆 Vivek Express — 4,155 km, 75 Ghante, 9 Rajya | Exam Points
 ```
 
+## YouTube A/B test — title options (long video)
+
+```
+India ki SABSE LAMBI Train! 🚆 Vivek Express — 4,155 km, 75 Ghante, 9 Rajya | Exam Points
+```
+
+```
+75 Ghante Ek Hi Train Mein! 🚆 Dibrugarh se Kanyakumari — Vivek Express ki Poori Kahani
+```
+
+```
+4,155 km ka Safar! 🚆 India ki Sabse Lambi Train Kaunsi? Vivek Express Explained
+```
+
+## YouTube A/B test — thumbnails
+
+- `thumbnails/thumb_A.jpg` — India map with the whole route, Dibrugarh → Kanyakumari (`thumb.py`)
+- `thumbnails/thumb_B.jpg` — real photos: Dibrugarh tea garden → Vivekananda Rock Memorial, "4,155 km · 75 GHANTE!" (`thumbnails/make_thumb_b.py`)
+
 ## YouTube long — description
 
 ```

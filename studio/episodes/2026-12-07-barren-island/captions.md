@@ -41,6 +41,25 @@ Poora video channel par.
 India ka EKMATRA Zinda Jwalamukhi! 🌋 Barren Island — 354 m Upar, 2,250 m Neeche | Exam Points
 ```
 
+## YouTube A/B test — title options (long video)
+
+```
+India ka EKMATRA Zinda Jwalamukhi! 🌋 Barren Island — 354 m Upar, 2,250 m Neeche | Exam Points
+```
+
+```
+Samundar ke Beech Zinda Jwalamukhi! 🌋 Barren Island, Andaman — India mein Sirf EK
+```
+
+```
+Asli Pahad Paani ke Neeche! 🌋 Barren Island ka Sach — 1787 se 2025 tak Eruptions
+```
+
+## YouTube A/B test — thumbnails
+
+- `thumbnails/thumb_A.jpg` — real aerial photo (2025) of the smoking cone · "INDIA KA EKMATRA ZINDA JWALAMUKHI!"
+- `thumbnails/thumb_B.jpg` — real photo from the sea + the hidden mountain below the waterline · "354 m vs ~2,250 m" (illustration, not to scale)
+
 ## YouTube long — description
 
 ```
