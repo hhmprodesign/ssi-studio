@@ -55,6 +55,12 @@ Lok Sabha Ne PAAS Kiya… Par Abhi KANOON NAHI! Bill Se Kanoon Tak Ka Poora Safa
 Bill Kanoon Kaise Banta Hai? First, Second, Third Reading + Article 368 | Polity Exam Points
 ```
 
+## YouTube A/B test: thumbnails
+
+- `thumbnails/thumb_A.jpg`: real PIB Parliament photo + the bill paper with a PAAS stamp · "LOK SABHA MEIN PAAS!" · "PAR KANOON NAHI?" · 363 vs 166
+- `thumbnails/thumb_B.jpg`: journey track (Lok Sabha ✓ → Rajya Sabha "AAJ YAHAN" → ? → ? → ?) · "BILL → KANOON" · "5 PADAAV · Abhi kahan hai?"
+- Remake: `python thumbnails/make_thumbs.py`
+
 ## YouTube long: description
 
 ```
