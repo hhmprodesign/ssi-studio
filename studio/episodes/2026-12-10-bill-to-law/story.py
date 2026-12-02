@@ -160,10 +160,10 @@ def journey(moves, today=None):
             sy = ly + (52 if WIDE else 50)
             d.text((lx, sy), sub, font=mk.MONT(32, 700), anchor=an, fill=(220, 228, 245, a), stroke_width=3, stroke_fill=NAVY)
             if now and i >= 1 and not done:
-                lab, bc, bw = ("AAJ YAHAN", YELLOW, 110) if i == 1 else ("BAAKI", RED, 75)
-                bx, by = (x, sy + 70) if WIDE else (880 if i > 1 else 850, ly)
-                d.rounded_rectangle((bx - bw, by - 26, bx + bw, by + 26), 26, fill=bc + (a,))
-                d.text((bx, by), lab, font=mk.MONT(30, 900), anchor="mm", fill=(NAVY if i == 1 else WHITE) + (a,))
+                lab, bc, bw = ("AAJ YAHAN", YELLOW, 100) if i == 1 else ("BAAKI", RED, 70)
+                bx, by = (x, sy + 70) if WIDE else (860, sy + 6)
+                d.rounded_rectangle((bx - bw, by - 25, bx + bw, by + 25), 25, fill=bc + (a,))
+                d.text((bx, by), lab, font=mk.MONT(28, 900), anchor="mm", fill=(NAVY if i == 1 else WHITE) + (a,))
         img.alpha_composite(lay)
         for i in range(len(STATIONS)):                         # drawn ticks on finished stations
             if i == 0 and pos >= 0.999:
@@ -274,7 +274,7 @@ SCENES = [
         big(18, "Phir {o}RASHTRAPATI{/}… tab {g}KANOON!", "top", 70, until=19),
         pill(19, "Amendment Bill par mana NAHI kar sakte", P((960, 880), (540, 1560)), 44, YELLOW, until=20),
         pill((19, 1), "→ Gazette mein chhapta hai", P((960, 965), (540, 1660)), 40, WHITE, until=20),
-        big(20, "Lok Sabha {g}PAAR{/}… baaki {r}3 PADAAV!", "top", 70),
+        big(20, "Lok Sabha {g}PAAR!{/} Baaki {r}3 PADAAV", "top", 70),
     ], src=SRC_368 + " · " + PIB),
     # 21–24 — exam question (+ answer in the long cut) and the end card
     scene(21, ("color",), dim=120, items=[
