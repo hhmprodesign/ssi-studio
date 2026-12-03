@@ -9,7 +9,7 @@ Hidden in the Short, revealed in the long video.
 ## Instagram Reel
 
 ```
-India ke pathaar ki saari badi nadiyan POORAB jaati hain… par Narmada aur Tapi ULTI disha mein kyun? 🌊
+Peninsular India ki saari badi nadiyan POORAB jaati hain… par Narmada aur Tapi ULTI disha mein kyun? 🌊
 
 ⬆️ Pathaar pashchim mein ooncha (Western Ghats), poorab ki ore jhuka hua → Godavari, Krishna, Kaveri, Mahanadi → Bay of Bengal
 🪨 Narmada + Tapi bahti hain RIFT VALLEY mein: zameen mein darar padkar dhansi hui lambi ghaati
@@ -40,7 +40,7 @@ Narmada Aur Tapi ULTI Disha Mein Kyun Behti Hain? 🌊 Rift Valley 3D Mein #shor
 ```
 
 ```
-Pathaar ki saari badi nadiyan poorab jaati hain, par Narmada aur Tapi pashchim! Kaaran: RIFT VALLEY. 3D mein dekho kaise zameen dhansi aur nadiyon ko pashchim ka raasta mila.
+Peninsular India ki saari badi nadiyan poorab jaati hain, par Narmada aur Tapi pashchim! Kaaran: RIFT VALLEY. 3D mein dekho kaise zameen dhansi aur nadiyon ko pashchim ka raasta mila.
 Exam Q: Tapi nadi kahan se nikalti hai? Comment your answer!
 Source: NCERT
 #shorts #Narmada #Tapi #RiftValley #Geography #UPSC
