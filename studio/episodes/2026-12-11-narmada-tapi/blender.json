@@ -1,0 +1,7 @@
+{
+ "script": "blender_geo.py",
+ "frames": {
+  "nt_rift": 315,
+  "nt_himalaya": 204
+ }
+}

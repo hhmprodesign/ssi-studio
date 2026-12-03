@@ -1,0 +1,44 @@
+[
+ {
+  "file": "dhuandhar.jpg",
+  "animal": "dhuandhar",
+  "title": "File:Dhuandhar Falls, Bhedaghat.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Kojagiri",
+  "date": "2016-06-14 17:23:01",
+  "desc": "The Dhuandhar Falls are located on Narmada river in Bhedaghat, Madhya Pradesh.",
+  "size": [
+   4096,
+   2304
+  ],
+  "page": "https://commons.wikimedia.org/wiki/File:Dhuandhar_Falls,_Bhedaghat.jpg"
+ },
+ {
+  "file": "marble_rocks.jpg",
+  "animal": "bhedaghat",
+  "title": "File:Bhedaghat (Marble Rocks) Near Jabalpur.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Anshikasjv12",
+  "date": "2013-12-30",
+  "desc": "Marble Rock gorge",
+  "size": [
+   4272,
+   2848
+  ],
+  "page": "https://commons.wikimedia.org/wiki/File:Bhedaghat_(Marble_Rocks)_Near_Jabalpur.jpg"
+ },
+ {
+  "file": "sardar_sarovar.jpg",
+  "animal": "sardar_sarovar",
+  "title": "File:Sardar Sarovar Dam 6.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Rupeshsarkar",
+  "date": "2016-08-22 15:41:22",
+  "desc": "Sardar Sarovar Dam on mansoon season",
+  "size": [
+   2736,
+   1824
+  ],
+  "page": "https://commons.wikimedia.org/wiki/File:Sardar_Sarovar_Dam_6.jpg"
+ }
+]

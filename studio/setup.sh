@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 C=.cache; mkdir -p $C/fonts $C/naturalearth $C/kokoro
 PIP="pip install -q"; python3 -c "import sys; sys.exit(0 if sys.prefix==sys.base_prefix else 1)" && PIP="$PIP --break-system-packages" || true
-$PIP numpy pillow shapely pyproj pyshp soundfile kokoro-onnx basemap-data
+$PIP numpy pillow shapely pyproj pyshp soundfile kokoro-onnx basemap-data scipy
 R=https://raw.githubusercontent.com
 get() { [ -s "$2" ] || curl -sSfL -o "$2" "$1"; }
 # fonts (SIL Open Font License)
