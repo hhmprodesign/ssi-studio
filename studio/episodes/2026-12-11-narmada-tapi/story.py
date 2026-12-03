@@ -797,3 +797,8 @@ SC_QUIZ = scene(14, ("color",), items=[
 
 
 SCENES = [SC_HOOK, SC_SLOPE, SC_RIFT, SC_HIM, SC_NARMADA, SC_TAPI, SC_MOUTH, SC_QUIZ]
+
+# Build the terrain once in the parent process, before build.py forks its render workers: building the texture
+# peaks at ~5 GB, so two workers building it at the same time ran the GitHub runner out of memory.
+if S.EP_DIR:
+    world()
