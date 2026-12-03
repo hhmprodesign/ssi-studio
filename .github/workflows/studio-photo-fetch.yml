@@ -1,0 +1,16 @@
+# One-off (never merged): search Wikimedia Commons for the Narmada–Tapi episode and commit the candidates.
+name: Studio photo fetch
+on: { push: { branches: ["studio-photo-fetch"] } }
+permissions: { contents: write }
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: python studio/fetch_commons.py studio/photo-candidates
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add studio/photo-candidates && git commit -m "photo candidates [skip ci]" && git push

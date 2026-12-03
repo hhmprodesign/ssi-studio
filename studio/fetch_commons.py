@@ -9,11 +9,11 @@ OK = re.compile(r"^(public domain|pd|cc0|cc[ -]by(-sa)?([ -][0-9.]+)?( [a-z]+)?)
 BAD = re.compile(r"\b(nc|nd)\b", re.I)
 
 QUERIES = {
-  "sangai": ["Rucervus eldii eldii", "Sangai deer Manipur", "brow-antlered deer Manipur", "Keibul Lamjao sangai"],
-  "snow_leopard": ["Panthera uncia Hemis", "snow leopard Ladakh", "Panthera uncia portrait"],
-  "lion": ["Asiatic lion Gir", "Panthera leo persica Gir National Park"],
-  "rhino": ["Rhinoceros unicornis Kaziranga", "Indian rhinoceros Kaziranga"],
-  "loktak": ["Keibul Lamjao National Park", "Loktak Lake phumdi"],
+  "dhuandhar": ["Dhuandhar Falls", "Dhuandhar waterfall Jabalpur", "Narmada waterfall Bhedaghat"],
+  "bhedaghat": ["Bhedaghat marble rocks", "Marble Rocks Narmada Jabalpur", "Bhedaghat gorge"],
+  "narmada": ["Narmada river", "Narmada river valley", "Narmada river Omkareshwar"],
+  "tapi": ["Tapi river Surat", "Tapti river", "Tapi river"],
+  "sardar_sarovar": ["Sardar Sarovar Dam", "Sardar Sarovar Dam Narmada"],
 }
 
 def get(params):
