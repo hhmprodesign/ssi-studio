@@ -53,7 +53,7 @@ EAST = {
     "godavari": _course("God", (73.53, 19.93)),
     "krishna": _course("Krishna", (73.66, 17.92)),
     "kaveri": _course("Cauvery", (75.55, 12.38)),
-    "mahanadi": _course("Mah", (81.9, 20.2)),
+    "mahanadi": _course("Mahäna", (81.9, 20.2)),
 }
 WEST = {
     "narmada": _course("Narmada", AMARKANTAK, extra_start=[AMARKANTAK]),
