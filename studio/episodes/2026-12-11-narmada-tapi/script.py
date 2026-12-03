@@ -13,7 +13,7 @@
 #   Both form estuaries, not deltas.
 # Quiz: Tapi kahan se nikalti hai? → B Multai. Trap: A Amarkantak (shown in the video as Narmada's source).
 PARLER = [
- 'भारत के पठार की सारी बड़ी नदियाँ… पूरब जाती हैं।',   # 1 both
+ 'पेनिनसुलर भारत की सारी बड़ी नदियाँ… पूरब जाती हैं।',   # 1 both (Harsh: Peninsular instead of pathaar, 3 Dec 2026)
  'पर ये दो… उल्टी दिशा में क्यों?',   # 2 both
  'क्योंकि पठार पश्चिम में ऊँचा है… और पूरब की ओर झुका है।',   # 3 both
  'पश्चिमी घाट ही मुख्य जल-विभाजक है… इसलिए गोदावरी, कृष्णा, कावेरी, सब बंगाल की खाड़ी में गिरती हैं।',   # 4 long
@@ -34,7 +34,7 @@ PARLER = [
  'फ़ॉलो, द स्मार्ट स्टडी इंडिया!',   # 19 short
 ]
 SCREEN = [
- 'Peninsular Plateau (Pathaar): Godavari · Krishna · Kaveri · Mahanadi → POORAB',
+ 'Peninsular India: Godavari · Krishna · Kaveri · Mahanadi → POORAB',
  'Narmada + Tapi → PASCHIM! ULTI disha kyun?',
  'Pathaar ka dhalaan → Bay of Bengal',
  'Western Ghats = mukhya jal-vibhajak',
@@ -45,7 +45,7 @@ SCREEN = [
  'Dhuandhar Falls · Bhedaghat, Jabalpur',
  'Narmada: 1,312 km · sabse lambi west-flowing · Sardar Sarovar',
  'Tapi: 724 km · Surat → Arabian Sea',
- 'DELTA ✗ → ESTUARY!',
+ 'Delta NAHI → ESTUARY!',
  'Estuary = chauda, khula muhana',
  'Exam Q: Tapi kahan se nikalti hai? A Amarkantak B Multai C Mahabaleshwar D Nashik',
  'Exam Q: Tapi kahan se nikalti hai? A Amarkantak B Multai C Mahabaleshwar D Nashik',

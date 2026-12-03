@@ -352,7 +352,7 @@ def hook_over(img, v, t, s0, s1, prog):
     k2 = S.T(2)
     dim = ramp(t, k2 - 0.1, k2 + 0.3) if k2 is not None else 0
     dashed_poly(img, v, PLATEAU, (255, 226, 150), k1 * (1 - 0.6 * dim), 3, 12)
-    label(img, v, "PENINSULAR PLATEAU|{y}(Pathaar)", 77.3, 15.0, k1 * (1 - dim), 40)
+    label(img, v, "PENINSULAR|{y}INDIA", 77.3, 15.0, k1 * (1 - dim), 40)
     for key in EAST:
         flow_chevrons(img, v, key, prog.get(key, 0), t, (1 - 0.65 * dim), 4, 0.08, 14)
     label(img, v, "BAY OF BENGAL", 85.0, 16.0, ramp(t, S.T((1, 1)) or 0, (S.T((1, 1)) or 0) + 0.3) * (1 - dim), 32, "{c}")
@@ -371,7 +371,7 @@ SC_HOOK = scene(1, ("color",), items=[
                               ("narmada", [(2, 0), ((2, 0, 1.0), 1)]), ("tapi", [((2, 0, 0.2), 0), ((2, 0, 1.2), 1)])],
                       ralpha=[(k, [(2, 1.0), ((2, 0, 0.3), 0.35)]) for k in EAST],
                       over=hook_over)),
-    big(1, "Pathaar ki badi nadiyan → {c}POORAB", "top", 66 if WIDE else 64, until=2),
+    big(1, "Peninsular India ki nadiyan → {c}POORAB", "top", 66 if WIDE else 64, until=2),
     pill((1, 1), "Godavari · Krishna · Kaveri · Mahanadi", "top2", 40 if WIDE else 38, CYAN, until=2),
     big(2, "Par ye do… {o}ULTI{/} disha mein {y}KYUN?", "top", 70),
     stamp((2, 1), "PASCHIM!", ORANGE, "top2", 560, 150),
