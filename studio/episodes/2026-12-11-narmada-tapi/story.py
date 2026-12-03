@@ -448,7 +448,7 @@ def slope_over(img, v, t, s0, s1, prog):
     if t4 is not None:
         k = ramp(t, t4 + 0.2, t4 + 1.0)
         if k > 0:
-            pts = [p for p in v.pts([g for g in GHATS if g[1] >= 13.2]) if p is not None]
+            pts = [p for p in v.pts([g for g in GHATS if g[1] >= 14.6]) if p is not None]
             lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
             mk.glow_line(ImageDraw.Draw(lay), pts, (255, 226, 150), 6, k, 1.0)
             img.alpha_composite(lay)
@@ -550,7 +550,7 @@ def him_over(img, t, k, t0):
     km = G.ramp(tt, 0.4, 0.8)
     p = proj((-4, 15.0, G.H_MTN_PEAK * G.him_rise(tt) * 0.9))
     if p and km > 0:
-        pill_xy(img, "HIMALAYA ↑", 44 if WIDE else 46, WHITE, p[0], p[1] - 40, km, pop(t, S.T(7) + 0.4))
+        pill_xy(img, "HIMALAYA ↑", 44 if WIDE else 46, WHITE, p[0], max(p[1] - 40, 230 if WIDE else 640), km, pop(t, S.T(7) + 0.4))
     kp = G.ramp(tt, 0.2, 0.6) * (1 - G.ramp(tt, 2.4, 2.8))
     pa, pb = proj((8, -16, 1.0)), proj((8, -8, 1.0))
     if pa and pb and kp > 0:
@@ -600,7 +600,7 @@ def narmada_over(img, v, t, s0, s1, prog):
         kk = ramp(t, te - 1.7, te - 1.4) * (1 - ramp(t, te + 0.1, te + 0.3))
         if kk > 0:
             cw, ch = (560, 315) if WIDE else (620, 349)
-            x, y = (W - cw / 2 - 80, H - ch / 2 - 150) if WIDE else (W / 2, 1560)
+            x, y = (W - cw / 2 - 80, H - ch / 2 - 150) if WIDE else (W / 2, 1480)
             put(img, S.photo_card("dhuandhar.jpg", cw, ch, 1.04), x, y + (1 - kk) * 30, kk)
             pill_xy(img, "Dhuandhar Falls · Jabalpur", 30, WHITE, x, y + ch / 2 + 50, kk)
     t10 = S.T(10)
