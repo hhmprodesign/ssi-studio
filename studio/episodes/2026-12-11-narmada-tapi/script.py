@@ -58,5 +58,6 @@ assert len(SCREEN) == len(PARLER)
 LINES = list(zip(SCREEN, PARLER))
 GAPS = {1: 0.4, 2: 0.5, 7: 0.3, 12: 0.4, 14: 5.6, 17: 0.4}
 GAPS_SHORT = {1: 0.4, 2: 0.5, 12: 0.3, 15: 0.3, 16: 0.6}
-CUTS = {"short": [1, 2, 3, 5, 6, 7, 8, 9, 11, 12, 15, 16, 19],
+CUTS = {"short": [1, 2, 3, 5, 7, 8, 11, 12, 15, 16, 19],   # 6 + 9 cut for length (Harsh, 3 Dec 2026)
+       
         "long": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 17, 18]}
