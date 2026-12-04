@@ -19,6 +19,8 @@ def _arg(name, default=None):
     return a[a.index(name) + 1] if name in a else default
 
 
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")))
+import realkit as RK          # real sky, scanned textures and plants (Poly Haven, CC0)
 ARGS = [a for a in sys.argv[1:]]
 SHOT = ARGS[0] if ARGS and not ARGS[0].startswith("--") else "mr_loop"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -256,7 +258,7 @@ def smoke_mat():
     v = N.new("ShaderNodeVolumePrincipled")
     v.inputs["Color"].default_value = (0.92, 0.92, 0.94, 1)
     tc = N.new("ShaderNodeTexCoord")
-    nz = N.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 2.2; nz.inputs["Detail"].default_value = 3
+    nz = N.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 3.5; nz.inputs["Detail"].default_value = 6
     L.new(tc.outputs["Object"], nz.inputs["Vector"])
     # density fades toward the edge of the unit sphere + noise
     vl = N.new("ShaderNodeVectorMath"); vl.operation = "LENGTH"; L.new(tc.outputs["Object"], vl.inputs[0])
@@ -379,7 +381,7 @@ def track(path, gauge, mats, name="track", sleeper_gap=0.55, bed=True, rack=None
     while s < path.L:
         p, t = path.at(s)
         fr = frame_of(t)
-        V = [tuple(p + fr @ Vector((dx * 0.12, dy * (gauge / 2 + 0.28), 0.07 + dz * 0.06)))
+        V = [tuple(p + fr @ Vector((dx * 0.12, dy * (gauge / 2 + 0.28), 0.115 + dz * 0.065)))
              for dz in (-1, 1) for dy in (-1, 1) for dx in (-1, 1)]
         F = [(0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)]
         mb.add(V, F, 1)
@@ -545,7 +547,7 @@ def steam_loco(name, paint, scale=1.0, rack=False):
     """small saddle-tank steam engine, facing +X, rail top at z=0.29 (track adds 0.18 + rail 0.11)"""
     M = [paint, mat(name + "_blk", (0.02, 0.02, 0.022), 0.45, 0.6), mat(name + "_red", (0.5, 0.03, 0.02), 0.4, coat=0.4),
          mat(name + "_brass", (0.8, 0.55, 0.2), 0.25, 1.0), mat(name + "_glass", (0.05, 0.06, 0.07), 0.05),
-         mat(name + "_lamp", (1, 0.9, 0.7), 0.3, emit=(1, 0.85, 0.55), estr=30)]
+         mat(name + "_lamp", (1, 0.9, 0.7), 0.3, emit=(1, 0.85, 0.55), estr=6)]
     mb = MB(); z0 = 0.29
     L = 4.6 * scale
     mb.box((0, 0, z0 + 0.55), (L, 1.25, 0.25), 1)                         # frame
@@ -694,6 +696,72 @@ class Steam:
             ob.update_tag()
 
 
+
+# ── realistic environment (Poly Haven CC0: HDRI sky, scanned textures, grass / ferns / firs / mossy rocks) ──
+REAL = {"mr_loop", "mr_zigzag"}
+
+
+def real_track_mats():
+    rail = mat("rail", (0.42, 0.40, 0.38), 0.28, 1.0)
+    sleeper = RK.pbr("sleeper", "oak_wood_planks", 1.6, "box", (0.32, 0.26, 0.2))
+    gravel = RK.pbr("ballast", "bicolour_gravel", 0.7, "top", (1.3, 1.25, 1.15), 2.5)
+    return rail, sleeper, gravel
+
+
+def real_env(paths, hfn, area, fir_keep, n_firs, grass_zone, n_grass, seed=3, tea=None):
+    """scanned ground texture, fir trees, grass + ferns beside the line, a few mossy rocks"""
+    rnd = random.Random(seed)
+    pp = np.concatenate([p.P[::3] for p in paths])
+
+    def dtrack(x, y):
+        return math.sqrt(np.min((pp[:, 0] - x) ** 2 + (pp[:, 1] - y) ** 2))
+
+    def pts_for(n, box, ok, tries=40):
+        out, k = [], 0
+        x0, x1, y0, y1 = box
+        while len(out) < n and k < n * tries:
+            k += 1
+            x, y = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
+            if ok(x, y):
+                out.append((x, y, float(hfn(np.array([[x]]), np.array([[y]]))[0, 0]) - 0.04))
+        return out
+    firs = RK.import_set("fir_sapling_medium")
+    RK.instancer(firs, pts_for(n_firs, area, lambda x, y: fir_keep(x, y) and dtrack(x, y) > 7), rnd, 1.3, 2.4, "firs")
+    grass = RK.import_set("grass_medium_01")
+    RK.instancer(grass, pts_for(n_grass, grass_zone, lambda x, y: 1.7 < dtrack(x, y) < 9), rnd, 1.6, 3.2, "grass")
+    if tea:                  # tea-garden rows: big leafy clumps of the scanned grass set
+        n, box, keep = tea
+        big = [o for o in grass if "large" in o.name] or grass
+        RK.instancer(big, pts_for(n, box, keep), rnd, 3.8, 5.5, "tea")
+    ferns = RK.import_set("fern_02")
+    RK.instancer(ferns, pts_for(n_grass // 25, grass_zone, lambda x, y: 2.2 < dtrack(x, y) < 10), rnd, 1.0, 1.8, "ferns")
+    rocks = RK.import_set("rock_moss_set_01")
+    RK.instancer(rocks, pts_for(22, area, lambda x, y: 4 < dtrack(x, y) < 30), rnd, 0.3, 0.8, "rocks")
+
+
+def dhr_train(n_coaches):
+    """DHR B-class-style blue saddle-tank engine with extra detail + bevelled edges, and blue/cream coaches"""
+    paint = mat("dhr_blue", DHR_BLUE, 0.26, coat=0.8)
+    loco = steam_loco("loco", paint)
+    mb = MB(); z0 = 0.29
+    for sy in (-1, 1):
+        mb.cyl((0.55, sy * 0.80, z0 + 1.75), 0.022, 2.1, "x", 0, 8)          # handrails
+        mb.cyl((-0.85, sy * 0.80, z0 + 1.45), 0.02, 0.9, "z", 0, 8)
+        mb.cyl((1.25, sy * 0.62, z0 + 0.95), 0.05, 1.6, "x", 1, 10)          # steam pipes
+        mb.box((-1.55, sy * 0.8, z0 + 0.95), (0.6, 0.12, 0.25), 2)          # cab steps
+    mb.cyl((0.0, 0, z0 + 1.98), 0.16, 0.25, "z", 1, 16)                       # sand dome
+    mb.cyl((2.10, 0, z0 + 1.35), 0.42, 0.06, "x", 0, 32)                      # smokebox door ring
+    mb.cyl((2.14, 0, z0 + 1.35), 0.06, 0.08, "x", 1, 12)
+    mb.cyl((1.75, 0, z0 + 2.62), 0.26, 0.06, "z", 1, 16)                      # chimney rim
+    mb.cyl((-0.3, 0, z0 + 2.05), 0.05, 0.35, "z", 1, 8)                       # whistle
+    det = mb.obj("loco_det", (mat("det_blk", (0.02, 0.02, 0.022), 0.4, 0.8), mat("det_brass", (0.85, 0.6, 0.25), 0.22, 1.0),
+                              mat("det_red", (0.55, 0.04, 0.02), 0.35, coat=0.4)))
+    det.parent = loco
+    cream = mat("cream", (0.75, 0.66, 0.48), 0.4)
+    cs = [coach(f"c{k}", mat(f"cb{k}", DHR_BLUE, 0.3, coat=0.6), cream, L=5.6, W=1.7, H=1.85) for k in range(n_coaches)]
+    RK.bevel([loco] + cs, 0.02)
+    return loco, cs
+
 # ══════════════════════════════════════════════════════════════════════
 #  mr_loop — the spiral loop on a Darjeeling hillside
 # ══════════════════════════════════════════════════════════════════════
@@ -729,11 +797,8 @@ def loop_ground(X, Y):
 def build_loop():
     path, _ = loop_path()
     # crossing point: the exit passes over the approach at x = R
-    sun = sky_and_sun((0.55, -0.35, 0.38), 0.35, 3.8)
-    rail = mat("rail", (0.32, 0.30, 0.28), 0.35, 0.9)
-    sleeper = mat("sleeper", (0.17, 0.11, 0.07), 0.8)
-    gravel = noise_mat("gravel", [(0.3, (0.16, 0.14, 0.12)), (0.7, (0.28, 0.26, 0.23))], 6, 0.8, hz=(60, 600))
-    track(path, 0.61, (rail, sleeper, gravel))
+    RK.hdri_world(1.0, 1.2, (0.55, -0.35, 0.38), 3.6)
+    track(path, 0.61, real_track_mats())
     # find where the exit passes over the approach
     sx = None
     for i in range(len(path.P)):
@@ -744,7 +809,7 @@ def build_loop():
     hfn = carve(track_field([path], lambda X, Y: 1.6 * fbm(X, Y, 4, 0.035, 1.0) + 0.0004 * ((X - 0) ** 2 + (Y + 0) ** 2) * 0
                             + 0.05 * np.clip(np.hypot(X, Y) - 40, 0, None) * (Y > -40)), [path], 2.4, 12, 0.4)
     # cut a gap under the bridge: ground there follows the LOWER line (carve already takes the lowest)
-    grass = noise_mat("grass", GRASS, 0.12, 0.8, hz=(80, 900), rock_slope=0.72)
+    grass = RK.pbr("ground", "aerial_grass_rock", 0.09, "top", (0.62, 0.9, 0.5), 1.0, (80, 900), vary=0.35)
     heightfield("ground", -140, 140, -150, 170, 1.0, hfn, grass)
     # girder bridge carrying the exit line over the approach (deck + lattice sides + stone abutments)
     steel = mat("steel", (0.12, 0.13, 0.14), 0.5, 0.7)
@@ -787,12 +852,9 @@ def build_loop():
 
     def tea_keep(x, y):
         return (math.sin(y * 2.4 + 0.25 * x) > 0.35) and far_from_track(x, y, 3.4) and fbm(x, y, 2, 0.05, 3) > -0.5
-    scatter("tea", 9000, (-80, 80, -80, 85), hfn, tea_keep, lambda r, x, y, z: bush(r, x, y, z, 0.55), leaf, 3)
-    needle = noise_mat("needle", [(0.3, (0.012, 0.04, 0.02)), (0.7, (0.03, 0.08, 0.03))], 2, 0.5, hz=(70, 900))
-    bark = mat("bark", (0.09, 0.06, 0.04), 0.9)
-    scatter("pines", 650, (-140, 140, -150, 170), hfn,
-            lambda x, y: (abs(x) > 50 or abs(y) > 55 or fbm(x, y, 2, 0.04, 7) > 0.55) and far_from_track(x, y, 6),
-            lambda r, x, y, z: pine(r, x, y, z, 0.9), (needle, bark), 5)
+    real_env([path], hfn, (-140, 140, -150, 170),
+             lambda x, y: (abs(x) > 50 or abs(y) > 55 or fbm(x, y, 2, 0.04, 7) > 0.55) and not (12 < x < 62 and -25 < y < 62),
+             520, (0, 45, -75, 10), 7000, tea=(9000, (-80, 80, -80, 85), tea_keep))
     # distant snowy ranges (Kangchenjunga-like) far behind (+y)
     def mtn(X, Y):
         q = np.clip((Y - 600) / 300, 0, 1)
@@ -806,14 +868,11 @@ def build_loop():
     hill2 = noise_mat("hill2", [(0.3, (0.04, 0.09, 0.03)), (0.7, (0.08, 0.14, 0.05))], 0.02, 0.4, hz=(120, 1300))
     heightfield("midhills", -1200, 1200, 170, 520, 10, mid, hill2)
     # train: blue toy steam engine + 3 coaches
-    paint = mat("dhr_blue", DHR_BLUE, 0.32, coat=0.6)
-    cream = mat("cream", (0.75, 0.66, 0.48), 0.4)
-    loco = steam_loco("loco", paint)
-    cs = [coach(f"c{k}", mat(f"cb{k}", DHR_BLUE, 0.35, coat=0.5), cream, L=5.6, W=1.7, H=1.85) for k in range(3)]
+    loco, cs = dhr_train(3)
     tr = Train([loco] + cs, [4.6, 5.6, 5.6, 5.6], 0.45)
-    steam = Steam(16, 2.4, 0.2, 0.55, 3.2, 2.0, 2.2)
+    steam = Steam(20, 2.6, 0.13, 0.35, 3.8, 2.2, 3.4)
     def head_s(t):          # 5 m/s through the hook (passes under the bridge ~2.6 s), then 3.4 m/s round the loop
-        return 40.0 + (5.0 * t if t < 5.5 else 27.5 + 3.4 * (t - 5.5))
+        return 32.0 + (5.0 * t if t < 5.5 else 27.5 + 3.4 * (t - 5.5))
 
     def chimney(t):
         p, tg = path.at(head_s(t) - 2.3 + 1.75)
@@ -827,16 +886,17 @@ def build_loop():
 
 
 def cams_loop(G, t):
+    """hook: low beside the line as the train comes at us and runs under the bridge → rise over the whole loop"""
     if WIDE:
-        ks = [(0.0, (31.0, -47.0, 7.0, 17.0, -22.0, 3.6)),
-              (2.8, (33.0, -36.0, 15.0, 14.0, -9.0, 3.0)),
-              (5.6, (62.0, -60.0, 44.0, 3.0, -3.0, 0.0)),
-              (11.0, (58.0, -74.0, 56.0, -1.0, 0.0, 0.0))]
+        ks = [(0.0, (20.3, -21.0, 3.9, 17.0, -40.0, 3.4)),
+              (2.8, (21.6, -19.0, 6.4, 16.5, -26.0, 4.2)),
+              (5.6, (52.0, 38.0, 44.0, 3.0, -4.0, 0.0)),
+              (11.0, (40.0, 58.0, 56.0, 0.0, -2.0, 0.0))]
     else:
-        ks = [(0.0, (30.0, -50.0, 7.5, 17.0, -24.0, 4.0)),
-              (2.8, (33.0, -40.0, 17.0, 14.0, -9.0, 3.0)),
-              (5.6, (64.0, -66.0, 58.0, 3.0, -4.0, 0.0)),
-              (11.0, (60.0, -80.0, 70.0, -1.0, -1.0, 0.0))]
+        ks = [(0.0, (20.3, -21.0, 3.95, 17.0, -40.0, 3.6)),
+              (2.8, (21.6, -19.0, 6.6, 16.5, -26.0, 4.4)),
+              (5.6, (54.0, 44.0, 56.0, 3.0, -5.0, 0.0)),
+              (11.0, (42.0, 64.0, 70.0, 0.0, -3.0, 0.0))]
     v = keys(t, ks)
     return (v[0], v[1], v[2]), (v[3], v[4], v[5])
 
@@ -873,12 +933,10 @@ def zig_ground(X, Y):
 
 def build_zigzag():
     pathA, pathQ, PB = zig_paths()
-    sky_and_sun((0.6, -0.4, 0.6), 0.45, 3.2)
-    rail = mat("rail", (0.32, 0.30, 0.28), 0.35, 0.9)
-    sleeper = mat("sleeper", (0.17, 0.11, 0.07), 0.8)
-    gravel = noise_mat("gravel", [(0.3, (0.16, 0.14, 0.12)), (0.7, (0.28, 0.26, 0.23))], 6, 0.8, hz=(60, 600))
-    track(pathA, 0.61, (rail, sleeper, gravel), "trackA")
-    track(Path(PB), 0.61, (rail, sleeper, gravel), "trackB")
+    RK.hdri_world(1.0, 0.6, (0.6, -0.4, 0.55), 3.6)
+    tm = real_track_mats()
+    track(pathA, 0.61, tm, "trackA")
+    track(Path(PB), 0.61, tm, "trackB")
     # buffer stop at the dead end
     red = mat("bufred", (0.55, 0.05, 0.03), 0.4)
     e, te = pathA.at(pathA.L)
@@ -888,8 +946,7 @@ def build_zigzag():
         mb.box(tuple(e + fr @ Vector((0.4, sy * 0.6, 0.4))), (0.3, 0.2, 0.8), 0, fr)
     mb.obj("bufferstop", (red,))
     hfn = carve(zig_ground, [pathA, Path(PB)], 2.4, 9, 0.4)
-    grass = noise_mat("grass", [(0.25, (0.05, 0.13, 0.03)), (0.5, (0.10, 0.20, 0.05)), (0.7, (0.17, 0.24, 0.08)),
-                                (0.85, (0.20, 0.17, 0.09))], 0.08, 0.5, hz=(80, 700), rock_slope=0.72)
+    grass = RK.pbr("ground", "aerial_grass_rock", 0.09, "top", (0.62, 0.9, 0.5), 1.0, (80, 900), vary=0.35)
     heightfield("ground", -110, 110, -90, 140, 1.0, hfn, grass)
     leaf = noise_mat("tea", [(0.3, (0.03, 0.10, 0.02)), (0.6, (0.07, 0.17, 0.035)), (0.8, (0.12, 0.22, 0.05))], 3, 0.6,
                      hz=(80, 700))
@@ -897,12 +954,9 @@ def build_zigzag():
 
     def far(x, y, d):
         return np.min((pts[:, 0] - x) ** 2 + (pts[:, 1] - y) ** 2) > d * d
-    scatter("tea", 2200, (-90, 90, -70, 110), hfn, lambda x, y: math.sin(y * 1.6 + 0.3 * x) > 0.2 and far(x, y, 3.4),
-            lambda r, x, y, z: bush(r, x, y, z, 0.75), leaf, 9)
-    needle = noise_mat("needle", [(0.3, (0.012, 0.04, 0.02)), (0.7, (0.03, 0.08, 0.03))], 2, 0.5, hz=(70, 900))
-    bark = mat("bark", (0.09, 0.06, 0.04), 0.9)
-    scatter("pines", 380, (-110, 110, -90, 140), hfn, lambda x, y: far(x, y, 7) and (abs(x) > 55 or y > 60 or y < -40),
-            lambda r, x, y, z: pine(r, x, y, z, 0.85), (needle, bark), 11)
+    real_env([pathA, Path(PB)], hfn, (-110, 110, -90, 140), lambda x, y: abs(x) > 50 or y > 55 or y < -40,
+             300, (-50, 40, -25, 40), 6000, 11,
+             tea=(5000, (-90, 90, -70, 110), lambda x, y: math.sin(y * 2.4 + 0.3 * x) > 0.35 and far(x, y, 3.4)))
     def mtn(X, Y):
         q = np.clip((Y - 500) / 300, 0, 1)
         ridge = np.abs(np.sin(X * 0.004 + 1) * np.cos(X * 0.0023)) + 0.4 * np.abs(np.sin(X * 0.011 + 2))
@@ -910,12 +964,9 @@ def build_zigzag():
     snow = noise_mat("mtn", [(0.3, (0.09, 0.08, 0.08)), (0.7, (0.16, 0.15, 0.15))], 0.01, 0.8, hz=(500, 4500),
                      snow=(320, 120), rock_slope=0.5)
     heightfield("range", -2600, 2600, 380, 1400, 18, mtn, snow)
-    paint = mat("dhr_blue", DHR_BLUE, 0.32, coat=0.6)
-    cream = mat("cream", (0.75, 0.66, 0.48), 0.4)
-    loco = steam_loco("loco", paint)
-    cs = [coach(f"c{k}", mat(f"cb{k}", DHR_BLUE, 0.35, coat=0.5), cream, L=5.6, W=1.7, H=1.85) for k in range(2)]
+    loco, cs = dhr_train(2)
     tr = Train([loco] + cs, [4.6, 5.6, 5.6], 0.45)
-    steam = Steam(14, 2.0, 0.2, 0.5, 3.0, 2.0, 2.2)
+    steam = Steam(18, 2.4, 0.13, 0.35, 3.6, 2.2, 3.4)
     sA_stop = pathA.L - 1.2          # loco nose stops just before the buffer stop
     T1, T2 = 2.3, 2.75               # forward until T1, pause, reverse from T2
 
@@ -1257,7 +1308,7 @@ def cams_tunnel(G, t):
 
 
 # ── build + render ──────────────────────────────────────────────────────
-BUILD = {"mr_loop": (build_loop, cams_loop, 24), "mr_zigzag": (build_zigzag, cams_zig, 30),
+BUILD = {"mr_loop": (build_loop, cams_loop, 26), "mr_zigzag": (build_zigzag, cams_zig, 30),
          "mr_rack": (build_rack, cams_rack, 28), "mr_tunnel": (build_tunnel, cams_tunnel, 26)}
 
 
@@ -1267,6 +1318,8 @@ def render():
     b, cf, lens = BUILD[SHOT]
     G = b()
     cam = camera(lens)
+    if SHOT in REAL:
+        sc.view_settings.exposure = -0.6
     if SHOT == "mr_rack":
         cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 5.6
     n = FRAMES[SHOT]
