@@ -27,7 +27,7 @@ def P(w, t):
     return {"w": w, "t": t}
 
 
-INDIA = P(V(80.5, 21.5, 34, 88, 0), V(80.5, 21.5, 24, 88, 0))
+INDIA = P(V(81.5, 21.5, 44, 88, 0), V(80.5, 21.5, 24, 88, 0))
 DARJ_V = P(V(88.25, 26.9, 3.4, 62, -8), V(88.25, 26.9, 2.5, 62, -8))
 NILG_V = P(V(76.8, 11.35, 2.6, 62, 8), V(76.8, 11.35, 1.9, 62, 8))
 SHIM_V = P(V(77.05, 30.97, 1.9, 62, -8), V(77.05, 30.97, 1.4, 62, -8))
@@ -85,8 +85,8 @@ SCENES = [
         dot(2, "DARJEELING", *DARJ, CYAN, 56, 30, ring=True),
         dot((2, 0, 0.4), "NILGIRI", *OOTY, GREEN, -56, 30, ring=True),
         dot((2, 0, 0.8), "KALKA–SHIMLA", *SHIMLA, RED, 56, 30, ring=True),
-        big(2, "{y}UNESCO{/} World Heritage", "top", 76),
-        pill((2, 1), "Mountain Railways of India", "top2", 50, YELLOW),
+        big(2, "{y}UNESCO{/} World Heritage", P((1450, 470), (540, 1500)), 66),
+        pill((2, 1), "Mountain Railways of India", P((1450, 560), (540, 1600)), 44, YELLOW),
     ], src="Map: Natural Earth (India's official view) · Source: UNESCO World Heritage Centre"),
     # 3 — Darjeeling Himalayan Railway, 1881 (map → real steam engine)
     scene(3, "map", cam=[(3, INDIA), ((3, 0, 0.5), DARJ_V), (("end", 3), DARJ_V)], items=[
@@ -169,9 +169,6 @@ SCENES = [
     ], src="Source: UNESCO World Heritage Centre (Mountain Railways of India, 944ter)"),
     # 16–19 — exam question (answer only in the long cut) + end card
     scene(16, "map", cam=[(0.0, INDIA), (1.0, INDIA)], items=[
-        dot([16, 17], "Darjeeling", *DARJ, CYAN, 50, 26),
-        dot([16, 17], "Nilgiri", *OOTY, GREEN, 50, 26),
-        dot([16, 17], "Kalka–Shimla", *SHIMLA, RED, 46, 26),
         dot(19, "MATHERAN", *MATHERAN, YELLOW, 50, 30, ring=True),
         quiz(16, "Mountain Railways of India mein judne ke liye", "UNESCO TENTATIVE LIST par kaun?",
              ("Konkan", "Matheran", "Udhampur–Baramulla", "Lumding–Silchar"), 1, reveal=19, answer_text="B) MATHERAN"),
