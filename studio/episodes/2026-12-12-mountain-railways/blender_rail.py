@@ -681,7 +681,7 @@ class Steam:
             j = math.floor((t / self.rate - k) / self.n)
             tb = (j * self.n + k) * self.rate
             age = t - tb
-            if tb < -0.01 or age > self.life:
+            if tb < -0.01 or age < 0 or age > self.life:
                 ob.hide_render = True; continue
             ob.hide_render = False
             p0 = src_fn(tb)
