@@ -1,0 +1,9 @@
+{
+ "script": "blender_rail.py",
+ "frames": {
+  "mr_loop": 330,
+  "mr_zigzag": 150,
+  "mr_rack": 330,
+  "mr_tunnel": 420
+ }
+}
