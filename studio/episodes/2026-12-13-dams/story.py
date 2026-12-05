@@ -11,7 +11,7 @@ from scenes import *          # noqa: F401,F403
 TEHRI, HIRAKUD, SAMBALPUR = (78.48, 30.38), (83.87, 21.53), (83.97, 21.47)
 HIGHLIGHT = {}
 BORDERS = []
-ZOOMS = [(76.8, 80.2, 29.3, 31.6), (81.5, 86.8, 19.6, 22.9)]
+ZOOMS = [(76.8, 80.2, 29.3, 31.6), (81.5, 86.8, 19.6, 22.9), (38.0, 124.0, -14.0, 60.0)]   # last: wide level so the vertical India view has no empty bands
 END_CREDIT = ("Central Water Commission · NRSC (ISRO) · THDC India · Map: Natural Earth (India's official view) · "
               "Photos: Wikimedia Commons — Dr Vikramjit Kakati, Vaibhav78545, Bndas, Nitun007 (CC BY-SA 4.0), "
               "G. J. Lingaraj (CC BY 2.0), Quarterbacker (CC BY 3.0)")
