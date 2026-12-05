@@ -9,14 +9,9 @@ OK = re.compile(r"^(public domain|pd|cc0|cc[ -]by(-sa)?([ -][0-9.]+)?( [a-z]+)?)
 BAD = re.compile(r"\b(nc|nd)\b", re.I)
 
 QUERIES = {
-  "dhr_loop": ["Batasia Loop toy train", "Darjeeling Himalayan Railway Batasia", "Darjeeling toy train loop"],
-  "dhr_train": ["Darjeeling Himalayan Railway steam locomotive", "Darjeeling toy train Ghum", "DHR B class locomotive"],
-  "ghum": ["Ghum railway station", "Ghoom station Darjeeling"],
-  "nmr_loco": ["Nilgiri Mountain Railway X class", "Nilgiri Mountain Railway steam", "Ooty toy train steam"],
-  "nmr_rack": ["Nilgiri Mountain Railway rack", "Abt rack Nilgiri", "Nilgiri Mountain Railway bridge"],
-  "ksr_bridge": ["Kalka Shimla Railway arch bridge", "Kanoh bridge Kalka Shimla", "Kalka Shimla Railway viaduct"],
-  "ksr_train": ["Kalka Shimla toy train", "Kalka Shimla Railway train tunnel", "Shimla toy train"],
-  "barog": ["Barog tunnel", "Barog railway station"],
+  "tehri": ["Tehri Dam", "Tehri dam Uttarakhand", "Tehri reservoir"],
+  "hirakud": ["Hirakud Dam", "Hirakud dam Odisha", "Hirakud reservoir"],
+  "statue": ["Statue of Unity"],
 }
 
 def get(params):
