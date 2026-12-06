@@ -1073,6 +1073,7 @@ def plan_scenes(story):
         own = [i for i in lines if sc["line"] <= i < nxt]
         if own:
             out.append((sc, CUT.start[own[0]] - WH))
+    out.sort(key=lambda x: x[1])      # a cut may play lines out of number order (e.g. a Short-only line 17 early)
     res = []
     for j, (sc, s0) in enumerate(out):
         s1 = out[j + 1][1] if j + 1 < len(out) else CUT.dur + 9
