@@ -1,4 +1,4 @@
-# Cheetahs in India after Kuno. Hook picked by Harsh 6 Dec 2026 (option 1), Parvati voice.
+# Cheetahs in India after Kuno. Hook v2 by Harsh 6 Dec 2026: "70 saal gaayab… phir aaya Project Cheetah!" (1952 → 2022), Parvati voice.
 # Facts:
 #   Env Minister / AIR, 4 Dec 2026: KOMG 2 (Botswana) gave birth to 4 cubs at Kuno -> India's cheetahs = 66, 47 India-born.
 #   PIB Backgrounder 26 Nov 2026: target 60-70 cheetahs by 2032 (Kuno-Gandhi Sagar landscape); officially extinct 1952,
@@ -12,9 +12,9 @@
 #   Left out: death counts (sources disagree, not in PIB).
 # Quiz: International Cheetah Day kab? A 17 Sep B 4 Dec C 29 Jul D 3 Mar -> B (trap: 17 Sep, shown in video).
 PARLER = [
- 'दो हज़ार बत्तीस का टारगेट… दो हज़ार छब्बीस में ही पूरा! इंडिया के चीते, छियासठ हो गए!',   # 1 both
+ 'सत्तर साल गायब… फिर आया, प्रोजेक्ट चीता!',   # 1 both
  'उन्नीस सौ बावन में, चीता भारत से विलुप्त घोषित हुआ… आखिरी तीन जंगली चीते, उन्नीस सौ सैंतालीस में मारे गए थे।',   # 2 both
- 'फिर, सत्रह सितंबर दो हज़ार बाईस को शुरू हुआ… प्रोजेक्ट चीता! दुनिया में पहली बार, किसी बड़े शिकारी जानवर को, एक महाद्वीप से दूसरे महाद्वीप लाया गया।',   # 3 both
+ 'सत्रह सितंबर दो हज़ार बाईस… दुनिया में पहली बार, किसी बड़े शिकारी जानवर को, एक महाद्वीप से दूसरे महाद्वीप लाया गया।',   # 3 both
  'नामीबिया से आठ चीते, मध्य प्रदेश के कूनो नेशनल पार्क पहुँचे।',   # 4 both
  'ये प्रोजेक्ट, एन टी सी ए, यानी नेशनल टाइगर कंज़र्वेशन अथॉरिटी चलाती है।',   # 5 long
  'उसके बाद, साउथ अफ्रीका से बारह… और इस साल, बोत्सवाना से नौ।',   # 6 both
@@ -31,7 +31,7 @@ PARLER = [
  'उन्नीस सौ बावन में, चीता भारत से विलुप्त घोषित हुआ।',   # 17 short (short version of line 2)
 ]
 SCREEN = [
- '2032 ka target… 2026 mein hi POORA! India ke cheetah 66!',
+ '70 SAAL GAAYAB… phir aaya PROJECT CHEETAH!',
  '1952: India mein cheetah EXTINCT ghoshit · aakhri 3 jungli cheetah 1947 mein maare gaye',
  '17 Sep 2022: PROJECT CHEETAH · duniya ka pehla intercontinental large carnivore translocation',
  'Namibia se 8 cheetah → Kuno National Park, MP',
