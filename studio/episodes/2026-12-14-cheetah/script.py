@@ -28,6 +28,7 @@ PARLER = [
  'सही जवाब, चार दिसंबर! और इसी दिन, कूनो में चार नए शावक पैदा हुए।',   # 14 long
  'सब्सक्राइब, द स्मार्ट स्टडी इंडिया!',   # 15 long
  'फ़ॉलो, द स्मार्ट स्टडी इंडिया!',   # 16 short
+ 'उन्नीस सौ बावन में, चीता भारत से विलुप्त घोषित हुआ।',   # 17 short (short version of line 2)
 ]
 SCREEN = [
  '2032 ka target… 2026 mein hi POORA! India ke cheetah 66!',
@@ -46,10 +47,11 @@ SCREEN = [
  'Sahi jawab: B) 4 DECEMBER',
  'Subscribe — The Smart Study India',
  'Follow @thesmartstudyindia',
+ '1952: India mein cheetah EXTINCT ghoshit',
 ]
 assert len(SCREEN) == len(PARLER)
 LINES = list(zip(SCREEN, PARLER))
 GAPS = {1: 0.4, 2: 0.3, 3: 0.3, 7: 0.3, 9: 0.3, 10: 0.3, 11: 5.6, 14: 0.4}
-GAPS_SHORT = {1: 0.4, 2: 0.3, 3: 0.3, 7: 0.3, 9: 0.3, 12: 0.3, 13: 0.6}
-CUTS = {"short": [1, 2, 3, 4, 6, 7, 8, 9, 12, 13, 16],
+GAPS_SHORT = {1: 0.4, 17: 0.3, 3: 0.3, 7: 0.3, 9: 0.3, 12: 0.3, 13: 0.6}
+CUTS = {"short": [1, 17, 3, 4, 6, 7, 9, 12, 13, 16],
         "long": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14, 15]}
