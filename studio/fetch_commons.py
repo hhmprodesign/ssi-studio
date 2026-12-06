@@ -9,9 +9,11 @@ OK = re.compile(r"^(public domain|pd|cc0|cc[ -]by(-sa)?([ -][0-9.]+)?( [a-z]+)?)
 BAD = re.compile(r"\b(nc|nd)\b", re.I)
 
 QUERIES = {
-  "tehri": ["Tehri Dam", "Tehri dam Uttarakhand", "Tehri reservoir"],
-  "hirakud": ["Hirakud Dam", "Hirakud dam Odisha", "Hirakud reservoir"],
-  "statue": ["Statue of Unity"],
+  "kuno": ["cheetah Kuno National Park", "Kuno National Park cheetah", "Kuno National Park"],
+  "running": ["Acinonyx jubatus running", "cheetah sprinting"],
+  "portrait": ["Acinonyx jubatus portrait", "cheetah face close-up"],
+  "cubs": ["Acinonyx jubatus cubs", "cheetah mother with cubs"],
+  "grassland": ["cheetah grassland", "Acinonyx jubatus savanna"],
 }
 
 def get(params):
