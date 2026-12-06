@@ -12,7 +12,7 @@ KUNO, GANDHI, VDTR = (77.40, 25.75), (75.55, 24.65), (79.30, 23.55)
 NAMIBIA, SAFRICA, BOTSWANA = (16.65, -20.45), (26.5, -28.0), (24.5, -22.3)
 HIGHLIGHT = {}
 BORDERS = []
-ZOOMS = [(5.0, 100.0, -36.0, 38.0), (72.5, 82.5, 21.0, 28.5)]
+ZOOMS = [(-25.0, 135.0, -45.0, 45.0), (72.5, 82.5, 21.0, 28.5)]
 END_CREDIT = ("PIB · MoEFCC · NTCA · Map: Natural Earth (India's official view) · Photos: Wikimedia Commons")
 
 
@@ -32,7 +32,7 @@ def P(w, t):
 
 INDIA = P(V(80.0, 22.0, 40, 88, 0), V(80.0, 22.5, 30, 88, 0))
 INDIA_TILT = P(V(79.0, 20.5, 34, 62, -12), V(79.0, 21.0, 26, 62, -12))
-WORLD = P(V(52.0, 3.0, 96, 80, 0), V(50.0, 2.0, 70, 80, 0))
+WORLD = P(V(46.0, -5.0, 140, 88, 0), V(48.0, -2.0, 74, 88, 0))
 MP = P(V(77.6, 24.6, 8.5, 62, -8), V(77.6, 24.8, 6.5, 62, -8))
 KUNO_V = P(V(77.4, 25.4, 5.0, 60, 8), V(77.4, 25.5, 4.0, 60, 8))
 
@@ -74,10 +74,10 @@ def full_photo(name, z0=1.0, z1=1.12, px=0.5, py=0.5, dur=6.0, credit=None, gray
 
 def born_grid(img, t, k, t0):
     """66 cheetah dots: 19 founders/arrivals (white) then 47 India-born light up orange one after another."""
-    cols = 11 if WIDE else 6
+    cols = 11 if WIDE else 8
     rows = math.ceil(66 / cols)
-    r = 26 if WIDE else 34
-    gap = 70 if WIDE else 96
+    r = 26 if WIDE else 32
+    gap = 70 if WIDE else 92
     gw, gh = (cols - 1) * gap, (rows - 1) * gap
     cx, cy = W / 2, (H * 0.56) if WIDE else 1080
     d = ImageDraw.Draw(img)
@@ -127,55 +127,55 @@ AF_NAM, AF_SA, AF_BOT = arc(NAMIBIA, KUNO), arc(SAFRICA, KUNO), arc(BOTSWANA, KU
 SCENES = [
     # 1 — hook: India map turns, Kuno pulses, the count climbs to 66, 2032 → 2026 POORA
     scene(1, "map", cam=[(1, INDIA_TILT), (("end", 1), INDIA)], items=[
-        dot((1, 0, 0.2), "KUNO", *KUNO, ORANGE, 56, 32, ring=True),
+        dot(1, "KUNO", *KUNO, ORANGE, 56, 32, ring=True),
         big(1, "{y}2032{/} ka target…", "top", 76),
-        big((1, 0, 0.35), "{o}2026{/} mein hi POORA!", "top2", 76),
-        photo_item((1, 0, 0.2), "running.jpg", P((1460, 600), (540, 1180)), P((640, 420), (760, 500)),
+        big((1, 2), "{o}2026{/} mein hi POORA!", "top2", 76),
+        photo_item((1, 3), "running.jpg", P((1460, 600), (540, 1180)), P((640, 420), (760, 500)),
                    label="REAL PHOTO · Cheetah", label_col=ORANGE),
-        count((1, 0, 0.6), 66, "{:,.0f} CHEETAH!", "bottom", None, YELLOW),
+        count((1, 4), 66, "{:,.0f} CHEETAH!", "bottom", None, YELLOW),
     ], src="Map: Natural Earth (India's official view) · Count: Union Environment Ministry, 4 Dec 2026"),
     # 2 — extinct: grey photo, 1947 / 1952
     scene(2, ("color",), items=[
         custom(2, full_photo("portrait.jpg", 1.0, 1.1, 0.5, 0.45, 7.0, gray=True)),
         big(2, "{r}1952{/}: India mein cheetah EXTINCT", "top", 66),
-        date((2, 0, 0.45), "AAKHRI 3", "1947", "jungli cheetah maare gaye", RED, P((420, 600), (300, 1180)), 0.85),
-        xstamp((2, 0, 0.2), "EXTINCT", "bottom"),
+        date((2, 5), "AAKHRI 3", "1947", "jungli cheetah maare gaye", RED, P((420, 600), (300, 1180)), 0.85),
+        xstamp((2, 0, 0.6), "EXTINCT", "bottom"),
     ], src="Source: PIB (officially extinct 1952; last wild cheetahs killed Dec 1947)"),
     # 3 — Project Cheetah: world map, the first arrow leaves Africa
     scene(3, "map", cam=[(3, WORLD), (("end", 3), WORLD)], items=[
-        dot(3, "INDIA", *KUNO, ORANGE, 56, 30, ring=True),
-        dot((3, 0, 0.3), "NAMIBIA", *NAMIBIA, YELLOW, 56, 30),
-        line((3, 0, 0.4), AF_NAM, YELLOW, 7, 2.4),
-        big(3, "{o}PROJECT CHEETAH{/}", "top", 80),
-        pill((3, 0, 0.15), "17 Sep 2022", "top2", 48, YELLOW),
-        pill((3, 0, 0.55), "Duniya mein PEHLI BAAR: ek mahadweep se doosre!", "bottom", 40, WHITE, shock=True),
+        dot(3, "INDIA", *KUNO, ORANGE, 56, 30),
+        dot((3, 4), "NAMIBIA", *NAMIBIA, YELLOW, 56, 30),
+        line((3, 5), AF_NAM, YELLOW, 7, 2.4),
+        big((3, 2), "{o}PROJECT CHEETAH{/}", "top", 80),
+        pill((3, 1), "17 Sep 2022", "top2", 48, YELLOW),
+        pill((3, 5), "Duniya mein PEHLI BAAR: ek mahadweep se doosre!", "bottom", 40, WHITE, shock=True),
     ], src="Source: PIB — world's first inter-continental translocation of a large carnivore · Map: Natural Earth"),
     # 4 — Namibia 8 → Kuno: zoom into MP
-    scene(4, "map", cam=[(4, WORLD), ((4, 0, 0.5), KUNO_V), (("end", 4), KUNO_V)], items=[
+    scene(4, "map", cam=[(4, WORLD), ((4, 0, 0.6), WORLD), ((4, 1), KUNO_V), (("end", 4), KUNO_V)], items=[
         line(4, AF_NAM, YELLOW, 7, 0.01),
-        dot((4, 0, 0.5), "KUNO NATIONAL PARK", *KUNO, ORANGE, 56, 32, ring=True),
-        count((4, 0, 0.1), 8, "Namibia se {:,.0f} cheetah", "top", 56, YELLOW),
-        pill((4, 0, 0.55), "Madhya Pradesh", "top2", 46, WHITE),
-        photo_item((4, 0, 0.6), "kuno.jpg", P((1460, 640), (540, 1340)), P((620, 420), (740, 500)),
+        dot((4, 1), "KUNO NATIONAL PARK", *KUNO, ORANGE, 56, 32, ring=True),
+        count(4, 8, "Namibia se {:,.0f} cheetah", "top", 56, YELLOW),
+        pill((4, 1), "Madhya Pradesh", "top2", 46, WHITE),
+        photo_item((4, 1, 0.8), "kuno.jpg", P((460, 700), (540, 1340)), P((620, 420), (740, 500)),
                    label="REAL PHOTO · Kuno", label_col=ORANGE),
     ], src="Map: Natural Earth (India's official view)"),
     # 5 — NTCA (long)
     scene(5, ("color",), items=[
         custom(5, full_photo("grassland.jpg", 1.0, 1.1, 0.5, 0.5, 6.0, "REAL PHOTO · Cheetah")),
         big(5, "Project Cheetah chalati hai: {c}NTCA", "top", 70),
-        pill((5, 0, 0.4), "National Tiger Conservation Authority · MoEFCC", "top2", 40, WHITE),
+        pill((5, 1), "National Tiger Conservation Authority · MoEFCC", "top2", 40, WHITE),
     ], src="Source: PIB"),
     # 6 — South Africa 12, Botswana 9
     scene(6, "map", cam=[(6, WORLD), (("end", 6), WORLD)], items=[
         line(6, AF_NAM, YELLOW, 5, 0.01, a=0.5),
         dot(6, "SOUTH AFRICA", *SAFRICA, CYAN, 56, 30),
-        line((6, 0, 0.05), AF_SA, CYAN, 7, 1.6),
-        dot((6, 0, 0.5), "BOTSWANA", *BOTSWANA, GREEN, -56, 30),
-        line((6, 0, 0.5), AF_BOT, GREEN, 7, 1.6),
-        dot(6, "KUNO", *KUNO, ORANGE, 56, 30, ring=True),
+        line(6, AF_SA, CYAN, 7, 1.6),
+        dot((6, 1), "BOTSWANA", *BOTSWANA, GREEN, -56, 30),
+        line((6, 1), AF_BOT, GREEN, 7, 1.6),
+        dot(6, "KUNO", *KUNO, ORANGE, 56, 30),
         pill(6, "Feb 2023: South Africa se 12", "top", 48, CYAN),
-        pill((6, 0, 0.5), "Feb 2026: Botswana se 9", "top2", 48, GREEN),
-        count((6, 0, 0.7), 29, "Kul {:,.0f} cheetah aaye", "bottom", None, YELLOW),
+        pill((6, 1), "Feb 2026: Botswana se 9", "top2", 48, GREEN),
+        count((6, 1, 1.0), 29, "Kul {:,.0f} cheetah aaye", "bottom", None, YELLOW),
     ], src="Source: PIB · Map: Natural Earth"),
     # 7 — 47 of 66 born in India
     scene(7, ("color",), items=[
@@ -187,13 +187,13 @@ SCENES = [
     scene(8, ("color",), items=[
         custom(8, full_photo("cubs.jpg", 1.0, 1.14, 0.5, 0.5, 6.0, "REAL PHOTO · Cheetah with cubs (not Kuno)")),
         big(8, "{g}KHULE JUNGLE{/} mein 4 cubs!", "top", 72),
-        pill((8, 0, 0.2), "20 Nov 2026 · Botswana ki cheetah", "top2", 44, WHITE),
+        pill((8, 1), "20 Nov 2026 · Botswana ki cheetah", "top2", 44, WHITE),
     ], src="Source: PIB — first Botswana female to give birth in India"),
     # 9 — three homes in MP
-    scene(9, "map", cam=[(9, INDIA), ((9, 0, 0.3), MP), (("end", 9), MP)], items=[
-        dot((9, 0, 0.3), "KUNO NP", *KUNO, ORANGE, 56, 32, ring=True),
-        dot((9, 0, 0.55), "GANDHI SAGAR", *GANDHI, YELLOW, -56, 30, ring=True),
-        dot((9, 0, 0.78), "VEERANGANA DURGAVATI TR", *VDTR, GREEN, 56, 30, ring=True),
+    scene(9, "map", cam=[(9, INDIA), ((9, 0, 1.2), MP), (("end", 9), MP)], items=[
+        dot((9, 1), "KUNO NP", *KUNO, ORANGE, 56, 32, ring=True),
+        dot((9, 2), "GANDHI SAGAR", *GANDHI, YELLOW, -56, 30, ring=True),
+        dot((9, 3), "VEERANGANA DURGAVATI TR", *VDTR, GREEN, 56, 30, ring=True),
         big(9, "Ab {o}3 GHAR{/}!", "top", 80),
         pill(9, "sab Madhya Pradesh mein", "top2", 44, WHITE),
     ], src="Source: PIB · Map: Natural Earth (India's official view)"),
@@ -210,4 +210,10 @@ SCENES = [
              reveal=14, answer_text="B) 4 DECEMBER"),
         quiz(12, "International Cheetah Day", "kab manaya jaata hai?", ("17 Sep", "4 Dec", "29 Jul", "3 Mar"), 1),
     ]),
+    # 17 — Short-only version of line 2 (no 1947 part)
+    scene(17, ("color",), items=[
+        custom(17, full_photo("portrait.jpg", 1.0, 1.1, 0.5, 0.45, 5.0, gray=True)),
+        big(17, "{r}1952{/}: India mein cheetah EXTINCT", "top", 66),
+        xstamp((17, 0, 0.6), "EXTINCT", "bottom"),
+    ], src="Source: PIB (officially extinct 1952)"),
 ]
