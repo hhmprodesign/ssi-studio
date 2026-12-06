@@ -154,9 +154,9 @@ SCENES = [
     scene(1, ("color",), items=[
         custom(1, hook_run(True)),
         big(1, "{r}70 SAAL{/} GAAYAB…", "top", 88),
-        custom((1, 1), hook_run(False)),
-        custom((1, 1), lambda img, t, k, t0: S.flash(img, t, t0, 0.4, 230)),
-        stamp((1, 2), "PROJECT CHEETAH", ORANGE, "center" if WIDE else "bottom", 820, 210),
+        custom((1, 2), hook_run(False)),
+        custom((1, 2), lambda img, t, k, t0: S.flash(img, t, t0, 0.4, 230)),
+        stamp((1, 3), "PROJECT CHEETAH", ORANGE, "center" if WIDE else "bottom", 820, 210),
     ], src="Officially extinct 1952 · Project Cheetah 2022 (PIB)"),
     # 2 — extinct: grey photo, 1947 / 1952
     scene(2, ("color",), items=[
