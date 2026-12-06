@@ -199,6 +199,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ needs.plan.outputs.episode }}-${{ matrix.cut }}
+          compression-level: 0   # videos don't shrink; stored as-is the ca-agent admin Posting tab streams them
           path: |
             studio/episodes/${{ needs.plan.outputs.episode }}/out/${{ matrix.cut }}/*-${{ matrix.cut }}.mp4
             studio/episodes/${{ needs.plan.outputs.episode }}/out/${{ matrix.cut }}/sheet.jpg
