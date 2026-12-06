@@ -4,17 +4,17 @@ Facts: Central Water Commission project record (Tehri: Bhagirathi, 260.5 m above
 (Tehri = highest dam in India) · Tehri: rock & earth-fill, crest 20 m, base 1,128 m, 1978–2006 · Hirakud: Mahanadi,
 main dam 4.8 km, 25.8 km with dykes, ~55 km reservoir, one of independent India's first major multipurpose projects ·
 Statue of Unity 182 m. Left out because sources disagree: Tehri's world rank, and "world's longest earthen dam".
-Voice: Parvati at 1.1× (Harsh, 5 Dec 2026).
+Voice: Parvati at 1.1× (Harsh, 5 Dec 2026). Hook v2 (6 Dec 2026): "Statue of Unity se bhi OONCHA… ye India ka DAM hai!"
 
 Quiz answer: **B) Sambalpur** (hidden in the Short, revealed in the long video).
 
 ## Instagram Reel
 
 ```
-India ka sabse OONCHA dam aur sabse LAMBA dam… records sun ke chaunk jaoge! 🏞️
+Statue of Unity se bhi OONCHA… ye India ka DAM hai! 🏞️ (aur India ka sabse LAMBA dam bhi 👇)
 
 🏔️ Sabse OONCHA: TEHRI DAM (Uttarakhand, Bhagirathi nadi)
-• 260.5 m: Statue of Unity (182 m) se bhi OONCHA
+• 260.5 m: Statue of Unity (182 m) se 78.5 m zyada!
 • Upar sirf 20 m chauda… neeche 1 km se zyada (1,128 m)!
 • Banne mein 28 saal: 1978 → 2006
 

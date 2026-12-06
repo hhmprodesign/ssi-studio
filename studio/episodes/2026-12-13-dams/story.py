@@ -13,7 +13,7 @@ HIGHLIGHT = {}
 BORDERS = []
 ZOOMS = [(76.8, 80.2, 29.3, 31.6), (81.5, 86.8, 19.6, 22.9), (38.0, 124.0, -14.0, 60.0)]   # last: wide level so the vertical India view has no empty bands
 END_CREDIT = ("Central Water Commission · NRSC (ISRO) · THDC India · Map: Natural Earth (India's official view) · "
-              "Photos: Wikimedia Commons — Dr Vikramjit Kakati, Vaibhav78545, Bndas, Nitun007 (CC BY-SA 4.0), "
+              "Photos: Wikimedia Commons — Dr Vikramjit Kakati, Vaibhav78545, Bndas, Nitun007, Snehrashmi (CC BY-SA 4.0), "
               "G. J. Lingaraj (CC BY 2.0), Quarterbacker (CC BY 3.0)")
 
 # Bhagirathi (Gaumukh → Uttarkashi → Tehri → Devprayag, hand points) then the Ganga (Natural Earth) to the sea
@@ -148,15 +148,60 @@ def multi(img, t, k, t0):
         pill_xy(img, txt, 46 if WIDE else 50, col, x, ys[i], kk)
 
 
+def hook_v2(img, t, k, t0):
+    """'Statue of Unity se bhi OONCHA… ye India ka DAM hai!'
+    beat A: the real Statue of Unity photo with a 182 m height line; beat B: a glowing wall bar rises past it to 260.5 m;
+    beat C (on 'DAM'): flash + the real Tehri Dam photo slams in with a DAM! stamp"""
+    tc = T((1, 1)) - 0.1                       # beat 2 'ye India ka DAM hai!'
+    tb = t0 + 0.45 * (tc - t0)
+    if t < tc:
+        im = S.photo("statue.jpg")
+        crop = im.crop((0, 0, im.width, int(im.height * 0.80)))          # no visitors in the frame
+        z = 1.0 + 0.06 * min(1, (t - t0) / 3.0)
+        if WIDE:
+            ph = int(H * 0.86 * z); pw = int(crop.width * ph / crop.height); px, py = int(W * 0.30 - pw / 2), int(H * 0.97 - ph)
+            img.alpha_composite(S.blurred_bg("tehri_aerial.jpg", 0.5))
+        else:
+            pw = int(W * 0.60 * z); ph = int(crop.height * pw / crop.width); px, py = int(W * 0.06), int(H * 0.93 - ph)
+            img.alpha_composite(S.blurred_bg("tehri_aerial.jpg", 0.5))
+        img.alpha_composite(crop.resize((pw, ph), Image.LANCZOS).convert("RGBA"), (px, py))
+        # statue: feet at ~97% of the crop, head at ~7% → 182 m
+        foot = py + ph * (2246 / 2304); head = py + ph * (158 / 2304)
+        mpp = (foot - head) / 182.0
+        d = ImageDraw.Draw(img)
+        bx = W * (0.74 if WIDE else 0.80); bw = 150 if WIDE else 170
+        # 182 m reference line
+        for x in range(int(px + pw * 0.25), int(bx + bw / 2), 30):
+            d.line((x, head, x + 16, head), fill=(255, 255, 255, 230), width=4)
+        pill_xy(img, "Statue of Unity 182 m", 30 if WIDE else 34, ORANGE, px + pw * 0.5, head - 40, 1.0)
+        q = ease(min(1, max(0, (t - tb) / 0.9)))
+        if q > 0:
+            top = foot - 260.5 * mpp * q
+            glow = Image.new("RGBA", img.size, (0, 0, 0, 0)); g = ImageDraw.Draw(glow)
+            g.rounded_rectangle((bx - bw / 2 - 18, top - 18, bx + bw / 2 + 18, foot), 30, fill=CYAN + (110,))
+            from PIL import ImageFilter
+            img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(16)))
+            d.rounded_rectangle((bx - bw / 2, top, bx + bw / 2, foot), 22, fill=CYAN + (245,))
+            pill_xy(img, f"{260.5 * q:,.1f} m", 46 if WIDE else 52, CYAN, bx, top - 52, 1.0)
+            if q >= 1:
+                pill_xy(img, "+78.5 m", 34 if WIDE else 40, YELLOW, bx, head + (top - head) / 2 + 6, 1.0)
+        return
+    # beat C — the dam itself
+    kq = min(1, (t - tc) / 0.12)
+    full_photo("tehri_aerial.jpg", 1.25, 1.05, 0.5, 0.5, 0.6)(img, t, 1.0, tc)
+    if kq < 1:
+        img.alpha_composite(Image.new("RGBA", img.size, (255, 255, 255, int(255 * (1 - kq)))))
+    put(img, S.stamp_sprite("DAM!", YELLOW, 520, 190), W / 2, H * (0.56 if WIDE else 0.62), min(1, (t - tc) / 0.2),
+        1.25 - 0.25 * min(1, (t - tc) / 0.2))
+
+
 SCENES = [
-    # 1 — hook: map of India, camera turning; both dams pulse; OONCHA / LAMBA beats
-    scene(1, "map", cam=[(1, INDIA_TILT), (("end", 1), INDIA)], items=[
-        dot((1, 0, 0.25), "?", *TEHRI, CYAN, -56, 34, ring=True),
-        dot((1, 0, 0.55), "?", *HIRAKUD, GREEN, -56, 34, ring=True),
-        big(1, "India ka sabse {c}OONCHA{/} dam", "top", 72),
-        big((1, 0, 0.45), "aur sabse {g}LAMBA{/} dam", "top2", 72),
-        stamp((1, 1), "RECORDS!", YELLOW, "bottom", 600, 170),
-    ], src="Map: Natural Earth (India's official view)"),
+    # 1 — hook v2: real Statue of Unity photo → Tehri's height bar rises past it → slam to the real dam photo
+    scene(1, ("color",), items=[
+        custom(1, hook_v2),
+        big(1, "Statue of Unity se bhi {c}OONCHA{/}…", "top", 70),
+        big((1, 1, -0.1), "ye India ka {y}DAM{/} hai!", "top2", 76),
+    ], src="Photos: Snehrashmi (Statue of Unity), Dr Vikramjit Kakati (Tehri Dam) · Wikimedia Commons · CC BY-SA 4.0 · heights to scale"),
     # 2 — Tehri: zoom in, the Bhagirathi draws, then a real photo
     scene(2, "map", cam=[(2, INDIA), ((2, 0, 0.45), TEHRI_V), (("end", 2), TEHRI_V)], items=[
         line((2, 0, 0.3), BHAGIRATHI, CYAN, 8, 1.2),
