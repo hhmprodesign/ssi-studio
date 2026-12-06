@@ -1,4 +1,5 @@
-# India's highest dam (Tehri) and longest dam (Hirakud). Hook picked by Harsh 5 Dec 2026 (option 9), Parvati voice.
+# India's highest dam (Tehri) and longest dam (Hirakud). Hook v1 (5 Dec) underperformed; hook v2 "Statue of Unity se bhi
+# OONCHA… ye India ka DAM hai!" picked 6 Dec 2026. Parvati voice, all clips at 1.1x (atempo).
 # Facts:
 #   Tehri: CWC project record — Bhagirathi, Ganga basin, Tehri Garhwal, Uttarakhand; max height above foundation 260.5 m,
 #     length 575 m. NRSC (ISRO): highest dam in India. Rock & earth-fill embankment; crest width 20 m, base width 1,128 m;
@@ -8,9 +9,9 @@
 #   Left out (sources disagree): Tehri's world rank; "world's longest earthen dam".
 # Quiz: Hirakud Dam kis shahar ke paas hai? A Cuttack B Sambalpur C Rourkela D Bhubaneswar → B.
 PARLER = [
- 'इंडिया का सबसे ऊँचा डैम और सबसे लंबा डैम… दोनों के रिकॉर्ड सुनके चौंक जाओगे!',   # 1 both
+ 'स्टैच्यू ऑफ़ यूनिटी से भी ऊँचा… ये इंडिया का डैम है!',   # 1 both (hook v2, 6 Dec 2026)
  'सबसे ऊँचा… टिहरी डैम! उत्तराखंड में, भागीरथी नदी पर।',   # 2 both
- 'ऊँचाई, दो सौ साठ दशमलव पाँच मीटर… स्टैच्यू ऑफ़ यूनिटी से भी ऊँचा!',   # 3 both
+ 'ऊँचाई, दो सौ साठ दशमलव पाँच मीटर… यानी स्टैच्यू ऑफ़ यूनिटी से, साढ़े अठहत्तर मीटर ज़्यादा!',   # 3 both
  'ऊपर से सिर्फ़ बीस मीटर चौड़ा… पर नीचे से, एक किलोमीटर से भी ज़्यादा!',   # 4 both
  'ये चट्टान और मिट्टी से बना डैम है… पत्थर भर कर बनी एक विशाल दीवार।',   # 5 long
  'इसे बनने में अट्ठाईस साल लगे… उन्नीस सौ अठहत्तर से दो हज़ार छह तक।',   # 6 both
@@ -26,9 +27,9 @@ PARLER = [
  'फ़ॉलो, द स्मार्ट स्टडी इंडिया!',   # 16 short
 ]
 SCREEN = [
- 'India ka sabse OONCHA dam aur sabse LAMBA dam… records sun ke chaunk jaoge!',
+ 'Statue of Unity se bhi OONCHA… ye India ka DAM hai!',
  'Sabse OONCHA: TEHRI DAM · Uttarakhand · Bhagirathi',
- '260.5 m · Statue of Unity (182 m) se bhi OONCHA',
+ '260.5 m · Statue of Unity (182 m) se 78.5 m zyada',
  'Upar se 20 m · neeche se 1,128 m chauda',
  'Rock & earth-fill dam',
  '28 saal: 1978 → 2006',
