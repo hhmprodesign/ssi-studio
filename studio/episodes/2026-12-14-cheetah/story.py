@@ -72,6 +72,31 @@ def full_photo(name, z0=1.0, z1=1.12, px=0.5, py=0.5, dur=6.0, credit=None, gray
     return fn
 
 
+def hook_run(gray):
+    """Running cheetah. Wide: full frame. Vertical: big card over a blurred copy, sliding right like it is running."""
+    if WIDE:
+        return full_photo("running.jpg", 1.04 if gray else 1.18, 1.12 if gray else 1.30, 0.6, 0.5, 2.5,
+                          None if gray else "REAL PHOTO · Cheetah", gray=gray)
+
+    def fn(img, t, k, t0):
+        bg = S.blurred_bg("running.jpg", 0.5)
+        card = S.photo_card("running.jpg", 980, 584, 1.0 + 0.08 * min(1, (t - t0) / 3))
+        if gray:
+            bg = ImageEnhance.Color(bg.convert("RGB")).enhance(0.0).convert("RGBA")
+            card = Image.merge("RGBA", (*ImageEnhance.Color(card.convert("RGB")).enhance(0.0).split(), card.split()[3]))
+        if k < 1:
+            bg = bg.copy(); bg.putalpha(int(255 * k))
+        img.alpha_composite(bg)
+        dx = lerp(-70, 50, ease(min(1, max(0, (t - t0) / 3.0))))
+        put(img, card, W / 2 + dx, 960, k)
+        img.alpha_composite(S.vignette())
+        if not gray:
+            pill_xy(img, "REAL PHOTO · Cheetah", 32, WHITE, W / 2, 1640, k)
+            sp = rich_sprite(S.cred_text("running.jpg"), 18, 650, 4)
+            put(img, sp, W / 2, 1688, 0.9 * k, min(1, (W - 120) / sp.width))
+    return fn
+
+
 def born_grid(img, t, k, t0):
     """66 cheetah dots: 19 founders/arrivals (white) then 47 India-born light up orange one after another."""
     cols = 11 if WIDE else 8
@@ -125,15 +150,14 @@ def target_bar(img, t, k, t0):
 AF_NAM, AF_SA, AF_BOT = arc(NAMIBIA, KUNO), arc(SAFRICA, KUNO), arc(BOTSWANA, KUNO, 0.18)
 
 SCENES = [
-    # 1 — hook: India map turns, Kuno pulses, the count climbs to 66, 2032 → 2026 POORA
-    scene(1, "map", cam=[(1, INDIA_TILT), (("end", 1), INDIA)], items=[
-        dot(1, "KUNO", *KUNO, ORANGE, 56, 32, ring=True),
-        big(1, "{y}2032{/} ka target…", "top", 76),
-        big((1, 2), "{o}2026{/} mein hi POORA!", "top2", 76),
-        photo_item((1, 3), "running.jpg", P((1460, 600), (540, 1180)), P((640, 420), (760, 500)),
-                   label="REAL PHOTO · Cheetah", label_col=ORANGE),
-        count((1, 4), 66, "{:,.0f} CHEETAH!", "bottom", None, YELLOW),
-    ], src="Map: Natural Earth (India's official view) · Count: Union Environment Ministry, 4 Dec 2026"),
+    # 1 — hook: grey, empty-feeling running cheetah ("70 saal gaayab") → flash to full colour + PROJECT CHEETAH stamp
+    scene(1, ("color",), items=[
+        custom(1, hook_run(True)),
+        big(1, "{r}70 SAAL{/} GAAYAB…", "top", 88),
+        custom((1, 1), hook_run(False)),
+        custom((1, 1), lambda img, t, k, t0: S.flash(img, t, t0, 0.4, 230)),
+        stamp((1, 2), "PROJECT CHEETAH", ORANGE, "center" if WIDE else "bottom", 820, 210),
+    ], src="Officially extinct 1952 · Project Cheetah 2022 (PIB)"),
     # 2 — extinct: grey photo, 1947 / 1952
     scene(2, ("color",), items=[
         custom(2, full_photo("portrait.jpg", 1.0, 1.1, 0.5, 0.45, 7.0, gray=True)),
@@ -144,11 +168,11 @@ SCENES = [
     # 3 — Project Cheetah: world map, the first arrow leaves Africa
     scene(3, "map", cam=[(3, WORLD), (("end", 3), WORLD)], items=[
         dot(3, "INDIA", *KUNO, ORANGE, 56, 30),
-        dot((3, 4), "NAMIBIA", *NAMIBIA, YELLOW, 56, 30),
-        line((3, 5), AF_NAM, YELLOW, 7, 2.4),
-        big((3, 2), "{o}PROJECT CHEETAH{/}", "top", 80),
-        pill((3, 1), "17 Sep 2022", "top2", 48, YELLOW),
-        pill((3, 5), "Duniya mein PEHLI BAAR: ek mahadweep se doosre!", "bottom", 40, WHITE, shock=True),
+        dot((3, 1), "NAMIBIA", *NAMIBIA, YELLOW, 56, 30),
+        line((3, 1, 0.3), AF_NAM, YELLOW, 7, 2.4),
+        big(3, "{o}PROJECT CHEETAH{/} shuru", "top", 74),
+        pill(3, "17 Sep 2022", "top2", 48, YELLOW),
+        pill((3, 1), "Duniya mein PEHLI BAAR: ek mahadweep se doosre!", "bottom", 40, WHITE, shock=True),
     ], src="Source: PIB — world's first inter-continental translocation of a large carnivore · Map: Natural Earth"),
     # 4 — Namibia 8 → Kuno: zoom into MP
     scene(4, "map", cam=[(4, WORLD), ((4, 0, 0.6), WORLD), ((4, 1), KUNO_V), (("end", 4), KUNO_V)], items=[

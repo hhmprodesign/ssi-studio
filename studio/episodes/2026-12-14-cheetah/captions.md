@@ -1,4 +1,4 @@
-# 2032 ka target… 2026 mein hi POORA! India ke cheetah 66: captions
+# 70 saal gaayab… phir aaya PROJECT CHEETAH!: captions
 
 Facts: Union Environment Ministry / AIR, 4 Dec 2026 (66 cheetahs, 47 India-born) · PIB Backgrounder, 26 Nov 2026
 (target 60–70 by 2032 in the Kuno–Gandhi Sagar landscape; extinct 1952, last 3 wild cheetahs killed Dec 1947;
@@ -12,7 +12,7 @@ Quiz answer: **B) 4 December** (hidden in the Short, revealed in the long video)
 ## Instagram Reel
 
 ```
-2032 ka target… 2026 mein hi POORA! India ke cheetah ab 66 🐆
+70 saal GAAYAB… phir aaya PROJECT CHEETAH! 🐆 Aaj India mein 66 cheetah
 
 🗓️ 1952: India mein cheetah EXTINCT ghoshit hua
 🌍 17 Sep 2022: PROJECT CHEETAH shuru, duniya mein pehli baar ek bade shikari jaanwar ko ek mahadweep se doosre laaya gaya
@@ -39,7 +39,7 @@ Comment your answer 👇 (answer kal comments mein)
 ## YouTube Short: title + description
 
 ```
-2032 Ka Target 2026 Mein Hi POORA! 🐆 India Ke Cheetah 66 | Project Cheetah #shorts
+70 Saal GAAYAB… Phir Aaya PROJECT CHEETAH! 🐆 India Ke 66 Cheetah #shorts
 ```
 
 ```
@@ -52,7 +52,7 @@ Source: PIB · Union Environment Ministry (4 Dec 2026)
 ## YouTube long: A/B title options
 
 ```
-Project Cheetah: 2032 Ka Target 2026 Mein Hi POORA! India Ke 66 Cheetah | Current Affairs for UPSC, SSC, RRB
+70 Saal GAAYAB… Phir Aaya PROJECT CHEETAH! India Ke 66 Cheetah | Current Affairs for UPSC, SSC, RRB
 ```
 
 ```
@@ -66,7 +66,7 @@ India Ke Cheetah 66 | Namibia, South Africa, Botswana | 47 India-Born | Project 
 ## YouTube long: description
 
 ```
-2032 ka target… 2026 mein hi POORA! Project Cheetah ke 4 saal: map aur real photos ke saath:
+70 saal gaayab… phir aaya PROJECT CHEETAH! 4 saal ki kahani: map aur real photos ke saath:
 
 ✅ 1952: India mein cheetah extinct ghoshit · aakhri 3 jungli cheetah Dec 1947 mein maare gaye
 ✅ 17 Sep 2022: PROJECT CHEETAH, duniya ka pehla inter-continental large carnivore translocation (MoEFCC, NTCA)
