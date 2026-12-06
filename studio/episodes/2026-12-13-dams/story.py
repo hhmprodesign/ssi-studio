@@ -159,7 +159,7 @@ def hook_v2(img, t, k, t0):
         crop = im.crop((0, 0, im.width, int(im.height * 0.80)))          # no visitors in the frame
         z = 1.0 + 0.06 * min(1, (t - t0) / 3.0)
         if WIDE:
-            ph = int(H * 0.86 * z); pw = int(crop.width * ph / crop.height); px, py = int(W * 0.30 - pw / 2), int(H * 0.97 - ph)
+            ph = int(H * 0.56 * z); pw = int(crop.width * ph / crop.height); px, py = int(W * 0.36 - pw / 2), int(H * 0.97 - ph)
             img.alpha_composite(S.blurred_bg("tehri_aerial.jpg", 0.5))
         else:
             pw = int(W * 0.60 * z); ph = int(crop.height * pw / crop.width); px, py = int(W * 0.06), int(H * 0.93 - ph)
