@@ -188,7 +188,7 @@ def materials():
         try:
             import realkit as RK
             MATS["ground"] = RK.pbr("ground_real", "aerial_grass_rock", 0.045, "top", (0.98, 0.86, 0.62), 1.0,
-                                    (150, 2600), vary=0.4)
+                                    (600, 9000), vary=0.4)
             print("real ground ok", flush=True)
         except Exception as e:
             print("real ground failed, procedural kept:", e, flush=True)
@@ -572,7 +572,7 @@ def build():
         n = scatter_trees(trees, (-900, 3200, -420, 420), int(42000 * k), keep, terrain_height, 3)
         n += scatter_trees(trees, (-1100, 3400, -900, 900), int(22000 * k), lambda x, y: abs(y) > 420, terrain_height, 4, "far")
         for i, (a, b) in enumerate(G.DECKS):                            # trees planted on top of each land bridge
-            n += scatter_trees(trees, (a + 6, b - 6, -G.DECK_HALF + 3, G.DECK_HALF - 3), int(900 * (0.6 if REAL else 1)),
+            n += scatter_trees(trees, (a + 6, b - 6, -G.DECK_HALF + 3, G.DECK_HALF - 3), 900,
                                lambda x, y: True, lambda x, y: 0.0, 100 + i, f"deckforest{i}")
         if REAL:                                                         # only a handful of vehicles, near the camera
             span = {"ovp2_hook": (-760, -260), "ovp2_portal": (-470, -240)}.get(SHOT, (-700, 400))

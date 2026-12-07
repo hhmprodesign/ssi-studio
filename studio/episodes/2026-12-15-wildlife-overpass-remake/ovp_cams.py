@@ -45,12 +45,12 @@ def cam_at(shot, t):
     """→ (position, target) at t seconds into the shot."""
     dur = SHOTS[shot][0]
     q = _e(t / dur)
-    if shot == "ovp2_hook":         # steady drone push: forest flows over the land bridge, road vanishes beneath it
-        return _lerp((-660, -70, 175), (-540, -48, 92), q), _lerp((-255, 0, -6), (-245, 2, -6), q)
+    if shot == "ovp2_hook":         # steady drone push, pitched down so no horizon shows (v1 had a hard white horizon)
+        return _lerp((-560, -70, 240), (-470, -50, 140), q), _lerp((-230, 0, -6), (-220, 2, -6), q)
     if shot == "ovp2_portal":
         return _lerp((-380, 9.0, -4.6), (-332, 8.0, -5.2), q), _lerp((-250, 1.0, -2.0), (-250, 1.0, -3.0), q)
-    if shot == "ovp2_fly":          # high along the expressway (all five bridges), then easing lower over the first deck
-        return _lerp((-820, -330, 400), (-520, -170, 170), q), _lerp((1150, 40, -20), (600, 20, -10), q)
+    if shot == "ovp2_fly":          # high, pitched down along the expressway (all five bridges), no horizon in frame
+        return _lerp((-700, -330, 560), (-600, -280, 500), q), _lerp((100, 0, -10), (100, 0, -10), q)
     if shot == "ovp2_via":
         return cam_at("ovp_via", t * SHOTS["ovp_via"][0] / dur)
     if shot == "ovp2_deck":
