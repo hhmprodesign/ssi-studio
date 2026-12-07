@@ -546,7 +546,8 @@ def build():
     if REAL:
         try:
             import realkit as RK
-            RK.hdri_world(0.9, 0.6, (0.55, -0.5, 0.62), 3.2)
+            RK.hdri_world(1.0, 0.6, (0.55, -0.5, 0.62), 3.6)
+            sc.view_settings.exposure = -0.6           # same as the approved Mountain Railways real shots
         except Exception as e:
             print("hdri failed:", e, flush=True); sky_and_sun()
     else:
