@@ -234,7 +234,7 @@ def real_ground(RK):
     L.new(outs[0][0].outputs["Color"], mx.inputs["A"]); L.new(outs[1][0].outputs["Color"], mx.inputs["B"])
     col = mx.outputs["Result"]
     tint = N.new("ShaderNodeMix"); tint.data_type = "RGBA"; tint.blend_type = "MULTIPLY"; tint.inputs["Factor"].default_value = 1
-    L.new(col, tint.inputs["A"]); tint.inputs["B"].default_value = (1.02, 0.90, 0.68, 1); col = tint.outputs["Result"]
+    L.new(col, tint.inputs["A"]); tint.inputs["B"].default_value = (0.78, 0.66, 0.48, 1); col = tint.outputs["Result"]
     veg = N.new("ShaderNodeMix"); veg.data_type = "RGBA"; veg.blend_type = "MULTIPLY"      # olive dry-grass patches
     L.new(noise(0.012, 5, 0.45, 0.75), veg.inputs["Factor"])
     L.new(col, veg.inputs["A"]); veg.inputs["B"].default_value = (0.62, 0.66, 0.40, 1); col = veg.outputs["Result"]
@@ -243,7 +243,7 @@ def real_ground(RK):
     nz = N.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 0.0012; nz.inputs["Detail"].default_value = 3
     L.new(tc.outputs["Object"], nz.inputs["Vector"])
     L.new(col, br.inputs["A"]); L.new(nz.outputs["Color"], br.inputs["B"]); col = br.outputs["Result"]
-    col = RK._haze(N, L, col, haze_col=(0.62, 0.64, 0.66), d0=700, d1=11000)
+    col = RK._haze(N, L, col, haze_col=(0.50, 0.50, 0.48), d0=2500, d1=30000)
     L.new(col, b.inputs["Base Color"])
     nm = N.new("ShaderNodeNormalMap"); nm.inputs["Strength"].default_value = 0.8
     L.new(outs[0][1].outputs["Color"], nm.inputs["Color"]); L.new(nm.outputs["Normal"], b.inputs["Normal"])
@@ -681,7 +681,8 @@ def build():
         keep = lambda x, y: abs(y) > G.CUT + 4.0                         # never on the road or the cut rim
         k = 0.45 if REAL else 1.0                                        # dry deciduous: open canopy, ground shows
         n = scatter_trees(trees, (-900, 3200, -420, 420), int(42000 * k), keep, terrain_height, 3)
-        n += scatter_trees(trees, (-1100, 3400, -900, 900), int(22000 * k), lambda x, y: abs(y) > 420, terrain_height, 4, "far")
+        n += scatter_trees(trees, (-1100, 3400, -900, 900), int(22000 * (0.9 if REAL else 1.0)), lambda x, y: abs(y) > 420,
+                           terrain_height, 4, "far")
         for i, (a, b) in enumerate(G.DECKS):                            # trees planted on top of each land bridge
             n += scatter_trees(trees, (a + 6, b - 6, -G.DECK_HALF + 3, G.DECK_HALF - 3), 900,
                                lambda x, y: True, lambda x, y: 0.0, 100 + i, f"deckforest{i}")
@@ -694,9 +695,9 @@ def build():
                                        lambda x, y: True, lambda x, y: 0.0, 120 + i, f"deckshrub{i}")
                 shrubs.hide_render = True
             # long views see past x = 3400 / |y| = 900: the forest goes on to the haze
-            n += scatter_trees(trees, (3300, 9000, -1800, 1800), 30000, lambda x, y: True, lambda x, y: -1.5, 6, "farther")
-            n += scatter_trees(trees, (-1100, 3300, 900, 1800), 6000, lambda x, y: True, lambda x, y: -1.5, 7, "sideL")
-            n += scatter_trees(trees, (-1100, 3300, -1800, -900), 6000, lambda x, y: True, lambda x, y: -1.5, 8, "sideR")
+            n += scatter_trees(trees, (3300, 9000, -1800, 1800), 55000, lambda x, y: True, lambda x, y: -1.5, 6, "farther")
+            n += scatter_trees(trees, (-1100, 3300, 900, 1800), 12000, lambda x, y: True, lambda x, y: -1.5, 7, "sideL")
+            n += scatter_trees(trees, (-1100, 3300, -1800, -900), 12000, lambda x, y: True, lambda x, y: -1.5, 8, "sideR")
         if REAL:                                                         # only two vehicles, well ahead of the camera
             span = {"ovp2_hook": (-520, -270), "ovp2_portal": (-330, -250)}.get(SHOT, (-700, 400))
             traffic(G.ROAD_Z, span, 2)
@@ -720,10 +721,11 @@ def render():
         t = (f - 1) / G.FPS
         pos, tgt = G.cam_at(SHOT, t)
         look(cam, pos, tgt)
-        roll = getattr(G, "roll_at", lambda *_: 0.0)(SHOT, t)            # drone banking (radians)
+        roll = getattr(G, "roll_at", lambda *_: 0.0)(SHOT, t)            # drone banking (radians), about the view axis
         if roll:
-            from mathutils import Matrix
-            cam.matrix_world = cam.matrix_world @ Matrix.Rotation(roll, 4, "Z")
+            from mathutils import Quaternion
+            q = (Vector(tgt) - Vector(pos)).to_track_quat("-Z", "Y") @ Quaternion((0, 0, 1), roll)
+            cam.rotation_euler = q.to_euler()
         cam.keyframe_insert("location", frame=f); cam.keyframe_insert("rotation_euler", frame=f)
         place_traffic(t)
         for ob, *_ in VEH:

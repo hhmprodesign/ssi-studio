@@ -52,7 +52,7 @@ def cam_at(shot, t):
         e = 1 - (1 - q) ** 1.6
         return _lerp((-460, 6.0, -5.0), (-318, 3.0, -4.2), e), _lerp((-250, 0.0, -4.0), (-250, 0.0, 6.0), e)
     if shot == "ovp2_fly":          # high drone straight along the road: all five bridges between 33% and 86% of the frame height (below the title)
-        return _lerp((-1450, -260, 1520), (-1150, 120, 1300), q), _lerp((1400, 0, -10), (1450, 0, -10), q)
+        return _lerp((-1480, -90, 1530), (-1250, -30, 1420), q), _lerp((1150, 0, -10), (1150, 0, -10), q)
     if shot == "ovp2_via":
         return cam_at("ovp_via", t * SHOTS["ovp_via"][0] / dur)
     if shot == "ovp2_deck":
