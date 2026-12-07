@@ -574,6 +574,8 @@ def build():
         for i, (a, b) in enumerate(G.DECKS):                            # trees planted on top of each land bridge
             n += scatter_trees(trees, (a + 6, b - 6, -G.DECK_HALF + 3, G.DECK_HALF - 3), 900,
                                lambda x, y: True, lambda x, y: 0.0, 100 + i, f"deckforest{i}")
+        if SHOT == "ovp2_fly":                                           # the high view sees past x = 3400: forest goes on
+            n += scatter_trees(trees, (3300, 9000, -1800, 1800), 30000, lambda x, y: True, lambda x, y: -1.5, 6, "farther")
         if REAL:                                                         # only a handful of vehicles, near the camera
             span = {"ovp2_hook": (-760, -260), "ovp2_portal": (-470, -240)}.get(SHOT, (-700, 400))
             traffic(G.ROAD_Z, span, {"ovp2_hook": 3, "ovp2_portal": 4}.get(SHOT, 6))

@@ -49,8 +49,8 @@ def cam_at(shot, t):
         return _lerp((-560, -70, 240), (-470, -50, 140), q), _lerp((-230, 0, -6), (-220, 2, -6), q)
     if shot == "ovp2_portal":
         return _lerp((-380, 9.0, -4.6), (-332, 8.0, -5.2), q), _lerp((-250, 1.0, -2.0), (-250, 1.0, -3.0), q)
-    if shot == "ovp2_fly":          # high, pitched down along the expressway (all five bridges), no horizon in frame
-        return _lerp((-700, -330, 560), (-600, -280, 500), q), _lerp((100, 0, -10), (100, 0, -10), q)
+    if shot == "ovp2_fly":          # high drone straight along the road: all five bridges between 33% and 86% of the frame height (below the title)
+        return _lerp((-1400, -60, 1500), (-1280, -55, 1380), q), _lerp((1400, 0, -10), (1400, 0, -10), q)
     if shot == "ovp2_via":
         return cam_at("ovp_via", t * SHOTS["ovp_via"][0] / dur)
     if shot == "ovp2_deck":
