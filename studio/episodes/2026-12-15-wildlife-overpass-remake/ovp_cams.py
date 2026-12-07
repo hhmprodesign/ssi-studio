@@ -24,10 +24,10 @@ SHOTS = {
     "ovp_sound": (7.4, 50.0),
     # remake (7 Dec 2026): realistic kit (real sky, scanned ground + trees), only a few vehicles
     "ovp2_hook": (3.6, 50.0),
-    "ovp2_portal": (6.6, 50.0),
-    "ovp2_fly": (9.6, 50.0),
-    "ovp2_via": (6.6, 50.0),
-    "ovp2_deck": (5.2, 50.0),
+    "ovp2_portal": (6.4, 50.0),
+    "ovp2_fly": (8.6, 50.0),
+    "ovp2_via": (6.3, 50.0),
+    "ovp2_deck": (4.9, 50.0),
 }
 FRAMES = {k: int(round(v[0] * FPS)) for k, v in SHOTS.items()}
 
@@ -45,12 +45,14 @@ def cam_at(shot, t):
     """→ (position, target) at t seconds into the shot."""
     dur = SHOTS[shot][0]
     q = _e(t / dur)
-    if shot == "ovp2_hook":         # steady drone push, pitched down so no horizon shows (v1 had a hard white horizon)
-        return _lerp((-560, -70, 240), (-470, -50, 140), q), _lerp((-230, 0, -6), (-220, 2, -6), q)
-    if shot == "ovp2_portal":
-        return _lerp((-380, 9.0, -4.6), (-332, 8.0, -5.2), q), _lerp((-250, 1.0, -2.0), (-250, 1.0, -3.0), q)
+    if shot == "ovp2_hook":         # FPV drone racing low along the expressway straight at the land bridge, rising over it
+        e = q * q * (3 - 2 * q) * 0.35 + q * 0.65                            # fast all through, a touch of ease
+        return _lerp((-820, 14, 16), (-395, 3, 30), e), _lerp((-250, 0, 4), (-150, 0, 6), e)
+    if shot == "ovp2_portal":       # low over the lanes towards the portal, tilting up to the forest on top
+        e = 1 - (1 - q) ** 1.6
+        return _lerp((-460, 6.0, -5.0), (-318, 3.0, -4.2), e), _lerp((-250, 0.0, -4.0), (-250, 0.0, 6.0), e)
     if shot == "ovp2_fly":          # high drone straight along the road: all five bridges between 33% and 86% of the frame height (below the title)
-        return _lerp((-1400, -60, 1500), (-1280, -55, 1380), q), _lerp((1400, 0, -10), (1400, 0, -10), q)
+        return _lerp((-1450, -260, 1520), (-1150, 120, 1300), q), _lerp((1400, 0, -10), (1450, 0, -10), q)
     if shot == "ovp2_via":
         return cam_at("ovp_via", t * SHOTS["ovp_via"][0] / dur)
     if shot == "ovp2_deck":
@@ -85,3 +87,13 @@ def project(shot, t, P, w, h):
     sy = math.tan(math.radians(fov) / 2); sx = sy * w / h
     px = sum(v[i] * r[i] for i in range(3)) / z / sx; py = sum(v[i] * u[i] for i in range(3)) / z / sy
     return (px + 1) / 2 * w, (1 - py) / 2 * h
+
+
+def roll_at(shot, t):
+    """camera bank in radians (FPV feel) — only the remake's hook and portal"""
+    import math
+    if shot == "ovp2_hook":
+        return math.radians(4.0 * math.sin(t * 1.7) - 2.0)
+    if shot == "ovp2_portal":
+        return math.radians(2.5 * math.sin(t * 1.1 + 0.6))
+    return 0.0

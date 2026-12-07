@@ -44,6 +44,8 @@ def reset():
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"
     sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True
+    sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = 0.03
+    sc.render.use_persistent_data = True                                   # BVH built once per chunk, not per frame
     try:
         sc.cycles.denoiser = "OPENIMAGEDENOISE"
     except Exception:
@@ -187,14 +189,86 @@ def materials():
     if REAL:
         try:
             import realkit as RK
-            MATS["ground"] = RK.pbr("ground_real", "aerial_grass_rock", 0.045, "top", (0.98, 0.86, 0.62), 1.0,
-                                    (600, 9000), vary=0.4)
+            MATS["ground"] = real_ground(RK)
             print("real ground ok", flush=True)
         except Exception as e:
             print("real ground failed, procedural kept:", e, flush=True)
+        for key, tex, sc_, proj, tint, haze in (
+                ("asphalt", "asphalt_04", 0.22, "top", (0.62, 0.62, 0.64), (600, 9000)),
+                ("concrete", "concrete_wall_008", 0.30, "box", (0.92, 0.88, 0.80), (600, 9000)),
+                ("concrete_dark", "concrete_wall_008", 0.30, "box", (0.58, 0.56, 0.52), (600, 9000))):
+            try:
+                MATS[key] = RK.pbr(key + "_real", tex, sc_, proj, tint, 1.0, haze, vary=0.35)
+                print("real", key, "ok", flush=True)
+            except Exception as e:
+                print("real", key, "failed:", e, flush=True)
+        MATS["paint"] = mat("paint", (0.62, 0.62, 0.58), 0.7)             # worn road paint, not toy-white
 
 
 # ── terrain ─────────────────────────────────────────────────────────────
+def real_ground(RK):
+    """two scanned dry-ground sets (Poly Haven, CC0) blended by a big noise mask, with olive patches of dry grass
+    under the canopy and slow brightness changes, so the land never shows a repeating tile from the air"""
+    m = bpy.data.materials.new("ground_real"); m.use_nodes = True
+    N, L = m.node_tree.nodes, m.node_tree.links
+    b = N["Principled BSDF"]; b.inputs["Roughness"].default_value = 0.95
+    tc = N.new("ShaderNodeTexCoord")
+    outs = []
+    for tex, size, rot in (("aerial_ground_rock", 20.0, 0.0), ("dirt_aerial_03", 25.0, 0.9)):
+        d = RK.ensure("textures", tex)
+        mp = N.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (1 / size, 1 / size, 1)
+        mp.inputs["Rotation"].default_value[2] = rot
+        L.new(tc.outputs["Object"], mp.inputs["Vector"])
+        t = N.new("ShaderNodeTexImage"); t.image = bpy.data.images.load(os.path.join(d, "Diffuse.jpg"), check_existing=True)
+        L.new(mp.outputs["Vector"], t.inputs["Vector"])
+        tn = N.new("ShaderNodeTexImage"); tn.image = bpy.data.images.load(os.path.join(d, "nor_gl.jpg"), check_existing=True)
+        tn.image.colorspace_settings.name = "Non-Color"; L.new(mp.outputs["Vector"], tn.inputs["Vector"])
+        outs.append((t, tn))
+    def noise(scale, detail, lo, hi):
+        nz = N.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = scale; nz.inputs["Detail"].default_value = detail
+        L.new(tc.outputs["Object"], nz.inputs["Vector"])
+        mr = N.new("ShaderNodeMapRange"); mr.inputs["From Min"].default_value = lo; mr.inputs["From Max"].default_value = hi
+        L.new(nz.outputs["Fac"], mr.inputs["Value"]); return mr.outputs["Result"]
+    mx = N.new("ShaderNodeMix"); mx.data_type = "RGBA"
+    L.new(noise(0.0035, 6, 0.42, 0.62), mx.inputs["Factor"])
+    L.new(outs[0][0].outputs["Color"], mx.inputs["A"]); L.new(outs[1][0].outputs["Color"], mx.inputs["B"])
+    col = mx.outputs["Result"]
+    tint = N.new("ShaderNodeMix"); tint.data_type = "RGBA"; tint.blend_type = "MULTIPLY"; tint.inputs["Factor"].default_value = 1
+    L.new(col, tint.inputs["A"]); tint.inputs["B"].default_value = (1.02, 0.90, 0.68, 1); col = tint.outputs["Result"]
+    veg = N.new("ShaderNodeMix"); veg.data_type = "RGBA"; veg.blend_type = "MULTIPLY"      # olive dry-grass patches
+    L.new(noise(0.012, 5, 0.45, 0.75), veg.inputs["Factor"])
+    L.new(col, veg.inputs["A"]); veg.inputs["B"].default_value = (0.62, 0.66, 0.40, 1); col = veg.outputs["Result"]
+    br = N.new("ShaderNodeMix"); br.data_type = "RGBA"; br.blend_type = "OVERLAY"
+    br.inputs["Factor"].default_value = 0.3
+    nz = N.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 0.0012; nz.inputs["Detail"].default_value = 3
+    L.new(tc.outputs["Object"], nz.inputs["Vector"])
+    L.new(col, br.inputs["A"]); L.new(nz.outputs["Color"], br.inputs["B"]); col = br.outputs["Result"]
+    col = RK._haze(N, L, col, haze_col=(0.62, 0.64, 0.66), d0=700, d1=11000)
+    L.new(col, b.inputs["Base Color"])
+    nm = N.new("ShaderNodeNormalMap"); nm.inputs["Strength"].default_value = 0.8
+    L.new(outs[0][1].outputs["Color"], nm.inputs["Color"]); L.new(nm.outputs["Normal"], b.inputs["Normal"])
+    return m
+
+
+def _dust_leaves(objs):
+    """scanned trees are lush green; Ranthambore in winter is olive and dusty"""
+    done = set()
+    for ob in objs:
+        for slot in ob.material_slots:
+            m = slot.material
+            if not m or m.name in done or not m.use_nodes:
+                continue
+            done.add(m.name)
+            N, L = m.node_tree.nodes, m.node_tree.links
+            b = next((n for n in N if n.type == "BSDF_PRINCIPLED"), None)
+            if not b or not b.inputs["Base Color"].links:
+                continue
+            src = b.inputs["Base Color"].links[0].from_socket
+            mx = N.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "MULTIPLY"; mx.inputs["Factor"].default_value = 1
+            mx.inputs["B"].default_value = (0.95, 0.90, 0.62, 1)
+            L.new(src, mx.inputs["A"]); L.new(mx.outputs["Result"], b.inputs["Base Color"])
+
+
 def _hills(x, y):
     return (6.0 * math.sin(x * 0.0045 + 1.3) * math.cos(y * 0.006 + 0.4) + 2.5 * math.sin(x * 0.013 + y * 0.009)
             + 1.2 * math.sin(x * 0.031 - y * 0.027))
@@ -317,7 +391,40 @@ def real_trees():
             break
     if not k:
         bpy.data.collections.remove(coll); return None
+    _dust_leaves(coll.objects)
     return coll
+
+
+def real_shrubs():
+    """dry scrub bushes (Poly Haven searsia_lucida, a karoo bush, CC0), 1.2–2.6 m, for the understorey"""
+    try:
+        import realkit as RK
+        from mathutils import Matrix
+        srcs = RK.import_set("searsia_lucida")
+    except Exception as e:
+        print("shrub skip:", e, flush=True); return None
+    coll = bpy.data.collections.new("shrubs_real"); bpy.context.scene.collection.children.link(coll)
+    rnd = random.Random(SEED + 9)
+    for j, s_ in enumerate(srcs[:1]):                                    # one copy: per-instance scale varies it
+        me = s_.data.copy(); zs = [v.co.z for v in me.vertices]; h = max(zs) - min(zs)
+        me.transform(Matrix.Translation((0, 0, -min(zs)))); me.transform(Matrix.Scale(1.9 / max(h, 0.1), 4))
+        coll.objects.link(bpy.data.objects.new(f"sh{j}", me))
+    _dust_leaves(coll.objects)
+    print("shrubs ok", flush=True)
+    return coll
+
+
+_PH = [(random.Random(7 + i).uniform(0, 6.3), random.Random(70 + i).uniform(0, 6.3), random.Random(700 + i).uniform(0.6, 1.4))
+       for i in range(5)]
+
+
+def _clump(x, y):
+    """fractal-ish density: thick clumps, open dry glades and thin stretches, like the real scrub forest"""
+    v = 0.0; a = 1.0; f = 0.006
+    for p, q, r in _PH:
+        v += a * math.sin(x * f * r + p + 1.3 * math.sin(y * f * 0.7 + q)) * math.cos(y * f / r + q)
+        a *= 0.55; f *= 2.1
+    return max(0.04, min(1.0, 0.5 + 0.75 * v))
 
 
 def scatter_trees(coll, area, count, keep, z_of, seed, name="forest"):
@@ -330,11 +437,15 @@ def scatter_trees(coll, area, count, keep, z_of, seed, name="forest"):
     while len(pts) < count and tries < count * 6:
         tries += 1
         x = rnd.uniform(x0, x1); y = rnd.uniform(y0, y1)
-        dens = 0.55 + 0.45 * math.sin(x * 0.021 + 1.7 * math.sin(y * 0.017)) * math.cos(y * 0.019 - 0.5)
+        if REAL:
+            dens = _clump(x, y)
+        else:
+            dens = 0.55 + 0.45 * math.sin(x * 0.021 + 1.7 * math.sin(y * 0.017)) * math.cos(y * 0.019 - 0.5)
         if rnd.random() > dens or not keep(x, y):
             continue
         pts.append((x, y, z_of(x, y) - 0.2)); var.append(rnd.randrange(nvar))
-        rot.append(rnd.uniform(0, 6.283)); s_ = rnd.uniform(0.75, 1.35); scl.append((s_, s_, s_ * rnd.uniform(0.85, 1.15)))
+        rot.append(rnd.uniform(0, 6.283)); s_ = rnd.uniform(0.6, 1.45) if REAL else rnd.uniform(0.75, 1.35)
+        scl.append((s_, s_, s_ * rnd.uniform(0.85, 1.15)))
     me = bpy.data.meshes.new(name); me.from_pydata(pts, [], []); me.update()
     for an, typ, vals in (("var", "INT", var), ("rz", "FLOAT", rot)):
         at = me.attributes.new(an, typ, "POINT"); at.data.foreach_set("value", vals)
@@ -574,11 +685,21 @@ def build():
         for i, (a, b) in enumerate(G.DECKS):                            # trees planted on top of each land bridge
             n += scatter_trees(trees, (a + 6, b - 6, -G.DECK_HALF + 3, G.DECK_HALF - 3), 900,
                                lambda x, y: True, lambda x, y: 0.0, 100 + i, f"deckforest{i}")
-        if SHOT == "ovp2_fly":                                           # the high view sees past x = 3400: forest goes on
+        if REAL:
+            shrubs = real_shrubs()
+            if shrubs:                                                   # understorey: what makes it read as real scrub
+                n += scatter_trees(shrubs, (-900, 3200, -420, 420), 26000, keep, terrain_height, 21, "shrubs")
+                for i, (a, b) in enumerate(G.DECKS):
+                    n += scatter_trees(shrubs, (a + 4, b - 4, -G.DECK_HALF + 2, G.DECK_HALF - 2), 700,
+                                       lambda x, y: True, lambda x, y: 0.0, 120 + i, f"deckshrub{i}")
+                shrubs.hide_render = True
+            # long views see past x = 3400 / |y| = 900: the forest goes on to the haze
             n += scatter_trees(trees, (3300, 9000, -1800, 1800), 30000, lambda x, y: True, lambda x, y: -1.5, 6, "farther")
-        if REAL:                                                         # only a handful of vehicles, near the camera
-            span = {"ovp2_hook": (-760, -260), "ovp2_portal": (-470, -240)}.get(SHOT, (-700, 400))
-            traffic(G.ROAD_Z, span, {"ovp2_hook": 3, "ovp2_portal": 4}.get(SHOT, 6))
+            n += scatter_trees(trees, (-1100, 3300, 900, 1800), 6000, lambda x, y: True, lambda x, y: -1.5, 7, "sideL")
+            n += scatter_trees(trees, (-1100, 3300, -1800, -900), 6000, lambda x, y: True, lambda x, y: -1.5, 8, "sideR")
+        if REAL:                                                         # only two vehicles, well ahead of the camera
+            span = {"ovp2_hook": (-520, -270), "ovp2_portal": (-330, -250)}.get(SHOT, (-700, 400))
+            traffic(G.ROAD_Z, span, 2)
         else:
             traffic(G.ROAD_Z)
     trees.hide_render = True                                             # only the scattered copies render
@@ -599,6 +720,10 @@ def render():
         t = (f - 1) / G.FPS
         pos, tgt = G.cam_at(SHOT, t)
         look(cam, pos, tgt)
+        roll = getattr(G, "roll_at", lambda *_: 0.0)(SHOT, t)            # drone banking (radians)
+        if roll:
+            from mathutils import Matrix
+            cam.matrix_world = cam.matrix_world @ Matrix.Rotation(roll, 4, "Z")
         cam.keyframe_insert("location", frame=f); cam.keyframe_insert("rotation_euler", frame=f)
         place_traffic(t)
         for ob, *_ in VEH:
