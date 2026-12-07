@@ -14,6 +14,7 @@ from mathutils import Vector, Euler
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.abspath(os.path.join(HERE, "..", "..")))
 import ovp_cams as G
 
 
@@ -31,7 +32,9 @@ PCT = int(_arg("--pct", 100))
 SAMPLES = int(_arg("--samples", 24))
 _fr = _arg("--frames")
 F0, F1 = (int(_fr), int(ARGS[ARGS.index("--frames") + 2])) if _fr else (None, None)
-VIADUCT = SHOT == "ovp_via"
+VIADUCT = SHOT in ("ovp_via", "ovp2_via")
+REAL = SHOT.startswith("ovp2_")      # remake: real sky, scanned ground + trees (Poly Haven CC0), few vehicles
+TREE_CANDIDATES = ["island_tree_01", "island_tree_02", "island_tree_03", "tree_small_02", "shrub_04", "shrub_03"]
 SEED = 7
 
 
@@ -181,6 +184,14 @@ def materials():
     MATS["cab2"] = mat("cab2", (0.15, 0.30, 0.65), 0.35, 0.1, 0.4)
     for k in ("ground", "leaf", "leaf_dry", "bark", "asphalt", "concrete", "concrete_dark"):
         add_haze(MATS[k])
+    if REAL:
+        try:
+            import realkit as RK
+            MATS["ground"] = RK.pbr("ground_real", "aerial_grass_rock", 0.045, "top", (0.98, 0.86, 0.62), 1.0,
+                                    (150, 2600), vary=0.4)
+            print("real ground ok", flush=True)
+        except Exception as e:
+            print("real ground failed, procedural kept:", e, flush=True)
 
 
 # ── terrain ─────────────────────────────────────────────────────────────
@@ -274,6 +285,38 @@ def tree_variants(n=7):
         t = bpy.context.active_object; t.name = f"tree{k}"
         bpy.context.scene.collection.objects.unlink(t); coll.objects.link(t)
     coll.hide_render = False
+    return coll
+
+
+def real_trees():
+    """Scanned tree models (Poly Haven, CC0) in a collection for scatter_trees. Each variant is a copy of the LOD0
+    mesh scaled to a dry-deciduous height (5–9 m). Names that fail to download are skipped; None → procedural."""
+    try:
+        import realkit as RK
+    except Exception as e:
+        print("realkit import failed:", e, flush=True); return None
+    from mathutils import Matrix
+    coll = bpy.data.collections.new("trees_real"); bpy.context.scene.collection.children.link(coll)
+    rnd = random.Random(SEED); k = 0
+    for name in TREE_CANDIDATES:
+        try:
+            srcs = RK.import_set(name)
+        except Exception as e:
+            print("tree skip", name, e, flush=True); continue
+        for s_ in srcs[:2]:
+            me = s_.data.copy()
+            zs = [v.co.z for v in me.vertices]
+            h = (max(zs) - min(zs)) if zs else 1.0
+            for target in ((5.5, 7.0), (7.0, 9.0)):
+                m2 = me.copy()
+                m2.transform(Matrix.Translation((0, 0, -min(zs))))
+                m2.transform(Matrix.Scale(rnd.uniform(*target) / max(h, 0.1), 4))
+                ob = bpy.data.objects.new(f"rt{k}", m2); coll.objects.link(ob); k += 1
+        print("tree ok", name, flush=True)
+        if k >= 8:
+            break
+    if not k:
+        bpy.data.collections.remove(coll); return None
     return coll
 
 
@@ -499,16 +542,24 @@ def look(cam, pos, tgt):
 
 # ── build + render ──────────────────────────────────────────────────────
 def build():
-    sc = reset(); materials(); sky_and_sun()
+    sc = reset(); materials()
+    if REAL:
+        try:
+            import realkit as RK
+            RK.hdri_world(0.9, 0.6, (0.55, -0.5, 0.62), 3.2)
+        except Exception as e:
+            print("hdri failed:", e, flush=True); sky_and_sun()
+    else:
+        sky_and_sun()
     import time
     T = time.time()
-    trees = tree_variants()
+    trees = (real_trees() if REAL else None) or tree_variants()
     print("variants", round(time.time() - T, 1), flush=True)
     if VIADUCT:
         make_terrain(-900, 1600, -900, 900, 12.0)
         viaduct()
-        n = scatter_trees(trees, (-600, 1300, -600, 600), 30000, lambda x, y: True, terrain_height, 5)
-        traffic(G.VIA_Z + 0.02, (-900, 2200), 120)
+        n = scatter_trees(trees, (-600, 1300, -600, 600), 16000 if REAL else 30000, lambda x, y: True, terrain_height, 5)
+        traffic(G.VIA_Z + 0.02, (-300, 700) if REAL else (-900, 2200), 5 if REAL else 120)
     else:
         x0, x1 = -1100, 3400
         make_terrain(x0, x1, -900, 900, 10.0)
@@ -516,12 +567,17 @@ def build():
         cut_road(x0, x1)
         land_bridges()
         keep = lambda x, y: abs(y) > G.CUT + 4.0                         # never on the road or the cut rim
-        n = scatter_trees(trees, (-900, 3200, -420, 420), 42000, keep, terrain_height, 3)
-        n += scatter_trees(trees, (-1100, 3400, -900, 900), 22000, lambda x, y: abs(y) > 420, terrain_height, 4, "far")
+        k = 0.45 if REAL else 1.0                                        # dry deciduous: open canopy, ground shows
+        n = scatter_trees(trees, (-900, 3200, -420, 420), int(42000 * k), keep, terrain_height, 3)
+        n += scatter_trees(trees, (-1100, 3400, -900, 900), int(22000 * k), lambda x, y: abs(y) > 420, terrain_height, 4, "far")
         for i, (a, b) in enumerate(G.DECKS):                            # trees planted on top of each land bridge
-            n += scatter_trees(trees, (a + 6, b - 6, -G.DECK_HALF + 3, G.DECK_HALF - 3), 900,
+            n += scatter_trees(trees, (a + 6, b - 6, -G.DECK_HALF + 3, G.DECK_HALF - 3), int(900 * (0.6 if REAL else 1)),
                                lambda x, y: True, lambda x, y: 0.0, 100 + i, f"deckforest{i}")
-        traffic(G.ROAD_Z)
+        if REAL:                                                         # only a handful of vehicles, near the camera
+            span = {"ovp2_hook": (-760, -260), "ovp2_portal": (-470, -240)}.get(SHOT, (-700, 400))
+            traffic(G.ROAD_Z, span, {"ovp2_hook": 3, "ovp2_portal": 4}.get(SHOT, 6))
+        else:
+            traffic(G.ROAD_Z)
     trees.hide_render = True                                             # only the scattered copies render
     print("trees", n, round(time.time() - T, 1), flush=True)
     return sc

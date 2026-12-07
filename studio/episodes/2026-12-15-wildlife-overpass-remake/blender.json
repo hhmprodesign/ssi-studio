@@ -1,11 +1,10 @@
 {
  "script": "blender_overpass.py",
  "frames": {
-  "ovp_hook": 102,
-  "ovp_portal": 204,
-  "ovp_fly": 138,
-  "ovp_decktop": 174,
-  "ovp_via": 204,
-  "ovp_sound": 222
+  "ovp2_hook": 108,
+  "ovp2_portal": 198,
+  "ovp2_fly": 288,
+  "ovp2_via": 198,
+  "ovp2_deck": 156
  }
 }

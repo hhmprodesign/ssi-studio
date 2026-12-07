@@ -22,6 +22,12 @@ SHOTS = {
     "ovp_decktop": (5.8, 50.0),
     "ovp_via": (6.8, 50.0),
     "ovp_sound": (7.4, 50.0),
+    # remake (7 Dec 2026): realistic kit (real sky, scanned ground + trees), only a few vehicles
+    "ovp2_hook": (3.6, 50.0),
+    "ovp2_portal": (6.6, 50.0),
+    "ovp2_fly": (9.6, 50.0),
+    "ovp2_via": (6.6, 50.0),
+    "ovp2_deck": (5.2, 50.0),
 }
 FRAMES = {k: int(round(v[0] * FPS)) for k, v in SHOTS.items()}
 
@@ -39,6 +45,16 @@ def cam_at(shot, t):
     """→ (position, target) at t seconds into the shot."""
     dur = SHOTS[shot][0]
     q = _e(t / dur)
+    if shot == "ovp2_hook":         # steady drone push: forest flows over the land bridge, road vanishes beneath it
+        return _lerp((-660, -70, 175), (-540, -48, 92), q), _lerp((-255, 0, -6), (-245, 2, -6), q)
+    if shot == "ovp2_portal":
+        return _lerp((-380, 9.0, -4.6), (-332, 8.0, -5.2), q), _lerp((-250, 1.0, -2.0), (-250, 1.0, -3.0), q)
+    if shot == "ovp2_fly":          # high along the expressway (all five bridges), then easing lower over the first deck
+        return _lerp((-820, -330, 400), (-520, -170, 170), q), _lerp((1150, 40, -20), (600, 20, -10), q)
+    if shot == "ovp2_via":
+        return cam_at("ovp_via", t * SHOTS["ovp_via"][0] / dur)
+    if shot == "ovp2_deck":
+        return cam_at("ovp_decktop", t * SHOTS["ovp_decktop"][0] / dur)
     if shot == "ovp_hook":          # high over the forest, descending towards the first land bridge
         return _lerp((-560, -95, 165), (-470, -70, 62), q), _lerp((-300, 0, -6), (-260, 4, -5), q)
     if shot == "ovp_portal":        # on the road, traffic disappears under the forest
