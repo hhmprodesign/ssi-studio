@@ -104,6 +104,8 @@ def five_count(img, t, k, a):
         ti = r + i * 0.5
         kk = ramp(t, ti, ti + 0.3)
         pr = _pin("ovp2_fly", 4, t, ((ya + yb) / 2, 0, 8))
+        if pr:                                  # the fly clip was cropped (sky strip at the top): x 56–1024, y 200–1920
+            pr = ((pr[0] - 56) * 1080 / 968, (pr[1] - 200) * 1920 / 1720)
         if kk > 0 and pr and 0 < pr[0] < W and 0 < pr[1] < H:
             pill_xy(img, str(i + 1), 56, ORANGE, pr[0], pr[1] - 50, kk)
 

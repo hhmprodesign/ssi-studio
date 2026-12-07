@@ -194,7 +194,7 @@ def materials():
         except Exception as e:
             print("real ground failed, procedural kept:", e, flush=True)
         for key, tex, sc_, proj, tint, haze in (
-                ("asphalt", "asphalt_04", 0.22, "top", (0.62, 0.62, 0.64), (600, 9000)),
+                ("asphalt", "asphalt_04", 0.22, "top", (0.30, 0.30, 0.31), (600, 9000)),
                 ("concrete", "concrete_wall_008", 0.30, "box", (0.92, 0.88, 0.80), (600, 9000)),
                 ("concrete_dark", "concrete_wall_008", 0.30, "box", (0.58, 0.56, 0.52), (600, 9000))):
             try:
@@ -699,8 +699,8 @@ def build():
             n += scatter_trees(trees, (-1100, 3300, 900, 1800), 12000, lambda x, y: True, lambda x, y: -1.5, 7, "sideL")
             n += scatter_trees(trees, (-1100, 3300, -1800, -900), 12000, lambda x, y: True, lambda x, y: -1.5, 8, "sideR")
         if REAL:                                                         # only two vehicles, well ahead of the camera
-            span = {"ovp2_hook": (-520, -270), "ovp2_portal": (-330, -250)}.get(SHOT, (-700, 400))
-            traffic(G.ROAD_Z, span, 2)
+            span = {"ovp2_hook": (-150, 250), "ovp2_portal": (-150, 250)}.get(SHOT, (-700, 400))
+            traffic(G.ROAD_Z, span, 2)                                   # far ahead, inside/beyond the bridge
         else:
             traffic(G.ROAD_Z)
     trees.hide_render = True                                             # only the scattered copies render
