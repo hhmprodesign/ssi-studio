@@ -1,0 +1,50 @@
+{
+ "engine": "indic-parler-tts",
+ "speaker": "Rani speaks in a warm, clear and confident tone at a moderate pace. The recording is very clear and close-up, with no background noise.",
+ "seed": 7,
+ "sr": 44100,
+ "lines": [
+  {
+   "i": 1,
+   "file": "01.wav",
+   "text": "यहाँ पाँच ओवरपास हैं, हर एक पाँच सौ मीटर लंबा।",
+   "hash": "45b21f4b78dc",
+   "sec": 3.49
+  },
+  {
+   "i": 2,
+   "file": "02.wav",
+   "text": "यहां पांच ओवरपास हैं, हर एक पांच सौ मीटर लंबा।",
+   "hash": "4d1353a4f9bb",
+   "sec": 3.34
+  },
+  {
+   "i": 3,
+   "file": "03.wav",
+   "text": "यहाँ कुल पाँच ओवरपास हैं, हर एक पाँच सौ मीटर लंबा।",
+   "hash": "fa3acdab0918",
+   "sec": 3.76
+  },
+  {
+   "i": 4,
+   "file": "04.wav",
+   "text": "ऊपर मिट्टी, घास और पेड़, ताकि जानवरों को लगे, ये जंगल ही है।",
+   "hash": "21738872ea34",
+   "sec": 4.57
+  },
+  {
+   "i": 5,
+   "file": "05.wav",
+   "text": "ऊपर मिट्टी, घास और पेड़, ताकि जानवरों को ऐसा लगे, कि ये जंगल ही है।",
+   "hash": "1891c7f97c8b",
+   "sec": 5.17
+  },
+  {
+   "i": 6,
+   "file": "06.wav",
+   "text": "ऊपर मिट्टी, घास और पेड़, ताकि जानवर समझें, ये जंगल ही है।",
+   "hash": "a3396d794eb2",
+   "sec": 4.47
+  }
+ ]
+}
