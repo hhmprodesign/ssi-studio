@@ -184,47 +184,47 @@ SCENES = [
         big(3, "{o}Rajasthan{/} · Ranthambore ke paas", "top", 66),
         pill((3, 2), "12 km ka stretch", "top2", 54, YELLOW),
     ], src=MAP_SRC + " · 12 km stretch: NHAI"),
-    # 4 — five overpasses, 500 m each (count 1→5), then soil, grass, trees on top
+    # 4–5 — five overpasses, 500 m each (count 1→5), then soil, grass, trees on top (one continuous fly shot)
     scene(4, ("blender", "ovp2_fly", 4, LEAD), items=[
         custom(4, five_count),
-        big(4, "{o}5 OVERPASS", "top", 92, until=(4, 3)),
-        pill((4, 1), "har ek 500 m", "top2", 54, YELLOW, until=(4, 3)),
-        big((4, 3), "Upar {g}mitti · ghaas · ped", "top", 70),
-        pill((4, 6), "taaki lage — jungle hi hai", "top2", 46, WHITE),
+        big(4, "{o}5 OVERPASS", "top", 92, until=5),
+        pill((4, 1), "har ek 500 m", "top2", 54, YELLOW, until=5),
+        big(5, "Upar {g}mitti · ghaas · ped", "top", 70),
+        pill((5, 0, 2.0), "taaki lage — jungle hi hai", "top2", 46, WHITE),
     ], src=V3D),
-    # 5 — 1.2 km underpass (road on a long viaduct, forest continues below)
-    scene(5, ("blender", "ovp2_via", 5, LEAD), items=[
-        big(5, "{c}1.2 km UNDERPASS", "top", 84),
-        pill((5, 2), "janwaron ke liye India ka SABSE LAMBA", "top2", 46, WHITE),
+    # 6 — 1.2 km underpass (road on a long viaduct, forest continues below)
+    scene(6, ("blender", "ovp2_via", 6, LEAD), items=[
+        big(6, "{c}1.2 km UNDERPASS", "top", 84),
+        pill((6, 2), "janwaron ke liye India ka SABSE LAMBA", "top2", 46, WHITE),
     ], src="3D illustration · 1.2 km wildlife underpass: NHAI"),
-    # 6 — designed with the Wildlife Institute of India (low over a land bridge's forest)
-    scene(6, ("blender", "ovp2_deck", 6, LEAD), items=[
-        big(6, "Design: {g}WILDLIFE INSTITUTE", "top", 70),
-        pill(6, "of India (WII) ke saath", "top2", 50, YELLOW),
+    # 7 — designed with the Wildlife Institute of India (low over a land bridge's forest)
+    scene(7, ("blender", "ovp2_deck", 7, LEAD), items=[
+        big(7, "Design: {g}WILDLIFE INSTITUTE", "top", 70),
+        pill(7, "of India (WII) ke saath", "top2", 50, YELLOW),
     ], src="3D illustration · design: NHAI with the Wildlife Institute of India"),
-    # 7 — tigers and bears seen using them (real photos of Ranthambore animals)
-    scene(7, ("color",), items=[
+    # 8 — tigers and bears seen using them (real photos of Ranthambore animals)
+    scene(8, ("color",), items=[
         custom(0.0, full_photo(TIGER, 1.0, 1.10, 0.5, 0.42)),
-        big(7, "Camera mein dikhe: {o}TIGER", "top", 72),
-        photo_item([(7, 1)], BEAR, P((1500, 700), (540, 1240)), P((560, 380), (640, 430)), label="+ BHALU", label_col=YELLOW),
-        custom(7, real_tag("REAL PHOTOS · Ranthambore animals (not on the overpass)")),
+        big(8, "Camera mein dikhe: {o}TIGER", "top", 72),
+        photo_item([(8, 1)], BEAR, P((1500, 700), (540, 1240)), P((560, 380), (640, 430)), label="+ BHALU", label_col=YELLOW),
+        custom(8, real_tag("REAL PHOTOS · Ranthambore animals (not on the overpass)")),
     ], src="Photos: Prasanna Subramanian (2016), Giles Laurent (2023) · Wikimedia Commons · CC BY-SA 4.0"),
-    # 8 — Mukundra: map near Kota, the reserve's sign, then the drive into the tunnel; July 2026 on screen only
-    scene(8, "map", cam=[(8, RAJ), ((8, 0, 0.5), KOTA_V), (9, KOTA_V)], items=[
-        line(8, EXPRESSWAY, YELLOW, 7, 0.01),
-        dot(8, "KOTA", *KOTA, WHITE, -50, 30, until=(8, 2)),
-        dot((8, 0, 0.3), "MUKUNDRA HILLS TIGER RESERVE", *MUKUNDRA, GREEN, 60, 32, ring=True, until=(8, 2)),
-        photo_item([(8, 1)], SIGN, P((1560, 560), (820, 1250)), P((330, 440), (300, 400)), label="REAL PHOTO", label_col=WHITE),
-        big(8, "Tiger Reserve ke {c}NEECHE", "top", 74),
-        custom((8, 2), tunnel),
-        big((8, 2), "{y}4.9 km · 8-LANE TUNNEL", "top", 74),
-        pill((8, 2, 0.4), "2 tubes × 4 lanes", "top2", 46, WHITE),
-        pill((8, 2, 0.6), "July 2026: pehli tube khuli", P((960, 900), (540, 1500)), 50, GREEN, until=9),
+    # 9 — Mukundra: map near Kota, the reserve's sign, then the drive into the tunnel; July 2026 on screen only
+    scene(9, "map", cam=[(9, RAJ), ((9, 0, 0.5), KOTA_V), (10, KOTA_V)], items=[
+        line(9, EXPRESSWAY, YELLOW, 7, 0.01),
+        dot(9, "KOTA", *KOTA, WHITE, -50, 30, until=(9, 2)),
+        dot((9, 0, 0.3), "MUKUNDRA HILLS TIGER RESERVE", *MUKUNDRA, GREEN, 60, 32, ring=True, until=(9, 2)),
+        photo_item([(9, 1)], SIGN, P((1560, 560), (820, 1250)), P((330, 440), (300, 400)), label="REAL PHOTO", label_col=WHITE),
+        big(9, "Tiger Reserve ke {c}NEECHE", "top", 74),
+        custom((9, 2), tunnel),
+        big((9, 2), "{y}4.9 km · 8-LANE TUNNEL", "top", 74),
+        pill((9, 2, 0.4), "2 tubes × 4 lanes", "top2", 46, WHITE),
+        pill((9, 2, 0.6), "July 2026: pehli tube khuli", P((960, 900), (540, 1500)), 50, GREEN, until=10),
     ], src="Map: Natural Earth · tunnel: IANS / NHAI (first tube opened 27 Jul 2026) · Photo: Varnika Trivedi, CC BY 4.0"),
-    # 9–11 — exam question (no answer in the Short) + end card
-    scene(9, "map", cam=[(0.0, RAJ), (1.0, RAJ)], items=[
-        dot(9, "Ranthambore", *RANTHAMBORE, GREEN, 50, 30),
-        dot(9, "Mukundra Hills", *MUKUNDRA, GREEN, 50, 30),
-        quiz(9, "Mukundra Hills, Rajasthan ka", "kaunsa TIGER RESERVE hai?", ("Pehla", "Doosra", "Teesra", "Chautha"), 2),
+    # 10–12 — exam question (no answer in the Short) + end card
+    scene(10, "map", cam=[(0.0, RAJ), (1.0, RAJ)], items=[
+        dot(10, "Ranthambore", *RANTHAMBORE, GREEN, 50, 30),
+        dot(10, "Mukundra Hills", *MUKUNDRA, GREEN, 50, 30),
+        quiz(10, "Mukundra Hills, Rajasthan ka", "kaunsa TIGER RESERVE hai?", ("Pehla", "Doosra", "Teesra", "Chautha"), 2),
     ], src="Map: Natural Earth (India's official view) · Source: NTCA"),
 ]
