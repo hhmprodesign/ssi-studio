@@ -63,6 +63,8 @@ Source: PIB · Union Environment Ministry (4 Dec 2026)
 India Ke Cheetah 66 | Namibia, South Africa, Botswana | 47 India-Born | Project Cheetah Facts & Exam Question
 ```
 
+Thumbnails: `thumbnails/thumb_A.jpg` (real running-cheetah photo + "PROJECT CHEETAH · Aaj 66!") and `thumbnails/thumb_B.jpg` (real mother-with-cubs photo + "66 · 47 India mein hi paida").
+
 ## YouTube long: description
 
 ```
