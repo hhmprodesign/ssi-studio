@@ -1,0 +1,15 @@
+{
+ "script": "blender_overpass.py",
+ "quality": {
+  "pct": 100,
+  "samples": 16,
+  "chunk": 10
+ },
+ "frames": {
+  "ovp2_hook": 108,
+  "ovp2_portal": 192,
+  "ovp2_fly": 258,
+  "ovp2_via": 189,
+  "ovp2_deck": 147
+ }
+}

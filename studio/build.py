@@ -74,9 +74,12 @@ def main():
                 continue
             if sh in own["frames"]:
                 n = own["frames"][sh]
-                for f0 in range(1, n + 1, CHUNK):
+                q = own.get("quality", {})                  # optional {"pct": 100, "samples": 16, "chunk": 10}
+                ck = int(q.get("chunk", CHUNK))
+                qa = "".join(f" --{k} {q[k]}" for k in ("pct", "samples") if k in q)   # first --pct wins in the scripts
+                for f0 in range(1, n + 1, ck):
                     jobs.append({"id": f"{sh}-{tag(asp)}-{f0:03d}", "shot": sh, "aspect": asp, "script": own_script,
-                                 "args": f"{sh} --aspect {asp} --frames {f0} {min(n, f0 + CHUNK - 1)}"})
+                                 "args": f"{sh} --aspect {asp} --frames {f0} {min(n, f0 + ck - 1)}{qa}"})
                 continue
             base, _, pillar = sh.partition("-")
             n = FRAMES[base]
