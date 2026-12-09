@@ -1,0 +1,43 @@
+{
+ "engine": "indic-parler-tts",
+ "speaker": "Rani speaks in a warm, clear and confident tone at a moderate pace. The recording is very clear and close-up, with no background noise.",
+ "seed": 7,
+ "sr": 44100,
+ "lines": [
+  {
+   "i": 1,
+   "file": "01.wav",
+   "text": "दस रुपये… कोनार्क का सूर्य मंदिर, ओडिशा!",
+   "hash": "3078014af67f",
+   "sec": 3.33
+  },
+  {
+   "i": 2,
+   "file": "02.wav",
+   "text": "दस रुपये… कोनारक का सूर्य मंदिर, ओडिशा!",
+   "hash": "297a72c1d7a8",
+   "sec": 3.33
+  },
+  {
+   "i": 3,
+   "file": "03.wav",
+   "text": "दस रुपये… कोणारक का सूर्य मंदिर, ओडिशा!",
+   "hash": "891eefcfbb1a",
+   "sec": 3.26
+  },
+  {
+   "i": 4,
+   "file": "04.wav",
+   "text": "दस रुपये… को-नार्क का सूर्य मंदिर, ओडिशा!",
+   "hash": "67090ec52b6a",
+   "sec": 3.41
+  },
+  {
+   "i": 5,
+   "file": "05.wav",
+   "text": "दस रुपये… Konark का सूर्य मंदिर, ओडिशा!",
+   "hash": "4ad6d9a5e32f",
+   "sec": 3.41
+  }
+ ]
+}
