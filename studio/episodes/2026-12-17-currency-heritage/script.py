@@ -1,5 +1,5 @@
 # Monuments on Indian currency notes (Mahatma Gandhi New Series). Hook picked by Harsh 9 Dec 2026 (option 10),
-# script + Parvati voice approved 9 Dec 2026.
+# script + Parvati voice approved 9 Dec 2026. Konark spelled कोनार्क (Harsh picked option 1 of 5).
 # Facts (RBI press releases / rbi.org.in note pages):
 #   ₹10 Sun Temple, Konark (RBI 5 Jan 2018) · ₹20 Ellora Caves (RBI 26 Apr 2019) · ₹50 Hampi with Chariot
 #   ₹100 Rani ki Vav (RBI 19 Jul 2018) · ₹200 Sanchi Stupa (RBI 24 Aug 2017) · ₹500 Red Fort
@@ -13,7 +13,7 @@
 # Quiz: Rani ki Vav kis nadi ke kinare? A Sabarmati B Saraswati C Narmada D Mahi -> B
 PARLER = [
  'हर नोट के पीछे छुपी है एक यूनेस्को साइट… आपको कितनी पता हैं?',   # 1 both
- 'दस रुपये… कोणार्क का सूर्य मंदिर, ओडिशा!',   # 2 both
+ 'दस रुपये… कोनार्क का सूर्य मंदिर, ओडिशा!',   # 2 both
  'बीस रुपये… एलोरा की गुफाएँ, महाराष्ट्र!',   # 3 both
  'चौंतीस मंदिर और मठ, एक ही चट्टान को काटकर बनाए गए!',   # 4 long
  'पचास रुपये… हम्पी का पत्थर का रथ, कर्नाटक!',   # 5 both
@@ -23,7 +23,7 @@ PARLER = [
  'दो सौ रुपये… साँची स्तूप, मध्य प्रदेश!',   # 9 both
  'और पाँच सौ रुपये… लाल किला, दिल्ली!',   # 10 both
  'बोनस… दो हज़ार के नोट पर था मंगलयान… पर ये नोट अब वापस ले लिया गया है!',   # 11 both
- 'तो याद रखिए… दस कोणार्क, बीस एलोरा, पचास हम्पी, सौ रानी की वाव, दो सौ साँची, पाँच सौ लाल किला!',   # 12 long
+ 'तो याद रखिए… दस कोनार्क, बीस एलोरा, पचास हम्पी, सौ रानी की वाव, दो सौ साँची, पाँच सौ लाल किला!',   # 12 long
  'एग्ज़ाम क्वेश्चन! रानी की वाव, किस नदी के किनारे बनी है? साबरमती, सरस्वती, नर्मदा, या माही?',   # 13 long
  'एग्ज़ाम क्वेश्चन! रानी की वाव, किस नदी के किनारे बनी है?',   # 14 short
  'कमेंट योर आन्सर!',   # 15 short
