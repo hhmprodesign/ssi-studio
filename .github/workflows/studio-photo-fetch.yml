@@ -1,4 +1,4 @@
-# One-off (never merged): search Wikimedia Commons for the Cheetah episode and commit the candidates.
+# One-off (never merged): search Wikimedia Commons for the Currency heritage episode and commit the candidates.
 name: Studio photo fetch
 on: { push: { branches: ["studio-photo-fetch"] } }
 permissions: { contents: write }

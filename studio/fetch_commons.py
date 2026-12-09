@@ -9,11 +9,13 @@ OK = re.compile(r"^(public domain|pd|cc0|cc[ -]by(-sa)?([ -][0-9.]+)?( [a-z]+)?)
 BAD = re.compile(r"\b(nc|nd)\b", re.I)
 
 QUERIES = {
-  "kuno": ["cheetah Kuno National Park", "Kuno National Park cheetah", "Kuno National Park"],
-  "running": ["Acinonyx jubatus running", "cheetah sprinting"],
-  "portrait": ["Acinonyx jubatus portrait", "cheetah face close-up"],
-  "cubs": ["Acinonyx jubatus cubs", "cheetah mother with cubs"],
-  "grassland": ["cheetah grassland", "Acinonyx jubatus savanna"],
+  "konark": ["Konark Sun Temple", "Sun Temple Konark wheel", "Konark Surya temple chariot wheel"],
+  "ellora": ["Kailasa temple Ellora", "Ellora Caves cave 16", "Ellora Caves"],
+  "hampi": ["Stone chariot Vittala temple Hampi", "Hampi stone chariot", "Vijaya Vitthala temple chariot"],
+  "ranikivav": ["Rani ki vav", "Rani ki vav Patan stepwell", "Rani ki vav panorama"],
+  "sanchi": ["Sanchi Stupa", "Great Stupa Sanchi", "Sanchi stupa gateway"],
+  "redfort": ["Red Fort Delhi Lahori Gate", "Red Fort Delhi", "Red Fort ramparts"],
+  "mangalyaan": ["Mars Orbiter Mission spacecraft", "Mangalyaan"],
 }
 
 def get(params):
