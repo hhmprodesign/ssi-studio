@@ -1,0 +1,4 @@
+images/2000-note-back-ho.png
+images/2000-note-back.png
+images/2000-note-front-ho.png
+images/2000-note-front.png
