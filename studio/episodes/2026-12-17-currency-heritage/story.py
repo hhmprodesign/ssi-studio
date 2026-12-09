@@ -4,7 +4,7 @@ Short (9:16): lines 1 2 3 5 7 9 10 11 14 15 18 · YouTube (16:9): lines 1–13, 
 Quiz answer (B Saraswati) is never shown or said before line 16 (long only)."""
 import math
 from functools import lru_cache
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageChops
 import mapkit as mk
 from mapkit import ease, ease_out, ramp, lerp
 import scenes as S
@@ -44,36 +44,109 @@ def rs(d):
     return f"₹{d:,}"
 
 
-# ── drawn note (outline only: colour band, waves, big numeral, "?" where the motif sits) ─────────────
+# ── real notes: RBI's own published SPECIMEN images (reverse side, assets/notes/<d>.png) ─────────────
+import numpy as np
+from pathlib import Path
+NOTES = Path(__file__).parent / "assets" / "notes"
+MOTIF = {10: (0.66, 0.50), 20: (0.64, 0.52), 50: (0.67, 0.50), 100: (0.66, 0.50), 200: (0.66, 0.52),
+         500: (0.62, 0.50), 2000: (0.66, 0.50)}          # centre of the monument on each note (fraction)
+
+
 @lru_cache(16)
-def note_sprite(d, w, h, mark="?"):
-    col = NOTE[d]
-    s = Image.new("RGBA", (w, h), (0, 0, 0, 0)); dr = ImageDraw.Draw(s)
-    r = int(h * 0.06)
-    base = tuple(int(lerp(c, 255, 0.55)) for c in col)
-    dr.rounded_rectangle((0, 0, w - 1, h - 1), r, fill=base + (255,))
-    for k in range(18):                                   # soft wavy guilloche-like lines (generic)
-        y0 = h * (0.1 + 0.8 * k / 17)
-        pts = [(x, y0 + 10 * math.sin(x / w * 6 * math.pi + k * 0.7)) for x in range(0, w, 8)]
-        dr.line(pts, fill=col + (90,), width=2)
-    dr.rounded_rectangle((0, 0, w - 1, h - 1), r, outline=col + (255,), width=10)
-    dr.rounded_rectangle((18, 18, w - 19, h - 19), r - 8, outline=(255, 255, 255, 160), width=3)
-    f = mk.MONT(int(h * 0.2), 900)
-    dr.text((40, 34), rs(d), font=f, anchor="la", fill=mk.NAVY)
-    dr.text((w - 40, h - 34), rs(d), font=f, anchor="rd", fill=mk.NAVY)
-    cx, cy, rr = w * 0.5, h * 0.55, h * 0.27                 # motif window
-    dr.ellipse((cx - rr, cy - rr, cx + rr, cy + rr), fill=(255, 255, 255, 200), outline=col + (255,), width=8)
-    dr.text((cx, cy), mark, font=mk.MONT(int(rr * 1.3), 900), anchor="mm", fill=col)
-    sh = Image.new("RGBA", (w + 80, h + 80), (0, 0, 0, 0))
-    ImageDraw.Draw(sh).rounded_rectangle((40, 54, 40 + w, 54 + h), r, fill=(0, 0, 0, 160))
-    sh = sh.filter(ImageFilter.GaussianBlur(16)); sh.alpha_composite(s, (40, 40))
-    return sh
+def note_img(d):
+    return Image.open(NOTES / f"{d}.png").convert("RGBA")
 
 
-def squash(sp, fx):
-    """Horizontal flip squash (fx 0..1)."""
-    w = max(2, int(sp.width * fx))
-    return sp.resize((w, sp.height), Image.BICUBIC)
+@lru_cache(32)
+def note_scaled(d, w):
+    im = note_img(d)
+    return im.resize((w, int(im.height * w / im.width)), Image.LANCZOS)
+
+
+def _coeffs(dst, src):
+    A = []
+    for (x, y), (X, Y) in zip(dst, src):
+        A.append([x, y, 1, 0, 0, 0, -X * x, -X * y]); A.append([0, 0, 0, x, y, 1, -Y * x, -Y * y])
+    return np.linalg.solve(np.array(A, float), np.array(src, float).reshape(8)).tolist()
+
+
+def persp_note(d, w, ry=0.0, rx=0.0, rz=0.0, sheen=None):
+    """Note of width w, tilted in 3D (degrees), with a soft drop shadow and an optional light sweep (0..1)."""
+    src = note_scaled(d, w); h = src.height
+    pts = []
+    cy_, sy_ = math.cos(math.radians(ry)), math.sin(math.radians(ry))
+    cx_, sx_ = math.cos(math.radians(rx)), math.sin(math.radians(rx))
+    cz_, sz_ = math.cos(math.radians(rz)), math.sin(math.radians(rz))
+    f = 2.4 * w
+    for X, Y in ((-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)):
+        x, y, z = X * cy_, Y, -X * sy_                      # yaw
+        y, z = y * cx_ - z * sx_, y * sx_ + z * cx_         # pitch
+        x, y = x * cz_ - y * sz_, x * sz_ + y * cz_         # roll
+        k = f / (f + z); pts.append((x * k, y * k))
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    m = 60
+    ox, oy = min(xs) - m, min(ys) - m
+    W_, H_ = int(max(xs) - ox + m), int(max(ys) - oy + m)
+    dst = [(x - ox, y - oy) for x, y in pts]
+    face = src
+    if sheen is not None and 0 < sheen < 1:              # diagonal light sweep across the paper
+        face = src.copy(); g = Image.new("L", src.size, 0); gd = ImageDraw.Draw(g)
+        cxs = lerp(-0.3, 1.3, sheen) * w
+        for i in range(-90, 91, 6):
+            gd.line([(cxs + i - h * 0.4, 0), (cxs + i + h * 0.4, h)], fill=int(70 * (1 - abs(i) / 90)), width=7)
+        g = g.filter(ImageFilter.GaussianBlur(10))
+        wl = Image.new("RGBA", src.size, (255, 250, 235, 0)); wl.putalpha(ImageChops.multiply(g, src.getchannel("A")))
+        face.alpha_composite(wl)
+    out = face.transform((W_, H_), Image.PERSPECTIVE, _coeffs(dst, [(0, 0), (w, 0), (w, h), (0, h)]), Image.BICUBIC)
+    sh = Image.new("RGBA", (W_, H_), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).polygon([(x + 10, y + 26) for x, y in dst], fill=(0, 0, 0, 150))
+    sh = sh.filter(ImageFilter.GaussianBlur(22)); sh.alpha_composite(out)
+    return sh, (-ox, -oy)          # sprite + where the note centre sits inside it
+
+
+def put_note(img, d, w, cx, cy, alpha=1.0, **kw):
+    sp, (ax, ay) = persp_note(d, w, **kw)
+    put(img, sp, cx + sp.width / 2 - ax, cy + sp.height / 2 - ay, alpha)
+
+
+def note_push(img, d, cx, cy, w, fx, fy, alpha=1.0):
+    """Flat note drawn with point (fx, fy) of the note at screen (cx, cy) and width w px — crops before resizing."""
+    src = note_img(d); sw, shh = src.size; h = w * shh / sw
+    x0, y0 = cx - fx * w, cy - fy * h                      # note's top-left on screen
+    vx0, vy0, vx1, vy1 = max(0, x0), max(0, y0), min(W, x0 + w), min(H, y0 + h)
+    if vx1 <= vx0 or vy1 <= vy0:
+        return
+    k = sw / w
+    crop = src.crop((int((vx0 - x0) * k), int((vy0 - y0) * k), int(math.ceil((vx1 - x0) * k)), int(math.ceil((vy1 - y0) * k))))
+    crop = crop.resize((int(vx1 - vx0), int(vy1 - vy0)), Image.BICUBIC)
+    if alpha < 1:
+        crop.putalpha(crop.getchannel("A").point(lambda v: int(v * alpha)))
+    img.alpha_composite(crop, (int(vx0), int(vy0)))
+
+
+@lru_cache(4)
+def spotlight():
+    g = Image.new("RGBA", (W, H), (5, 12, 34, 255)); d = ImageDraw.Draw(g)
+    cx, cy = (W * 0.42, H * 0.5) if WIDE else (W / 2, H * 0.5)
+    R = max(W, H) * 0.7
+    for i in range(40, 0, -1):
+        r = R * i / 40; c = int(lerp(52, 5, i / 40))
+        d.ellipse((cx - r, cy - r * 0.8, cx + r, cy + r * 0.8), fill=(c // 2 + 4, c // 2 + 10, c + 24, 255))
+    return g.filter(ImageFilter.GaussianBlur(40))
+
+
+def gold_dust(img, t, n=46, seed=3):
+    rnd = np.random.default_rng(seed)
+    xs, ys, sp, sz = rnd.random(n), rnd.random(n), 0.02 + 0.05 * rnd.random(n), 2 + 4 * rnd.random(n)
+    d = ImageDraw.Draw(img)
+    for x, y, v, r in zip(xs, ys, sp, sz):
+        yy = ((y - v * t) % 1.0) * H; xx = (x + 0.02 * math.sin(t * 0.7 + x * 9)) * W
+        a = int(90 + 90 * math.sin(t * 2 + x * 20))
+        d.ellipse((xx - r, yy - r, xx + r, yy + r), fill=(255, 214, 120, max(0, a)))
+
+
+def classy_bg(img, t, k, t0):
+    img.alpha_composite(spotlight()); gold_dust(img, t)
 
 
 # ── mini India map with a pin ─────────────────────────────────────────
@@ -112,10 +185,11 @@ def mini_xy():
 
 # ── per-note scene: note → flip → photo card, title, pin ───────────────
 def note_parts(d, photo, title, state, ll, sub, line, label=None):
-    flip = (line, 0, 0.55)
+    flip = (line, 0, 0.78)
 
     def bg(img, t, k, t0):
         tf = S.T(flip)
+        classy_bg(img, t, k, t0)
         q = ramp(t, tf + 0.1, tf + 0.6)
         if q > 0:
             b = S.blurred_bg(photo, 0.58)
@@ -127,22 +201,29 @@ def note_parts(d, photo, title, state, ll, sub, line, label=None):
         tf = S.T(flip)
         cw, ch = CARD
         x, y = CXY
-        if t < tf:                                        # note slides in
-            u = ease_out((t - t0 + 0.1) / 0.4)
-            put(img, note_sprite(d, cw, int(cw * 0.45)), lerp(x + (900 if WIDE else 700), x, u), y, k)
-        elif t < tf + 0.36:                               # flip
-            u = (t - tf) / 0.36
-            if u < 0.5:
-                put(img, squash(note_sprite(d, cw, int(cw * 0.45)), 1 - 2 * u), x, y, 1.0)
-            else:
-                put(img, squash(S.photo_card(photo, cw, ch), 2 * u - 1), x, y, 1.0)
-        else:
-            q = (t - tf) / 6.0
-            put(img, S.photo_card(photo, cw, ch, lerp(1.0, 1.1, min(q, 1))), x, y, 1.0, pop(t, tf + 0.36, 0.25, 0.08))
-            ka = ramp(t, tf + 0.4, tf + 0.7)
-            # small note badge on the card corner
-            nb = note_sprite(d, 300, 135, "")
-            put(img, nb, x - cw / 2 + 120, y - ch / 2 + 40, ka, 0.85)
+        wn = 980 if WIDE else 940
+        hn = wn * note_img(d).height / note_img(d).width
+        fx, fy = MOTIF[d]
+        tp = max(t0 + 0.6, tf - 0.55)                   # push-in starts
+        if t < tp:                                       # glide in, tilted in 3D, light sweep, gentle float
+            u = ease_out(ramp(t, t0 - 0.05, min(t0 + 0.75, tp - 0.1)))
+            v = ease(ramp(t, t0 + 0.5, tp))
+            ry = lerp(lerp(40, 12, u), 0, v); rx = lerp(lerp(14, 5, u), 0, v); rz = lerp(lerp(-9, -3, u), 0, v)
+            fl = 8 * math.sin((t - t0) * 2.2) * (1 - v)
+            put_note(img, d, wn, lerp(x + (520 if WIDE else 380), x, u), y + lerp(260, 0, u) + fl, min(1, u * 1.6) * k,
+                     ry=ry, rx=rx, rz=rz, sheen=ramp(t, t0 + 0.3, t0 + 1.2))
+        nk = 1 - ramp(t, tf - 0.1, tf + 0.25)
+        if t >= tp and nk > 0:                           # push into the monument on the note
+            e = ease(ramp(t, tp, tf + 0.25))
+            mx, my = x + (fx - 0.5) * wn, y + (fy - 0.5) * hn
+            note_push(img, d, lerp(mx, x, e), lerp(my, y, e), wn * lerp(1, 2.6, e), fx, fy, nk)
+        q = ramp(t, tf - 0.15, tf + 0.4)
+        if q > 0:                                        # real photo dissolves out of the note's motif
+            z = lerp(1.35, 1.0, ease_out(q)) + 0.06 * min(1, max(0, t - tf) / 6)
+            put(img, S.photo_card(photo, cw, ch, z), x, y, q, lerp(1.12, 1.0, ease_out(q)))
+        if t > tf + 0.3:
+            ka = ramp(t, tf + 0.3, tf + 0.65)
+            put_note(img, d, 280, x - cw / 2 + 110, y - ch / 2 + 20, ka, ry=-16, rz=-6)   # real note as a badge
             cr = S.cred_text(photo)
             if cr:
                 sp = rich_sprite(cr, 17, 650, 4)
@@ -157,11 +238,11 @@ def note_parts(d, photo, title, state, ll, sub, line, label=None):
 
     def head(img, t, k, t0):
         tf = S.T(flip)
-        if t < tf + 0.2:
-            big_text(img, f"{{o}}{rs(d)}{{/}} ke peeche kya hai?", 80 if WIDE else 84, *TITLE, k)
+        if t < tf - 0.1:
+            big_text(img, f"{{o}}{rs(d)}{{/}} ke peeche…", 80 if WIDE else 88, TITLE[0], TITLE[1] + lerp(30, 0, ease_out(ramp(t, t0, t0 + 0.5))), k * ramp(t, t0, t0 + 0.4))
         else:
-            kk = ramp(t, tf + 0.2, tf + 0.45)
-            big_text(img, f"{{y}}{rs(d)}{{/}} · {title}", 70 if WIDE else 64, *TITLE, kk, pop(t, tf + 0.2), MAXW)
+            kk = ramp(t, tf - 0.1, tf + 0.2)
+            big_text(img, f"{{y}}{rs(d)}{{/}} · {title}", 70 if WIDE else 64, *TITLE, kk, pop(t, tf - 0.1), MAXW)
     return bg, card, head
 
 
@@ -173,20 +254,19 @@ def note_scene(d, photo, title, state, ll, sub, line, extra=None):
 
 # ── hook: six notes fan out, each with a "?" ───────────────────────────
 def hook_fan(img, t, k, t0):
+    classy_bg(img, t, k, t0)
     ds = [10, 20, 50, 100, 200, 500]
-    cx, cy = (W / 2, 600) if WIDE else (W / 2, 1050)
-    nw = 560 if WIDE else 470
+    cx, cy = (W / 2, 640) if WIDE else (W / 2 + 20, 1060)
+    nw = 640 if WIDE else 600
+    rad = 460 if WIDE else 340
     for i, d in enumerate(ds):
-        u = ease_out(ramp(t, t0 + 0.08 * i, t0 + 0.08 * i + 0.5))
-        ang = lerp(0, (i - 2.5) * 11, u)
-        sp = note_sprite(d, nw, int(nw * 0.45)).rotate(-ang, Image.BICUBIC, expand=True)
-        rad = 380 if WIDE else 330
+        u = ease_out(ramp(t, t0 + 0.1 * i, t0 + 0.1 * i + 0.8))
+        ang = (i - 2.5) * 10
         dx = math.sin(math.radians(ang)) * rad
         dy = (1 - math.cos(math.radians(ang))) * rad
-        put(img, sp, cx + dx, cy + dy + lerp(400, 0, u), k * min(1, u * 2))
-    tq = S.T((1, 1))
-    if tq is not None and t > tq:
-        S.shockwave(img, cx, cy, t, tq, YELLOW, 520)
+        put_note(img, d, nw, cx + dx, cy + dy + lerp(-900, 0, u), k * min(1, u * 1.5),
+                 ry=lerp(55, 6, u), rx=lerp(25, 8, u), rz=ang + lerp(25, 0, u),
+                 sheen=ramp(t, t0 + 0.9 + 0.08 * i, t0 + 1.8 + 0.08 * i))
 
 
 # ── recap grid (long, line 12) ────────────────────────────────────────
@@ -215,7 +295,7 @@ SCENES = [
         *([big(1, "Har note ke peeche… ek {y}UNESCO SITE!{/}", P((1010, 120), (540, 450)), 66)] if WIDE else
           [big(1, "Har note ke peeche…", P((1010, 120), (540, 420)), 84),
            big(1, "ek {y}UNESCO SITE!{/}", P((1010, 120), (540, 540)), 100)]),
-        pill((1, 1), "Aapko kitni pata hain?", "bottom", 54, YELLOW, shock=True),
+        pill((1, 1), "Aapko kitni pata hain?", "bottom", 54, YELLOW),
     ]),
     note_scene(*SITES[0], 2),
     note_scene(*SITES[1], 3, extra=[pill(4, "34 mandir + math · ek hi chattan kaat kar", XTRA, 38, WHITE)]),
