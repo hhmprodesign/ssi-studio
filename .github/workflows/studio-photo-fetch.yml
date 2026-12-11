@@ -9,14 +9,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
-      - name: RBI note image 500 (paisaboltahai.rbi.org.in)
-        run: |
-          cd studio/photo-candidates/rbi
-          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36"
-          for f in 500-note-back.jpg 500-note-back-ho.jpg 500-note-front.png; do
-            curl -sfL -A "$UA" -o "$f" "https://paisaboltahai.rbi.org.in/images/$f" || curl -sfL -A "$UA" -o "$f" "https://www.rbi.org.in/cw/images/$f" || echo "fail $f"
-          done
-          ls -la
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"

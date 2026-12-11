@@ -9,13 +9,11 @@ OK = re.compile(r"^(public domain|pd|cc0|cc[ -]by(-sa)?([ -][0-9.]+)?( [a-z]+)?)
 BAD = re.compile(r"\b(nc|nd)\b", re.I)
 
 QUERIES = {
-  "konark": ["Konark Sun Temple", "Sun Temple Konark wheel", "Konark Surya temple chariot wheel"],
-  "ellora": ["Kailasa temple Ellora", "Ellora Caves cave 16", "Ellora Caves"],
-  "hampi": ["Stone chariot Vittala temple Hampi", "Hampi stone chariot", "Vijaya Vitthala temple chariot"],
-  "ranikivav": ["Rani ki vav", "Rani ki vav Patan stepwell", "Rani ki vav panorama"],
-  "sanchi": ["Sanchi Stupa", "Great Stupa Sanchi", "Sanchi stupa gateway"],
-  "redfort": ["Red Fort Delhi Lahori Gate", "Red Fort Delhi", "Red Fort ramparts"],
-  "mangalyaan": ["Mars Orbiter Mission spacecraft", "Mangalyaan"],
+  "missinglink": ["Missing Link Mumbai Pune Expressway", "Mumbai Pune Expressway Missing Link tunnel", "Mumbai-Pune Expressway new tunnel"],
+  "tigervalley": ["Tiger Valley bridge Lonavala", "Tiger Valley Khandala", "cable-stayed bridge Mumbai Pune Expressway"],
+  "lonavalalake": ["Lonavala Lake", "Lonavla lake", "Lonavala lake monsoon"],
+  "khandala": ["Khandala ghat", "Mumbai Pune Expressway ghat", "Bhor Ghat expressway"],
+  "expressway": ["Mumbai Pune Expressway", "Yashwantrao Chavan Expressway"],
 }
 
 def get(params):
