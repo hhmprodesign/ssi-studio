@@ -19,7 +19,7 @@ EXPRESSWAY_E = [KUSGAON, (73.52, 18.70), (73.62, 18.67), (73.73, 18.65), PUNE]
 OLD_GHAT = [KHOPOLI, (73.345, 18.775), (73.358, 18.778), (73.368, 18.766), KHANDALA, (73.39, 18.757), LONAVALA, KUSGAON]
 NEW_LINK = [KHOPOLI, (73.36, 18.785), (73.385, 18.772), (73.405, 18.762), (73.42, 18.752), KUSGAON]
 END_CREDIT = ("MSRDC · Guinness World Records · Map: Natural Earth (India's official view), route schematic · "
-              "3D illustration")
+              "3D illustration · Photos: Wikimedia Commons (DesiBoy101, CC BY 4.0; Gayatri Priyadarshini, CC BY-SA 4.0)")
 MAP_SRC = "Map: India's official boundary (Natural Earth) · route: schematic"
 V3D = "3D illustration · tunnel 22.33 m wide: Guinness World Records"
 LEAD = 0.25
@@ -57,6 +57,30 @@ def label3d(shot, line, ref, P3, text, col, dy=-60, size=None, until_t=None):
         if kk > 0 and pr and -50 < pr[1] < H + 50:
             yy = max(pr[1] + dy, 240 if WIDE else 560)
             pill_xy(img, text, size or (40 if WIDE else 44), col, _clampx(pr[0]), yy, kk)
+    return fn
+
+
+def real_card(photo, ref, until, tag, pos_w, pos_t, size_w, size_t, slide=1):
+    """a REAL PHOTO card (Wikimedia, credited) that slides in over the 3D / map and out again"""
+    def fn(img, t, k, t0):
+        a, b = S.T(ref), S.T(until)
+        if a is None:
+            return
+        b = b if b is not None else a + 99
+        kin = ease_out(ramp(t, a, a + 0.4)); kout = 1 - ramp(t, b - 0.3, b)
+        kk = kin * kout
+        if kk <= 0:
+            return
+        cw, ch = size_w if WIDE else size_t
+        x, y = pos_w if WIDE else pos_t
+        z = 1.0 + 0.05 * min(1.0, (t - a) / 4.0)
+        x += slide * (1 - kin) * (W * 0.6)
+        put(img, S.photo_card(photo, cw, ch, z), x, y, kk)
+        pill_xy(img, tag, 34 if WIDE else 38, YELLOW, x - cw / 2 + 170, y - ch / 2 + 10, kk)
+        cr = S.cred_text(photo)
+        if cr:
+            sp = rich_sprite(cr, 17, 650, 4)
+            put(img, sp, x, y + ch / 2 + 30, 0.9 * kk, min(1, (cw + 40) / sp.width))
     return fn
 
 
@@ -137,6 +161,8 @@ SCENES = [
         dot((2, 1, 1.0), "Khandala Ghat (purana)", *KHANDALA, RED, 52, 28),
         line((2, 1, 2.0), NEW_LINK, YELLOW, 10, 1.0),
         dot((2, 1, 2.6), "MISSING LINK", 73.39, 18.778, YELLOW, -52, 30, marker=False),
+        custom((2, 0, 0.15), real_card("khandala_ghat.jpg", (2, 0, 0.15), (2, 1, 0.5), "ASLI PHOTO · purana Khandala Ghat",
+                                       (960, 590), (540, 1050), (1060, 795), (900, 675))),
         big(2, "Pahad ke upar nahi… {y}ANDAR se!", "top", 70),
         pill((2, 1, 2.6), "13.3 km · 8 lane · khula 1 May 2026", "top2", 40, YELLOW),
     ], src=MAP_SRC + " · MSRDC"),
@@ -153,11 +179,15 @@ SCENES = [
         big(6, "~9 km lambi surang", "top", 76),
         custom(6, label3d("ml_lake", 6, 6, (-640, 0, G.LAKE_Z + 3), "LONAVALA LAKE", CYAN, -70)),
         custom((6, 1), label3d("ml_lake", 6, (6, 1), (-620, 0, 6), "SURANG · lake ke NEECHE", YELLOW, 90)),
+        custom((6, 1, 0.6), real_card("lonavala_lake.jpg", (6, 1, 0.6), ("end", 6), "ASLI PHOTO · Lonavala Lake",
+                                       (1380, 760), (540, 1420), (760, 570), (760, 570))),
     ], src="3D illustration · tunnel length ~9 km (sources: 8.87–8.92 km)"),
     # 7 — out of the portal onto the Tiger Valley bridge
     scene(7, ("blender", "ml_bridge", 7, LEAD), items=[
         big((7, 0, 0.3), "{c}TIGER VALLEY{/} BRIDGE", "top", 74),
         pill((7, 1), "650 m · cable-stayed", "top2", 46, WHITE),
+        custom((7, 1, 0.8), real_card("tigervalley_real.jpg", (7, 1, 0.8), ("end", 7), "ASLI PHOTO · Tiger Valley bridge, May 2026",
+                                       (960, 560), (540, 960), (1180, 885), (960, 720))),
         pill((7, 2), "Khambe 180 m+ ≈ 60 manzil ki building!", "bottom", 42, YELLOW),
         pill((7, 2, 0.5), "India ka SABSE OONCHA road cable-stayed bridge", "bottom2", 34, WHITE),
     ], src="3D illustration · 650 m, pylons 182 m, 240 cables: project data"),
