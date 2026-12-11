@@ -3,7 +3,7 @@ Lonavala Lake plateau + India's tallest road cable-stayed bridge over Tiger Vall
 3D = Blender/Cycles shots (blender_missinglink.py, cameras + geometry in ml_cams.py), rendered on GitHub, labelled
 "3D illustration". Map: India → Maharashtra → the ghat; old ghat road vs the new link (schematic)."""
 import math
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 import scenes as S
 from scenes import *          # noqa: F401,F403
 import ml_cams as G
@@ -45,17 +45,39 @@ def _clampx(x, m=300):
     return min(max(x, m), W - m)
 
 
-def label3d(shot, line, ref, P3, text, col, dy=-60, size=None):
+def label3d(shot, line, ref, P3, text, col, dy=-60, size=None, until_t=None):
     def fn(img, t, k, t0):
         r = S.T(ref)
         if r is None:
             return
         kk = ramp(t, r, r + 0.35)
+        if until_t is not None:
+            kk *= 1 - ramp(_st(line, t) or 0, until_t, until_t + 0.4)
         pr = _pin(shot, line, t, P3)
         if kk > 0 and pr and -50 < pr[1] < H + 50:
             yy = max(pr[1] + dy, 240 if WIDE else 560)
             pill_xy(img, text, size or (40 if WIDE else 44), col, _clampx(pr[0]), yy, kk)
     return fn
+
+
+def xray_line(img, t, k, t0):
+    """the bore drawn as a glowing dashed line from the portal back under the lake ("x-ray"), during the hook"""
+    tt = _st(1, t)
+    if tt is None:
+        return
+    a = ramp(tt, 0.5, 1.2) * (1 - ramp(tt, 3.3, 3.8))
+    if a <= 0:
+        return
+    shot_t = min(tt, G.SHOTS["ml_hook"][0])
+    grow = ease(ramp(tt, 0.5, 1.8))
+    xs = [G.PORTAL_X - i * 12.0 for i in range(int(780 * grow / 12.0) + 1)]
+    pts = [G.project("ml_hook", shot_t, (x, 0.0, 6.0), W, H) for x in xs]
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    for i, (p, q) in enumerate(zip(pts, pts[1:])):
+        if p and q and i % 2 == 0:
+            d.line((p[0], p[1], q[0], q[1]), fill=YELLOW + (int(235 * a),), width=10)
+    img.alpha_composite(lay.filter(ImageFilter.GaussianBlur(6)))
+    img.alpha_composite(lay)
 
 
 def width_arrow(img, t, k, t0):
@@ -93,11 +115,13 @@ GHAT = P(V(73.40, 18.80, 1.3, 55, -10), V(73.38, 18.78, 0.9, 55, -10))
 CLOSE = P(V(73.39, 18.775, 0.75, 55, -10), V(73.39, 18.775, 0.62, 55, -10))
 
 SCENES = [
-    # 1 — hook: cutaway, the bore under the lake
+    # 1 — hook: golden-hour drone from Tiger Valley: Lonavala Lake on the plateau, the portal below; x-ray line = the bore
     scene(1, ("blender", "ml_hook", 1, LEAD), items=[
         big(1, "Duniya ki sabse {y}CHAUDI SURANG", "top", 74),
         pill((1, 1), "LONAVALA LAKE ke NEECHE se!", "top2", 50, CYAN),
-        custom((1, 0, 0.7), label3d("ml_hook", 1, (1, 0, 0.7), (-660, 0, 6), "SURANG", YELLOW, 90)),
+        custom(1, xray_line),
+        custom(1, label3d("ml_hook", 1, 1, (-690, 0, G.LAKE_Z + 2), "LONAVALA LAKE", CYAN, -60, until_t=2.2)),
+        custom((1, 1), label3d("ml_hook", 1, (1, 1), (G.PORTAL_X, 0, 22), "SURANG", YELLOW, -40)),
     ], src="3D illustration · Mumbai–Pune Expressway Missing Link"),
     # 2–3 — map: India → Maharashtra → the ghat; old ghat road (red) vs the new link (yellow)
     scene(2, "map", cam=[(2, INDIA), ((2, 0, 0.9), MAHA), ((2, 1, 0.3), GHAT), ((2, 1, 2.4), CLOSE)], items=[

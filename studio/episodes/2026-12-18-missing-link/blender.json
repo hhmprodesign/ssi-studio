@@ -2,14 +2,11 @@
  "script": "blender_missinglink.py",
  "quality": {
   "pct": 100,
-  "samples": 16,
+  "samples": 28,
   "chunk": 10
  },
  "frames": {
   "ml_hook": 126,
-  "ml_inside": 300,
-  "ml_lake": 174,
-  "ml_bridge": 240,
-  "ml_cables": 180
+  "ml_lake": 174
  }
 }

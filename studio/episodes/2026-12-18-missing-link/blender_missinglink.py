@@ -120,10 +120,10 @@ def noise_mat(name, cols, scale=0.05, rough=0.9, bump=0.25, detail=10.0, strata=
     fac = nz.outputs["Fac"]
     if strata:                                       # horizontal rock layers (basalt flows of the Deccan traps)
         wv = N.new("ShaderNodeTexWave"); wv.wave_type = "BANDS"; wv.bands_direction = "Z"
-        wv.inputs["Scale"].default_value = strata; wv.inputs["Distortion"].default_value = 6.0
+        wv.inputs["Scale"].default_value = strata; wv.inputs["Distortion"].default_value = 1.5
         wv.inputs["Detail"].default_value = 4
         L.new(tc.outputs["Object"], wv.inputs["Vector"])
-        mx = N.new("ShaderNodeMix"); mx.data_type = "FLOAT"; mx.inputs["Factor"].default_value = 0.18
+        mx = N.new("ShaderNodeMix"); mx.data_type = "FLOAT"; mx.inputs["Factor"].default_value = 0.22
         L.new(fac, mx.inputs[2]); L.new(wv.outputs["Fac"], mx.inputs[3]); fac = mx.outputs[0]
     ramp = N.new("ShaderNodeValToRGB"); el = ramp.color_ramp.elements
     el[0].position = cols[0][0]; el[0].color = (*cols[0][1], 1)
@@ -149,9 +149,9 @@ def _real(key, tex, scale, proj, tint, haze=(600, 9000), bump=1.0, vary=0.3):
 def materials():
     MATS["ground"] = noise_mat("ground", [(0.3, (0.10, 0.12, 0.05)), (0.5, (0.16, 0.17, 0.07)), (0.7, (0.22, 0.19, 0.10))],
                                scale=0.02, bump=0.4)
-    MATS["rock"] = noise_mat("rock", [(0.25, (0.12, 0.09, 0.07)), (0.45, (0.24, 0.18, 0.13)), (0.65, (0.16, 0.12, 0.09)),
-                                      (0.85, (0.30, 0.23, 0.16))], scale=0.09, bump=0.6, strata=0.15)
-    MATS["soil"] = noise_mat("soil", [(0.3, (0.20, 0.12, 0.07)), (0.7, (0.30, 0.19, 0.11))], scale=0.08, bump=0.3)
+    MATS["rock"] = noise_mat("rock", [(0.25, (0.16, 0.10, 0.06)), (0.42, (0.30, 0.19, 0.11)), (0.55, (0.20, 0.14, 0.10)),
+                                      (0.7, (0.36, 0.25, 0.15)), (0.85, (0.24, 0.18, 0.13))], scale=0.05, bump=0.4, detail=8.0, strata=0.035)
+    MATS["soil"] = noise_mat("soil", [(0.3, (0.30, 0.17, 0.09)), (0.7, (0.42, 0.25, 0.13))], scale=0.08, bump=0.3)
     MATS["asphalt"] = noise_mat("asphalt", [(0.3, (0.045, 0.045, 0.05)), (0.6, (0.075, 0.075, 0.08))], scale=1.8, rough=0.7, bump=0.05)
     MATS["concrete"] = noise_mat("concrete", [(0.3, (0.52, 0.50, 0.46)), (0.7, (0.64, 0.62, 0.58))], scale=0.6, rough=0.85, bump=0.12)
     MATS["lining"] = noise_mat("lining", [(0.3, (0.46, 0.45, 0.43)), (0.7, (0.58, 0.57, 0.54))], scale=0.35, rough=0.8, bump=0.2)
@@ -198,7 +198,6 @@ def materials():
     _real("asphalt", "asphalt_04", 0.22, "top", (0.30, 0.30, 0.31))
     _real("concrete", "concrete_wall_008", 0.25, "box", (0.95, 0.92, 0.86))
     _real("lining", "concrete_wall_008", 0.18, "box", (0.80, 0.80, 0.78))
-    _real("rock", "rocky_terrain", 0.05, "box", (0.72, 0.66, 0.58), haze=(800, 12000), bump=1.2)
     _real("ground", "aerial_grass_rock", 0.035, "top", (0.62, 0.70, 0.48), haze=(1500, 20000), vary=0.45)
 
 
@@ -211,7 +210,11 @@ def make_terrain(x0, x1, y0, y1, step, name="terrain", m=None):
         for i in range(nx):
             x = x0 + i * step
             verts.append((x, y, G.terrain(x, y)))
-    faces = [(j * nx + i, j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i) for j in range(ny - 1) for i in range(nx - 1)]
+    def hole(i, j):                    # no ground across the portal opening (the headwall + a fill box cover the edges)
+        xc, yc = x0 + (i + 0.5) * step, y0 + (j + 0.5) * step
+        return name == "terrain" and not CUT and G.PORTAL_X - 22 < xc < G.PORTAL_X + 7 and abs(yc) < 11.5
+    faces = [(j * nx + i, j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i)
+             for j in range(ny - 1) for i in range(nx - 1) if not hole(i, j)]
     return mesh_obj(name, verts, faces, m or MATS["ground"], smooth=True)
 
 
@@ -326,30 +329,31 @@ def lane_lines(x0, x1, ys, m=None):
 
 
 def portal():
-    """concrete headwall with the arch opening at x = PORTAL_X, set into the hillside, plus the second bore beside it"""
-    for yc, nm in ((0.0, "p1"),) if not CUT else ():
-        pr = [(y + yc, z) for y, z in profile(32)][1:-1]
-        W2, H2 = 16.5, 26.0
-        outer = [(yc - W2, 0.0)] + [(yc - W2, H2), (yc + W2, H2)] + [(yc + W2, 0.0)]
-        vs = []; fs = []
-        xs = (G.PORTAL_X, G.PORTAL_X + 1.6)
-        # front face: quad strip between the arch and the outer frame (map arch points to the nearest frame point)
-        for xf in xs:
-            base = len(vs)
-            for (y, z) in pr:
-                vs.append((xf, y, z))
-            for (y, z) in pr:
-                ty = min(max(y, yc - W2), yc + W2); tz = H2 if z > G.TUN_SPRING + 0.5 else z
-                if abs(y - yc) > G.TUN_HALF - 0.01 and z <= G.TUN_SPRING + 0.5:
-                    ty = yc - W2 if y < yc else yc + W2
-                vs.append((xf, ty, tz))
-            n = len(pr)
-            for i in range(n - 1):
-                fs.append((base + i, base + i + 1, base + n + i + 1, base + n + i))
-        mesh_obj(nm, vs, fs, MATS["concrete"])
-        box(nm + "_cap", G.PORTAL_X, G.PORTAL_X + 2.2, yc - W2 - 0.5, yc + W2 + 0.5, H2, H2 + 1.2, MATS["concrete"])
-        # earth above/around the portal so no sky shows through the hill
-        box(nm + "_fill", G.PORTAL_X - 40, G.PORTAL_X, yc - W2 - 6, yc + W2 + 6, G.TUN_CROWN + 0.3, 30.0, MATS["rock"])
+    """concrete headwall with the arch opening at x = PORTAL_X (boolean cut), cornice and angled wing walls"""
+    if CUT:
+        return
+    x0 = G.PORTAL_X
+    pr = [q for q in profile(40)]
+    xf = x0 + 1.8
+    vs, fs = [], []
+    for (ya, za), (yb, zb) in zip(pr, pr[1:]):          # strips from the arch edge up to the top of the wall
+        if za < G.TUN_SPRING - 0.01 and zb < G.TUN_SPRING - 0.01:
+            continue
+        k = len(vs); vs += [(xf, ya, za), (xf, yb, zb), (xf, yb, 19.0), (xf, ya, 19.0)]; fs.append((k, k + 1, k + 2, k + 3))
+    for s_ in (-1, 1):                                    # pillars either side of the opening
+        k = len(vs); y0, y1 = sorted((s_ * G.TUN_HALF, s_ * 21.0))
+        vs += [(xf, y0, -0.6), (xf, y1, -0.6), (xf, y1, 19.0), (xf, y0, 19.0)]; fs.append((k, k + 1, k + 2, k + 3))
+    hw = mesh_obj("headwall", vs, fs, MATS["concrete"])
+    sol = hw.modifiers.new("thick", "SOLIDIFY"); sol.thickness = 1.8
+    box("portal_fill", x0 - 24, x0, -14.0, 14.0, G.TUN_CROWN + 0.4, 21.0, MATS["ground"])
+    box("cornice", x0 - 0.4, x0 + 2.6, -22.0, 22.0, 19.0, 20.4, MATS["concrete"])
+    box("arch_band", x0 + 1.8, x0 + 2.1, -12.4, 12.4, G.TUN_CROWN + 0.2, G.TUN_CROWN + 1.6, MATS["panel"])
+    for s_ in (-1, 1):                               # wing walls splaying out from the headwall
+        y0 = s_ * 21.0
+        vs = [(x0, y0, -0.6), (x0 + 26, y0 + s_ * 14, -0.6), (x0 + 26, y0 + s_ * 14, 3.0), (x0, y0, 19.0),
+              (x0 + 1.2, y0, -0.6), (x0 + 27, y0 + s_ * 14, -0.6), (x0 + 27, y0 + s_ * 14, 3.0), (x0 + 1.2, y0, 19.0)]
+        fs = [(0, 1, 2, 3), (4, 7, 6, 5), (3, 2, 6, 7), (0, 3, 7, 4), (1, 5, 6, 2)]
+        mesh_obj(f"wing{s_}", vs, fs, MATS["concrete"])
 
 
 # ── approach + bridge ───────────────────────────────────────────────────
@@ -518,20 +522,34 @@ def vegetation():
 
 # ── cars ────────────────────────────────────────────────────────────────
 def make_car(name, body, truck=False):
-    L_, W_, H_ = (11.0, 2.5, 3.6) if truck else (4.4, 1.8, 1.45)
-    parts = [box(name + "b", -L_ / 2, L_ / 2, -W_ / 2, W_ / 2, 0.35, H_ * (0.62 if not truck else 1.0), body)]
-    if not truck:
-        parts.append(box(name + "c", -L_ * 0.22, L_ * 0.22, -W_ / 2 + 0.12, W_ / 2 - 0.12, H_ * 0.6, H_, MATS["glass"]))
-    for sx in (-1, 1):
+    L_, W_, H_ = (11.0, 2.5, 3.6) if truck else (4.5, 1.85, 1.45)
+    parts = []
+    if truck:
+        parts.append(box(name + "cab", L_ / 2 - 2.4, L_ / 2, -W_ / 2, W_ / 2, 0.45, 3.0, MATS["car4"]))
+        parts.append(box(name + "ws", L_ / 2 - 0.02, L_ / 2 + 0.01, -W_ / 2 + 0.15, W_ / 2 - 0.15, 1.8, 2.8, MATS["glass"]))
+        parts.append(box(name + "b", -L_ / 2, L_ / 2 - 2.6, -W_ / 2, W_ / 2, 0.55, H_, body))
+    else:
+        parts.append(box(name + "b", -L_ / 2, L_ / 2, -W_ / 2, W_ / 2, 0.32, 0.95, body))
+        parts.append(box(name + "c", -L_ * 0.28, L_ * 0.18, -W_ / 2 + 0.1, W_ / 2 - 0.1, 0.95, H_, body))
         for sy in (-1, 1):
-            parts.append(box(name + f"w{sx}{sy}", sx * L_ * 0.33 - 0.33, sx * L_ * 0.33 + 0.33, sy * W_ / 2 - 0.12,
-                             sy * W_ / 2 + 0.12 if sy < 0 else sy * W_ / 2 + 0.12, 0.0, 0.66, MATS["tyre"]))
-    for sy in (-0.6, 0.6):
-        parts.append(box(name + f"h{sy}", L_ / 2 - 0.05, L_ / 2 + 0.02, sy * W_ / 2 - 0.18, sy * W_ / 2 + 0.18, 0.6, 0.8, MATS["head"]))
-        parts.append(box(name + f"t{sy}", -L_ / 2 - 0.02, -L_ / 2 + 0.05, sy * W_ / 2 - 0.2, sy * W_ / 2 + 0.2, 0.7, 0.9, MATS["tail"]))
+            y = sy * (W_ / 2 - 0.09)
+            parts.append(box(name + f"g{sy}", -L_ * 0.26, L_ * 0.16, y - 0.015, y + 0.015, 1.0, H_ - 0.06, MATS["glass"]))
+        parts.append(box(name + "wf", L_ * 0.18 - 0.02, L_ * 0.18 + 0.01, -W_ / 2 + 0.16, W_ / 2 - 0.16, 1.0, H_ - 0.06, MATS["glass"]))
+    for sx in ((-1, 1) if not truck else (-1, -0.55, 1)):
+        for sy in (-1, 1):
+            bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=0.34 if not truck else 0.5, depth=0.26,
+                                                location=(sx * L_ * 0.33, sy * (W_ / 2 - 0.08), 0.34 if not truck else 0.5),
+                                                rotation=(math.pi / 2, 0, 0))
+            w = bpy.context.active_object; w.data.materials.append(MATS["tyre"]); parts.append(w)
+    for sy in (-0.62, 0.62):
+        parts.append(box(name + f"h{sy}", L_ / 2 - 0.04, L_ / 2 + 0.02, sy * W_ / 2 - 0.18, sy * W_ / 2 + 0.18, 0.62, 0.8, MATS["head"]))
+        parts.append(box(name + f"t{sy}", -L_ / 2 - 0.02, -L_ / 2 + 0.04, sy * W_ / 2 - 0.2, sy * W_ / 2 + 0.2, 0.72, 0.9, MATS["tail"]))
+    for p_ in parts:
+        if p_.type == "MESH" and len(p_.data.vertices) == 8:
+            bv = p_.modifiers.new("bev", "BEVEL"); bv.width = 0.08; bv.segments = 3
     bpy.ops.object.select_all(action="DESELECT")
-    for p in parts:
-        p.select_set(True)
+    for p_ in parts:
+        p_.select_set(True)
     bpy.context.view_layer.objects.active = parts[0]
     bpy.ops.object.join()
     return bpy.context.active_object
@@ -540,7 +558,8 @@ def make_car(name, body, truck=False):
 def traffic():
     rnd = random.Random(SEED + 5)
     plan = {   # (x at t=0, lane y, speed m/s, truck)
-        "ml_hook": [(-735, -7.75, 23, False), (-690, -4.25, 21, True), (-800, -0.75, 25, False)],
+        "ml_hook": [(-110, -7.75, -1, False), (40, -4.25, -22, False), (160, -11.25, -20, True), (260, 14.75, 21, False),
+                    (90, 11.25, 19, False), (-30, -0.75, -23, False)],
         "ml_lake": [(-860, -7.75, 23, False), (-780, -4.25, 20, True), (-700, -0.75, 26, False), (-560, -7.75, 22, False)],
         "ml_inside": [(-1105, -0.75, 20.5, False), (-1050, -7.75, 19, True), (-985, -4.25, 21.5, False), (-920, 2.75, 21, False),
                       (-870, -0.75, 21, False)],
@@ -609,6 +628,9 @@ def build():
             print("hdri failed:", e, flush=True); sky_and_sun()
     else:
         sky_and_sun()
+    if CUT:                                       # soft key light from the camera side so the cut face reads
+        kl = bpy.data.lights.new("key", "SUN"); kl.energy = 2.2; kl.angle = math.radians(8); kl.color = (1.0, 0.93, 0.82)
+        ko = bpy.data.objects.new("key", kl); link(ko); ko.rotation_euler = (math.radians(-58), 0, math.radians(-12))
     T = time.time()
     if CUT:
         make_terrain(-1500, 1600, -1400, 0, 8.0)
@@ -633,7 +655,7 @@ def build():
 def render():
     sc = build()
     cam = camera()
-    sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = 0.35
+    sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = 0.12
     n = G.FRAMES[SHOT]
     sc.frame_start, sc.frame_end = 1, n
     for f in range(1, n + 1):

@@ -26,14 +26,14 @@ CABLE_DX = 5.3
 
 # shot name → (seconds, vertical field of view in degrees)
 SHOTS = {
-    "ml_hook": (4.2, 48.0),        # cutaway: tunnel gallery with a car → pull back + up → lake on top
+    "ml_hook": (4.2, 46.0),        # golden-hour drone from Tiger Valley: lake on the plateau + portal below → push in
     "ml_inside": (10.0, 64.0),     # inside the bore: drive along, 22.33 m width
     "ml_lake": (5.8, 46.0),        # cutaway wide: lake above, tunnel below (slow track)
     "ml_bridge": (8.0, 56.0),      # out of the portal → over the approach → rise beside the bridge, pylons + cables
     "ml_cables": (6.0, 50.0),      # long only: around a pylon top, the cable fans
 }
 FRAMES = {k: int(round(v[0] * FPS)) for k, v in SHOTS.items()}
-CUTAWAY = {"ml_hook", "ml_lake"}
+CUTAWAY = {"ml_lake"}
 
 
 def _e(q):
@@ -67,13 +67,16 @@ def cam_at(shot, t):
     dur = SHOTS[shot][0]
     q = _e(t / dur)
     if shot == "ml_hook":
-        e = 1 - (1 - min(1, t / dur)) ** 2.2                                   # fast start, settles
-        return _lerp((-760, 38, 9), (-540, 185, 92), e), _lerp((-690, 0, 6), (-700, 0, 34), e)
+        k = [(0.0, ((175, -45, 150), (-520, 0, 52))),
+             (1.6, ((110, -32, 108), (-420, 0, 40))),
+             (3.0, ((40, -16, 52), (-200, 0, 16))),
+             (4.2, ((-28, -6, 18), (-150, 0, 8)))]
+        return _keys(k, t)
     if shot == "ml_inside":                                                      # ~80 km/h, slightly left of centre
         x = -1150 + 22.0 * t
         return (x, -2.5, 4.4 + 0.15 * math.sin(t * 0.9)), (x + 60, 0.8, 5.6)
     if shot == "ml_lake":
-        return _lerp((-1000, 430, 150), (-820, 420, 160), q), _lerp((-720, 0, 24), (-600, 0, 26), q)
+        return _lerp((-985, 112, 46), (-860, 106, 50), q), _lerp((-720, 0, 33), (-620, 0, 35), q)
     if shot == "ml_bridge":
         k = [(0.0, ((-260, 0.0, 5.0), (-100, 0.0, 6.0))),
              (1.7, ((-110, 0.0, 6.5), (60, 0.0, 6.0))),
@@ -94,7 +97,7 @@ def roll_at(shot, t):
     if shot == "ml_bridge":
         return math.radians(3.0 * math.sin(t * 1.3) * (1 - _e(t / 8.0)))
     if shot == "ml_hook":
-        return math.radians(2.0 * math.sin(t * 1.6))
+        return math.radians(4.0 * math.sin(t * 0.9) * (1 - _e(t / 4.2)))
     return 0.0
 
 
