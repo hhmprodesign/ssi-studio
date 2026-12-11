@@ -76,11 +76,12 @@ def real_card(photo, ref, until, tag, pos_w, pos_t, size_w, size_t, slide=1):
         z = 1.0 + 0.05 * min(1.0, (t - a) / 4.0)
         x += slide * (1 - kin) * (W * 0.6)
         put(img, S.photo_card(photo, cw, ch, z), x, y, kk)
-        pill_xy(img, tag, 34 if WIDE else 38, YELLOW, x - cw / 2 + 170, y - ch / 2 + 10, kk)
+        sp_t = rich_sprite(tag, 26, 800, 4)
+        pill_xy(img, tag, 26, YELLOW, x - cw / 2 + min(cw / 2, sp_t.width / 2 + 30), y - ch / 2 + 6, kk)
         cr = S.cred_text(photo)
         if cr:
-            sp = rich_sprite(cr, 17, 650, 4)
-            put(img, sp, x, y + ch / 2 + 30, 0.9 * kk, min(1, (cw + 40) / sp.width))
+            sp = rich_sprite(cr, 15, 650, 4)
+            put(img, sp, x, y + ch / 2 + 24, 0.9 * kk, min(1, (cw + 20) / sp.width))
     return fn
 
 
@@ -162,7 +163,7 @@ SCENES = [
         line((2, 1, 2.0), NEW_LINK, YELLOW, 10, 1.0),
         dot((2, 1, 2.6), "MISSING LINK", 73.39, 18.778, YELLOW, -52, 30, marker=False),
         custom((2, 0, 0.15), real_card("khandala_ghat.jpg", (2, 0, 0.15), (2, 1, 0.5), "ASLI PHOTO · purana Khandala Ghat",
-                                       (960, 590), (540, 1050), (1060, 795), (900, 675))),
+                                       (1480, 720), (540, 1330), (620, 465), (620, 465))),
         big(2, "Pahad ke upar nahi… {y}ANDAR se!", "top", 70),
         pill((2, 1, 2.6), "13.3 km · 8 lane · khula 1 May 2026", "top2", 40, YELLOW),
     ], src=MAP_SRC + " · MSRDC"),
@@ -180,14 +181,14 @@ SCENES = [
         custom(6, label3d("ml_lake", 6, 6, (-640, 0, G.LAKE_Z + 3), "LONAVALA LAKE", CYAN, -70)),
         custom((6, 1), label3d("ml_lake", 6, (6, 1), (-620, 0, 6), "SURANG · lake ke NEECHE", YELLOW, 90)),
         custom((6, 1, 0.6), real_card("lonavala_lake.jpg", (6, 1, 0.6), ("end", 6), "ASLI PHOTO · Lonavala Lake",
-                                       (1380, 760), (540, 1420), (760, 570), (760, 570))),
+                                       (1590, 800), (310, 1500), (480, 360), (440, 330))),
     ], src="3D illustration · tunnel length ~9 km (sources: 8.87–8.92 km)"),
     # 7 — out of the portal onto the Tiger Valley bridge
     scene(7, ("blender", "ml_bridge", 7, LEAD), items=[
         big((7, 0, 0.3), "{c}TIGER VALLEY{/} BRIDGE", "top", 74),
         pill((7, 1), "650 m · cable-stayed", "top2", 46, WHITE),
-        custom((7, 1, 0.8), real_card("tigervalley_real.jpg", (7, 1, 0.8), ("end", 7), "ASLI PHOTO · Tiger Valley bridge, May 2026",
-                                       (960, 560), (540, 960), (1180, 885), (960, 720))),
+        custom((7, 1, 0.8), real_card("tigervalley_real.jpg", (7, 1, 0.8), (7, 2, 1.2), "ASLI PHOTO · Tiger Valley, May 2026",
+                                       (1570, 790), (300, 1170), (540, 405), (460, 345))),
         pill((7, 2), "Khambe 180 m+ ≈ 60 manzil ki building!", "bottom", 42, YELLOW),
         pill((7, 2, 0.5), "India ka SABSE OONCHA road cable-stayed bridge", "bottom2", 34, WHITE),
     ], src="3D illustration · 650 m, pylons 182 m, 240 cables: project data"),
