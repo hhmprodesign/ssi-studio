@@ -8,9 +8,9 @@ import scenes as S
 from scenes import *          # noqa: F401,F403
 import ml_cams as G
 
-HIGHLIGHT = {"Maharashtra": (255, 150, 60)}
+HIGHLIGHT = {}
 BORDERS = []
-ZOOMS = [(71.0, 77.0, 16.0, 21.5), (72.6, 74.2, 18.2, 19.4), (73.18, 73.62, 18.62, 18.92)]
+ZOOMS = [(71.0, 77.0, 16.0, 21.5), (72.3, 74.5, 17.8, 19.8)]
 MUMBAI, PUNE = (72.88, 19.08), (73.86, 18.52)
 KHOPOLI, KHANDALA, LONAVALA, KUSGAON = (73.330, 18.790), (73.375, 18.762), (73.407, 18.752), (73.435, 18.742)
 LAKE = (73.392, 18.768)
@@ -53,7 +53,8 @@ def label3d(shot, line, ref, P3, text, col, dy=-60, size=None):
         kk = ramp(t, r, r + 0.35)
         pr = _pin(shot, line, t, P3)
         if kk > 0 and pr and -50 < pr[1] < H + 50:
-            pill_xy(img, text, size or (40 if WIDE else 44), col, _clampx(pr[0]), pr[1] + dy, kk)
+            yy = max(pr[1] + dy, 240 if WIDE else 560)
+            pill_xy(img, text, size or (40 if WIDE else 44), col, _clampx(pr[0]), yy, kk)
     return fn
 
 
@@ -89,27 +90,28 @@ def width_arrow(img, t, k, t0):
 INDIA = P(V(79.0, 21.5, 30, 70, 0), V(79.0, 21.5, 22, 70, 0))
 MAHA = P(V(75.5, 19.2, 9.0, 62, -8), V(74.2, 19.0, 6.0, 62, -8))
 GHAT = P(V(73.40, 18.80, 1.3, 55, -10), V(73.38, 18.78, 0.9, 55, -10))
-CLOSE = P(V(73.385, 18.766, 0.32, 50, -12), V(73.385, 18.766, 0.22, 50, -12))
+CLOSE = P(V(73.39, 18.77, 0.62, 52, -10), V(73.39, 18.77, 0.5, 52, -10))
 
 SCENES = [
     # 1 — hook: cutaway, the bore under the lake
     scene(1, ("blender", "ml_hook", 1, LEAD), items=[
         big(1, "Duniya ki sabse {y}CHAUDI SURANG", "top", 74),
-        custom((1, 0, 0.55), label3d("ml_hook", 1, (1, 0, 0.55), (-700, 0, G.LAKE_Z + 4), "LONAVALA LAKE", CYAN, -70)),
+        pill((1, 1), "LONAVALA LAKE ke NEECHE se!", "top2", 50, CYAN),
         custom((1, 0, 0.7), label3d("ml_hook", 1, (1, 0, 0.7), (-660, 0, 6), "SURANG", YELLOW, 90)),
     ], src="3D illustration · Mumbai–Pune Expressway Missing Link"),
     # 2–3 — map: India → Maharashtra → the ghat; old ghat road (red) vs the new link (yellow)
-    scene(2, "map", cam=[(2, INDIA), ((2, 0, 0.35), MAHA), ((2, 0, 0.8), GHAT), (("end", 3), CLOSE)], items=[
+    scene(2, "map", cam=[(2, INDIA), ((2, 0, 0.9), MAHA), ((2, 1, 0.3), GHAT), ((2, 1, 2.4), CLOSE)], items=[
+        fill((2, 0, 0.3), "Maharashtra", ORANGE, "MAHARASHTRA", until=(2, 1, 0.3)),
         line(2, EXPRESSWAY, WHITE, 6, 0.8),
         line(2, EXPRESSWAY_E, WHITE, 6, 0.8),
-        dot(2, "MUMBAI", *MUMBAI, WHITE, -50, 30, until=(2, 0, 0.8)),
-        dot(2, "PUNE", *PUNE, WHITE, -50, 30, until=(2, 0, 0.8)),
-        line((2, 0, 0.6), OLD_GHAT, RED, 7, 0.9, dash=18),
-        dot((2, 0, 0.6), "Khandala Ghat", *KHANDALA, RED, 52, 28),
-        line((2, 1), NEW_LINK, YELLOW, 9, 1.0),
-        dot((2, 1), "Lonavala Lake", *LAKE, CYAN, -48, 28),
+        dot((2, 0, 0.8), "MUMBAI", *MUMBAI, WHITE, -50, 30, until=(2, 1, 1.4)),
+        dot((2, 0, 0.8), "PUNE", *PUNE, WHITE, -50, 30, until=(2, 1, 1.4)),
+        line((2, 1, 0.8), OLD_GHAT, RED, 8, 0.9, dash=14),
+        dot((2, 1, 1.0), "Khandala Ghat (purana)", *KHANDALA, RED, 52, 28),
+        line((2, 1, 2.0), NEW_LINK, YELLOW, 10, 1.0),
+        dot((2, 1, 2.6), "MISSING LINK", 73.39, 18.778, YELLOW, -52, 30, marker=False),
         big(2, "Pahad ke upar nahi… {y}ANDAR se!", "top", 70),
-        pill((2, 1), "MISSING LINK · 13.3 km · 8 lane · khula 1 May 2026", "top2", 38, YELLOW),
+        pill((2, 1, 2.6), "13.3 km · 8 lane · khula 1 May 2026", "top2", 40, YELLOW),
     ], src=MAP_SRC + " · MSRDC"),
     # 4–5 — inside the bore: 22.33 m
     scene(4, ("blender", "ml_inside", 4, LEAD), items=[
@@ -138,16 +140,22 @@ SCENES = [
         pill((8, 1), "240 km/h ki hawa bhi jhel sakta hai", "top2", 44, WHITE),
     ], src="3D illustration · designed for winds up to 240 km/h"),
     # 9 — benefit, on the map: 19 km of ghat → 13.3 km
-    scene(9, "map", cam=[(9, GHAT), (("end", 9), GHAT)], items=[
-        line(9, OLD_GHAT, RED, 7, 0.01, dash=18),
-        line(9, NEW_LINK, YELLOW, 9, 0.01),
+    scene(9, "map", cam=[(9, CLOSE), (("end", 9), CLOSE)], items=[
+        line(9, EXPRESSWAY, WHITE, 6, 0.01),
+        line(9, EXPRESSWAY_E, WHITE, 6, 0.01),
+        line(9, OLD_GHAT, RED, 8, 0.01, dash=14),
+        line((9, 0, 0.6), NEW_LINK, YELLOW, 10, 1.0),
+        dot(9, "Purana ghat", *KHANDALA, RED, 52, 28),
+        dot((9, 0, 1.0), "Missing Link", 73.39, 18.778, YELLOW, -52, 28, marker=False),
         big(9, "{y}6 km{/} CHHOTA RAASTA", "top", 76),
         pill((9, 1), "25–30 minute ki bachat", "top2", 50, GREEN),
         pill(9, "Purana ghat ~19 km  →  Missing Link 13.3 km", "bottom", 36, WHITE),
     ], src=MAP_SRC + " · MSRDC"),
     # 10–13 — exam question (answer only in the long video)
-    scene(10, "map", cam=[(0.0, GHAT), (1.0, GHAT)], items=[
-        line(10, NEW_LINK, YELLOW, 9, 0.01),
+    scene(10, "map", cam=[(0.0, CLOSE), (1.0, CLOSE)], items=[
+        line(10, EXPRESSWAY, WHITE, 6, 0.01),
+        line(10, EXPRESSWAY_E, WHITE, 6, 0.01),
+        line(10, NEW_LINK, YELLOW, 10, 0.01),
         quiz(10, "Missing Link project", "kis sanstha ne banaya?", ("NHAI", "MSRDC", "MMRDA", "CIDCO"), 1,
              reveal=13, answer_text="B) MSRDC"),
         quiz(11, "Missing Link project", "kis sanstha ne banaya?", ("NHAI", "MSRDC", "MMRDA", "CIDCO"), 1),
