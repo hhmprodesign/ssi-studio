@@ -117,8 +117,11 @@ CLOSE = P(V(73.39, 18.775, 0.75, 55, -10), V(73.39, 18.775, 0.62, 55, -10))
 SCENES = [
     # 1 — hook: golden-hour drone from Tiger Valley: Lonavala Lake on the plateau, the portal below; x-ray line = the bore
     scene(1, ("blender", "ml_hook", 1, LEAD), items=[
-        big(1, "Duniya ki sabse {y}CHAUDI SURANG", "top", 74),
-        pill((1, 1), "LONAVALA LAKE ke NEECHE se!", "top2", 50, CYAN),
+        *([big(1, "Duniya ki sabse {y}CHAUDI SURANG", "top", 74),
+           pill((1, 1), "LONAVALA LAKE ke NEECHE se!", "top2", 50, CYAN)] if WIDE else
+          [big(1, "Duniya ki sabse", P((0, 0), (540, 360)), 70),
+           big(1, "{y}CHAUDI SURANG!", P((0, 0), (540, 470)), 112),
+           pill((1, 1), "LONAVALA LAKE ke NEECHE se!", P((0, 0), (540, 590)), 50, CYAN)]),
         custom(1, xray_line),
         custom(1, label3d("ml_hook", 1, 1, (-690, 0, G.LAKE_Z + 2), "LONAVALA LAKE", CYAN, -60, until_t=1.6)),
         custom((1, 1), label3d("ml_hook", 1, (1, 1), (G.PORTAL_X, 0, 22), "SURANG", YELLOW, -40)),
