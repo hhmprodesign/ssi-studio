@@ -120,7 +120,7 @@ SCENES = [
         big(1, "Duniya ki sabse {y}CHAUDI SURANG", "top", 74),
         pill((1, 1), "LONAVALA LAKE ke NEECHE se!", "top2", 50, CYAN),
         custom(1, xray_line),
-        custom(1, label3d("ml_hook", 1, 1, (-690, 0, G.LAKE_Z + 2), "LONAVALA LAKE", CYAN, -60, until_t=2.2)),
+        custom(1, label3d("ml_hook", 1, 1, (-690, 0, G.LAKE_Z + 2), "LONAVALA LAKE", CYAN, -60, until_t=1.6)),
         custom((1, 1), label3d("ml_hook", 1, (1, 1), (G.PORTAL_X, 0, 22), "SURANG", YELLOW, -40)),
     ], src="3D illustration · Mumbai–Pune Expressway Missing Link"),
     # 2–3 — map: India → Maharashtra → the ghat; old ghat road (red) vs the new link (yellow)
