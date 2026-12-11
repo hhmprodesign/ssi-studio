@@ -1,0 +1,12 @@
+{
+ "script": "blender_missinglink.py",
+ "quality": {
+  "pct": 100,
+  "samples": 28,
+  "chunk": 10
+ },
+ "frames": {
+  "ml_hook": 126,
+  "ml_lake": 174
+ }
+}
