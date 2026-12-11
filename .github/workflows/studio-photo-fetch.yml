@@ -1,4 +1,4 @@
-# One-off (never merged): search Wikimedia Commons for the Currency heritage episode and commit the candidates.
+# One-off (never merged): search Wikimedia Commons for the Missing Link episode and commit the candidates.
 name: Studio photo fetch
 on: { push: { branches: ["studio-photo-fetch"] } }
 permissions: { contents: write }
@@ -9,6 +9,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
+      - run: pip install -q pillow
+      - run: python studio/fetch_commons.py studio/photo-candidates
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
