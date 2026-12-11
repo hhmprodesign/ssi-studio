@@ -47,6 +47,7 @@ Duniya Ki Sabse CHAUDI Surang… LONAVALA LAKE Ke Neeche! 🚇 Mumbai–Pune Mis
 Mumbai–Pune Expressway ka Missing Link (13.3 km, 8 lane, khula 1 May 2026): 22.33 m chaudi surang = Guinness World Record, ~9 km lambi surang Lonavala Lake ke neeche, Tiger Valley par 650 m cable-stayed bridge (khambe 180 m+, 240 cables). 6 km chhota, 25–30 min ki bachat.
 Exam Q: Missing Link project kis sanstha ne banaya? Comment your answer!
 Sources: MSRDC · Guinness World Records · 3D illustration (not exact) · Map: Natural Earth (India's official view), route schematic
+Photos (Wikimedia Commons): Tiger Valley bridge, DesiBoy101, CC BY 4.0 · Lonavala Lake & Khandala Ghat, Gayatri Priyadarshini, CC BY-SA 4.0
 #shorts #MissingLink #MumbaiPuneExpressway #Guinness #CurrentAffairs
 ```
 
@@ -65,7 +66,7 @@ Khandala Ghat Ab Bhool Jao! Pahad Ke ANDAR Se Mumbai–Pune | World's Widest Roa
 ```
 
 Thumbnails: `thumbnails/thumb_A.jpg` (cutaway: lake on top, tunnel beneath + "LAKE KE NEECHE SURANG!") and
-`thumbnails/thumb_B.jpg` (Tiger Valley bridge + "DUNIYA KI SABSE CHAUDI SURANG" + Guinness stamp).
+`thumbnails/thumb_B.jpg` (real photo of the Tiger Valley bridge + "DUNIYA KI SABSE CHAUDI SURANG" + Guinness stamp).
 
 ## YouTube long: description
 
@@ -83,6 +84,7 @@ Duniya ki sabse CHAUDI surang… Lonavala Lake ke neeche se! Mumbai–Pune Expre
 
 Sources: MSRDC (Maharashtra State Road Development Corporation) · Guinness World Records
 3D illustration (not to exact scale) · Map: Natural Earth, India's official view; route schematic
+Photos (Wikimedia Commons): Tiger Valley bridge, DesiBoy101, CC BY 4.0 · Lonavala Lake & Khandala Ghat, Gayatri Priyadarshini, CC BY-SA 4.0
 
 #MissingLink #MumbaiPuneExpressway #GuinnessWorldRecord #CurrentAffairs #UPSC #SSC
 ```
