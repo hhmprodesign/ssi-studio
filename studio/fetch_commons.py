@@ -9,11 +9,10 @@ OK = re.compile(r"^(public domain|pd|cc0|cc[ -]by(-sa)?([ -][0-9.]+)?( [a-z]+)?)
 BAD = re.compile(r"\b(nc|nd)\b", re.I)
 
 QUERIES = {
-  "missinglink": ["Missing Link Mumbai Pune Expressway", "Mumbai Pune Expressway Missing Link tunnel", "Mumbai-Pune Expressway new tunnel"],
-  "tigervalley": ["Tiger Valley bridge Lonavala", "Tiger Valley Khandala", "cable-stayed bridge Mumbai Pune Expressway"],
-  "lonavalalake": ["Lonavala Lake", "Lonavla lake", "Lonavala lake monsoon"],
-  "khandala": ["Khandala ghat", "Mumbai Pune Expressway ghat", "Bhor Ghat expressway"],
-  "expressway": ["Mumbai Pune Expressway", "Yashwantrao Chavan Expressway"],
+  "vyommitra": ["Vyommitra", "Vyommitra humanoid ISRO", "ISRO half humanoid robot"],
+  "gaganyaan": ["Gaganyaan crew module", "Gaganyaan TV-D1", "Gaganyaan test vehicle"],
+  "lvm3": ["LVM3 launch Sriharikota", "GSLV Mk III launch", "LVM3 rocket"],
+  "sriharikota": ["Satish Dhawan Space Centre second launch pad", "Sriharikota launch pad"],
 }
 
 def get(params):
