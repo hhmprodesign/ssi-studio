@@ -1,5 +1,7 @@
 # Vyommitra — ISRO's half-humanoid robot for Gaganyaan G1. Hook 1 "Insaan se PEHLE… ek ROBOT jaayega space mein!",
 # voice Rudra (1.1×), approved 12 Dec 2026.
+# Short v2 (13 Dec): v1 Reel kept people only ~3 s (the hook line), so the new Short opens on the legless robot
+#   bending + an open question ("insaan se pehle robot kyun?") that line 6 answers.
 # Facts: Vyoma (space) + Mitra (friend); half-humanoid: head, torso, arms, no legs, can bend forward and sideways;
 #   speaks Hindi + English, recognises humans, answers questions, operates switch panels, monitors life support.
 #   G1 = first uncrewed Gaganyaan flight: HLVM3 from Sriharikota, crew module re-entry, parachutes, splashdown in the
@@ -23,6 +25,8 @@ PARLER = [
  'सही जवाब, बंगाल की खाड़ी!',   # 12 long
  'सब्सक्राइब, द स्मार्ट स्टडी इंडिया!',   # 13 long
  'फ़ॉलो, द स्मार्ट स्टडी इंडिया!',   # 14 short
+ 'इसरो पहले एक रोबोट को स्पेस भेज रहा है… और इसके पैर ही नहीं हैं!',   # 15 short v2 hook
+ 'नाम है व्योममित्र… पर इंसान से पहले रोबोट क्यों?',   # 16 short v2 open loop (answered in 6)
 ]
 SCREEN = [
  'Insaan se PEHLE… ek ROBOT jaayega SPACE mein!',
@@ -39,10 +43,12 @@ SCREEN = [
  'Sahi jawab: B) BAY OF BENGAL',
  'Subscribe — The Smart Study India',
  'Follow @thesmartstudyindia',
+ 'ISRO pehle ROBOT bhej raha hai… aur iske PAIR hi nahi!',
+ 'VYOMMITRA · par insaan se pehle ROBOT kyun?',
 ]
 assert len(SCREEN) == len(PARLER)
 LINES = list(zip(SCREEN, PARLER))
 GAPS = {1: 0.4, 2: 0.3, 3: 0.3, 4: 0.25, 5: 0.25, 6: 0.3, 7: 0.3, 8: 0.4, 9: 5.6, 12: 0.4}
-GAPS_SHORT = {1: 0.4, 2: 0.3, 3: 0.3, 4: 0.25, 5: 0.25, 6: 0.3, 8: 0.4, 10: 0.3, 11: 0.6}
-CUTS = {"short": [1, 2, 3, 4, 5, 6, 8, 10, 11, 14],
+GAPS_SHORT = {15: 0.3, 16: 0.3, 1: 0.4, 2: 0.3, 3: 0.3, 4: 0.25, 5: 0.25, 6: 0.3, 8: 0.4, 10: 0.3, 11: 0.6}
+CUTS = {"short": [15, 16, 4, 5, 6, 8, 10, 11, 14],          # v2 re-cut (v1 was [1,2,3,4,5,6,8,10,11,14])
         "long": [1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13]}
