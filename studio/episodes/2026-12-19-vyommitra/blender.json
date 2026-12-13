@@ -1,0 +1,15 @@
+{
+ "script": "blender_vyommitra.py",
+ "quality": {
+  "pct": 100,
+  "samples": 24,
+  "chunk": 10
+ },
+ "frames": {
+  "vy_hook": 102,
+  "vy_robot": 318,
+  "vy_panel": 291,
+  "vy_orbit": 228,
+  "vy_splash": 219
+ }
+}
