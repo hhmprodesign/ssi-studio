@@ -24,8 +24,9 @@ def _st(line, t):
     return None if a is None else t - a + LEAD
 
 
-def _pin(shot, line, t, P3):
-    tt = _st(line, t)
+def _pin(shot, line, t, P3, lead=None):
+    a = S.T(line)
+    tt = None if a is None else t - a + (LEAD if lead is None else lead)
     if tt is None:
         return None
     return G.project(shot, max(0.0, min(tt, G.SHOTS[shot][0])), P3, W, H)
@@ -35,7 +36,7 @@ def _clampx(x, m=220):
     return min(max(x, m), W - m)
 
 
-def label3d(shot, line, ref, P3, text, col, dy=-60, size=None, until=None):
+def label3d(shot, line, ref, P3, text, col, dy=-60, size=None, until=None, lead=None):
     """a pill pinned to a 3D point of the robot (follows the camera)"""
     def fn(img, t, k, t0):
         r = S.T(ref)
@@ -45,7 +46,7 @@ def label3d(shot, line, ref, P3, text, col, dy=-60, size=None, until=None):
         u = S.T(until) if until is not None else None
         if u is not None:
             kk *= 1 - ramp(t, u - 0.3, u)
-        pr = _pin(shot, line, t, P3)
+        pr = _pin(shot, line, t, P3, lead)
         if kk > 0 and pr and -50 < pr[1] < H + 50:
             pill_xy(img, text, size or (38 if WIDE else 44), col, _clampx(pr[0]), pr[1] + dy, kk)
     return fn
@@ -130,7 +131,7 @@ SCENES = [
         pill((6, 0, 1.4), "Pehli BINA-CREW udaan", "top2", 48, CYAN),
         custom((6, 0, 1.0), real_card("crew_module_real.jpg", (6, 0, 1.0), (6, 1, 1.6), "ASLI PHOTO · ISRO crew module",
                                        (1600, 720), (540, 1060), (400, 462), (470, 543))),
-        pill((6, 1), "Astronauts se PEHLE sab TEST!", "bottom", 46, YELLOW),
+        pill((6, 1), "Astronauts se PEHLE sab TEST!" if WIDE else "JAWAB: astronauts se PEHLE sab TEST!", "bottom", 44, YELLOW),
     ], src="3D illustration · Earth: NASA Blue Marble · photo: test crew module (Pad Abort Test)"),
     # 7 (long) — launch → parachutes → splashdown (sea not named) + REAL LVM3 photo
     scene(7, ("blender", "vy_splash", 7, LEAD), items=[
@@ -152,4 +153,17 @@ SCENES = [
              reveal=12, answer_text="B) Bay of Bengal"),
         quiz(10, "Gaganyaan G1 crew module", "kahan splashdown karega?", QUIZ, 1),
     ], src="Source: ISRO"),
+    # ── Short v2 (13 Dec): open on the legless robot bending (most surprising beat), then the open question ──
+    # 15 — hook: vy_robot from 6.4 s (forward bend 7.0–8.1, side bend 8.5–9.8)
+    scene(15, ("blender", "vy_robot", 15, 6.0), items=[
+        big(15, "ISRO pehle ek", P((0, 0), (540, 300)), 80),
+        big(15, "{y}ROBOT{/} bhej raha hai…", P((0, 0), (540, 410)), 96),
+        stamp((15, 0, 0.5), "PAIR HI NAHI!", RED, P((0, 0), (540, 1380)), 720, 190),
+    ], src=V3D),
+    # 16 — the name + the open loop (answered on line 6): the robot powers on
+    scene(16, ("blender", "vy_hook", 16, 0.1), items=[
+        big(16, "{y}VYOMMITRA", P((0, 0), (540, 330)), 100),
+        big((16, 1), "Par insaan se PEHLE", P((0, 0), (540, 1380)), 78),
+        big((16, 1), "{y}ROBOT KYUN?", P((0, 0), (540, 1490)), 120, pulse=True),
+    ], src=V3D),
 ]
