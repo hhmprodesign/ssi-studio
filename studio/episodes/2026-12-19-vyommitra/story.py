@@ -84,11 +84,12 @@ def big_card(photo, ref, tag):
             return
         kk = ease_out(ramp(t, a, a + 0.4))
         z = 1.0 + 0.06 * min(1.0, max(0.0, t - a) / 3.0)
-        put(img, S.photo_card(photo, 520, 780, z), W * 0.5, H * 0.56, kk)
-        pill_xy(img, tag, 26, YELLOW, W * 0.5, H * 0.56 - 390 + 6, kk)
+        cw, ch = (520, 780) if WIDE else (720, 1080)
+        put(img, S.photo_card(photo, cw, ch, z), W * 0.5, H * 0.56, kk)
+        pill_xy(img, tag, 26, YELLOW, W * 0.5, H * 0.56 - ch / 2 + 6, kk)
         cr = S.cred_text(photo)
         if cr:
-            put(img, rich_sprite(cr, 15, 650, 4), W * 0.5, H * 0.56 + 390 + 22, 0.9 * kk)
+            put(img, rich_sprite(cr, 15, 650, 4), W * 0.5, H * 0.56 + ch / 2 + 22, 0.9 * kk)
     return fn
 
 
@@ -107,19 +108,19 @@ SCENES = [
     # 2–3 — the robot: name, half-humanoid, no legs, bends forward + sideways
     scene(2, ("blender", "vy_robot", 2, LEAD), items=[
         big(2, "{y}VYOMMITRA", "top", 96),
-        pill((2, 1), "VYOM = space  ·  MITRA = dost", "top2", 46, CYAN, until=(3, 0, 1.0)),
+        pill((2, 1), "VYOM = space  ·  MITRA = dost", "top2", 46, CYAN, until=(3, 0)),
         stamp((3, 0), "HALF-HUMANOID", YELLOW, "top2", 640, 140, until=(3, 2)),
         custom((3, 1), label3d("vy_robot", 2, (3, 1), (0.0, 0.0, HZ + 0.22), "SIR", WHITE, -20, until=(3, 2, 2.2))),
         custom((3, 1, 0.5), label3d("vy_robot", 2, (3, 1, 0.5), (0.0, -0.14, W0 + 0.38), "DHAD", WHITE, 0, until=(3, 2, 2.2))),
         custom((3, 1, 1.0), label3d("vy_robot", 2, (3, 1, 1.0), (-0.27, -0.05, W0 - 0.05), "HAATH", WHITE, 0, until=(3, 2, 2.2))),
-        custom((3, 2), label3d("vy_robot", 2, (3, 2), (0.0, 0.0, 0.4), "PAIR NAHI ✗", RED, 0, until=(3, 2, 2.2))),
-        pill((3, 2, 1.4), "Aage + SIDE mein jhuk sakti hai", "bottom", 44, YELLOW),
+        custom((3, 2), label3d("vy_robot", 2, (3, 2), (0.0, 0.0, 0.4), "PAIR NAHI", RED, 0, until=(3, 2, 2.2))),
+        pill((3, 2, 1.4), "Aage + SIDE mein jhuk sakti hai", "top2", 44, YELLOW),
     ], src=V3D),
     # 4–5 — talks, recognises people, answers; turns, presses a switch, life-support screens light up
     scene(4, ("blender", "vy_panel", 4, LEAD), items=[
         big(4, "Hindi + English {y}BOLTI{/} hai", "top", 72),
         pill((4, 1), "Insaano ko PEHCHAANTI hai", "top2", 44, CYAN, until=(5, 0)),
-        pill((4, 1, 1.6), "Sawaalon ke JAWAB deti hai", "bottom", 44, WHITE, until=(5, 0)),
+        pill((4, 1, 1.6), "Sawaalon ke JAWAB deti hai", "bottom", 44, YELLOW, until=(5, 0)),
         big(5, "{y}SWITCH PANEL{/} chalaati hai", "top", 70),
         pill((5, 1), "LIFE SUPPORT par nazar · O2 · CO2 · Temp", "bottom", 40, GREEN),
     ], src=V3D),
@@ -127,8 +128,8 @@ SCENES = [
     scene(6, ("blender", "vy_orbit", 6, LEAD), items=[
         big(6, "GAGANYAAN {y}G1", "top", 92),
         pill((6, 0, 1.4), "Pehli BINA-CREW udaan", "top2", 48, CYAN),
-        custom((6, 0, 2.2), real_card("crew_module_real.jpg", (6, 0, 2.2), (6, 1, 0.6), "ASLI PHOTO · ISRO crew module",
-                                       (1590, 790), (300, 1290), (480, 330), (460, 320))),
+        custom((6, 0, 1.0), real_card("crew_module_real.jpg", (6, 0, 1.0), (6, 1, 1.6), "ASLI PHOTO · ISRO crew module",
+                                       (1600, 720), (540, 1060), (400, 462), (470, 543))),
         pill((6, 1), "Astronauts se PEHLE sab TEST!", "bottom", 46, YELLOW),
     ], src="3D illustration · Earth: NASA Blue Marble · photo: test crew module (Pad Abort Test)"),
     # 7 (long) — launch → parachutes → splashdown (sea not named) + REAL LVM3 photo
@@ -140,10 +141,10 @@ SCENES = [
         pill((7, 1, 2.2), "NAVY nikaalegi", "bottom", 48, YELLOW),
     ], src="3D illustration · ISRO G1 mission profile"),
     # 8 — launch date not fixed: the real LVM3 photo
-    scene(8, ("color",) if WIDE else ("photo", "lvm3_real.jpg", 0.55), items=[
-        *([custom(8, big_card("lvm3_real.jpg", 8, "ASLI PHOTO · LVM3 · Sriharikota"))] if WIDE else []),
+    scene(8, ("color",), items=[
+        custom(8, big_card("lvm3_real.jpg", 8, "ASLI PHOTO · LVM3 · Sriharikota")),
         big(8, "Launch {y}JALD…", "top", 88),
-        stamp((8, 1), "DATE: ABHI TAY NAHI", RED, "bottom", 720, 150),
+        stamp((8, 1), "DATE: ABHI TAY NAHI", RED, P((960, 960), (540, 1560)), 720, 150),
     ], src="ISRO: G1 ki launch date abhi tay nahi (Dec 2026)"),
     # 9–12 — exam question (answer only in the long video)
     scene(9 if WIDE else 10, "map", cam=[(0.0, INDIA), (1.0, INDIA)], items=[

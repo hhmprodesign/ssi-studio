@@ -282,7 +282,8 @@ def blurred_bg(name, dark=0.6):
 def photo_card(name, cw, ch, z=1.0, px=0.5, py=0.5, radius=30):
     im = photo(name); z = max(z, 1.0)
     sw = min(im.width, im.height * cw / ch) / z; sh = sw * ch / cw
-    x0 = min(max(px * im.width - sw / 2, 0), im.width - sw); y0 = min(max(py * im.height - sh / 2, 0), im.height - sh)
+    sw, sh = min(sw, im.width), min(sh, im.height)
+    x0 = max(0, min(max(px * im.width - sw / 2, 0), im.width - sw)); y0 = max(0, min(max(py * im.height - sh / 2, 0), im.height - sh))
     pic = im.resize((cw, ch), Image.BICUBIC, box=(x0, y0, x0 + sw, y0 + sh)).convert("RGBA")
     m = Image.new("L", (cw, ch), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, cw - 1, ch - 1), radius, fill=255)
     pic.putalpha(m)
