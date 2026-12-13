@@ -64,7 +64,7 @@ def real_card(photo, ref, until, tag, pos_w, pos_t, size_w, size_t, slide=1):
             return
         cw, ch = size_w if WIDE else size_t
         x, y = pos_w if WIDE else pos_t
-        z = 1.0 + 0.05 * min(1.0, (t - a) / 4.0)
+        z = 1.0 + 0.05 * min(1.0, max(0.0, t - a) / 4.0)
         x += slide * (1 - kin) * (W * 0.6)
         put(img, S.photo_card(photo, cw, ch, z), x, y, kk)
         sp_t = rich_sprite(tag, 26, 800, 4)
@@ -83,7 +83,7 @@ def big_card(photo, ref, tag):
         if a is None:
             return
         kk = ease_out(ramp(t, a, a + 0.4))
-        z = 1.0 + 0.06 * min(1.0, (t - a) / 3.0)
+        z = 1.0 + 0.06 * min(1.0, max(0.0, t - a) / 3.0)
         put(img, S.photo_card(photo, 520, 780, z), W * 0.5, H * 0.56, kk)
         pill_xy(img, tag, 26, YELLOW, W * 0.5, H * 0.56 - 390 + 6, kk)
         cr = S.cred_text(photo)
