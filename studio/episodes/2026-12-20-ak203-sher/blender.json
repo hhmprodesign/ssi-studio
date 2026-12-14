@@ -1,0 +1,14 @@
+{
+ "script": "blender_ak203.py",
+ "quality": {
+  "pct": 100,
+  "samples": 16,
+  "chunk": 12
+ },
+ "frames": {
+  "ak_hook": 198,
+  "ak_parts": 222,
+  "ak_turn": 354,
+  "ak_trials": 258
+ }
+}
