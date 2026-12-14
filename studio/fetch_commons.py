@@ -9,10 +9,9 @@ OK = re.compile(r"^(public domain|pd|cc0|cc[ -]by(-sa)?([ -][0-9.]+)?( [a-z]+)?)
 BAD = re.compile(r"\b(nc|nd)\b", re.I)
 
 QUERIES = {
-  "vyommitra": ["Vyommitra", "Vyommitra humanoid ISRO", "ISRO half humanoid robot"],
-  "gaganyaan": ["Gaganyaan crew module", "Gaganyaan TV-D1", "Gaganyaan test vehicle"],
-  "lvm3": ["LVM3 launch Sriharikota", "GSLV Mk III launch", "LVM3 rocket"],
-  "sriharikota": ["Satish Dhawan Space Centre second launch pad", "Sriharikota launch pad"],
+  "ak203": ["AK-203", "AK-203 assault rifle", "Kalashnikov AK-203", "AK-200 series rifle"],
+  "ak47": ["AK-47 rifle", "AKM rifle Kalashnikov"],
+  "ak12": ["AK-12 rifle", "AK-74M rifle"],
 }
 
 def get(params):
