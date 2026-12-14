@@ -9,9 +9,8 @@ OK = re.compile(r"^(public domain|pd|cc0|cc[ -]by(-sa)?([ -][0-9.]+)?( [a-z]+)?)
 BAD = re.compile(r"\b(nc|nd)\b", re.I)
 
 QUERIES = {
-  "ak203": ["AK-203", "AK-203 assault rifle", "Kalashnikov AK-203", "AK-200 series rifle"],
-  "ak47": ["AK-47 rifle", "AKM rifle Kalashnikov"],
-  "ak12": ["AK-12 rifle", "AK-74M rifle"],
+  "ak203": ["AK-203", "АК-203", "intitle:AK-203", "AK-200", "AK-19 rifle", "Kalashnikov 7.62x39 ARMY-2018"],
+  "ak47": ["Kalashnikov rifle", "AK-47", "AKM assault rifle"],
 }
 
 def get(params):
@@ -30,11 +29,12 @@ for key, qs in QUERIES.items():
         d = get({"action": "query", "generator": "search", "gsrsearch": f"filetype:bitmap {q}",
                  "gsrnamespace": 6, "gsrlimit": 30, "prop": "imageinfo",
                  "iiprop": "url|size|extmetadata|mime", "iiurlwidth": 1600})
-        pages = sorted(d.get("query", {}).get("pages", {}).values(), key=lambda p: p.get("index", 99))
+        print("Q", q, len(d.get("query", {}).get("pages", {}))); pages = sorted(d.get("query", {}).get("pages", {}).values(), key=lambda p: p.get("index", 99))
         for p in pages:
             if n >= 8: break
             ii = (p.get("imageinfo") or [{}])[0]; m = ii.get("extmetadata", {})
             lic = clean(m.get("LicenseShortName", {}).get("value"))
+            print("  ", p["title"][:80], "|", lic, "|", ii.get("mime"), ii.get("width"), ii.get("height"))
             if p["title"] in seen or not OK.match(lic) or BAD.search(lic): continue
             if ii.get("mime") not in ("image/jpeg", "image/png") or min(ii.get("width", 0), ii.get("height", 0)) < 900: continue
             seen.add(p["title"]); n += 1
