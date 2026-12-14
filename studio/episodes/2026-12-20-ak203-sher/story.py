@@ -15,7 +15,7 @@ END_CREDIT = ("IRRPL · Ministry of Defence · 3D illustration (not a CAD model)
 V3D = "3D illustration · asli rifle jaisa hubahu nahi · source: IRRPL"
 LEAD = 0.25
 AMETHI = (81.81, 26.16)
-MOSCOW = (37.62, 55.75)
+MOSCOW = (44.6, 46.8)          # a point inside Russia (Kalmykia) so both ends fit on screen
 
 
 def P(w, t):
@@ -25,7 +25,7 @@ def P(w, t):
 INDIA = P(V(81.5, 22.0, 44, 88, 0), V(80.5, 22.5, 31, 88, 0))
 UP_V = P(V(81.0, 26.6, 9.0, 88, 0), V(81.2, 26.4, 6.5, 88, 0))
 AMETHI_V = P(V(81.8, 26.2, 4.0, 88, 0), V(81.8, 26.2, 3.0, 88, 0))
-WORLD_V = P(V(62.0, 43.0, 66, 88, 0), V(60.0, 41.0, 58, 88, 0))
+WORLD_V = P(V(64.0, 37.0, 62, 88, 0), V(62.0, 38.0, 54, 88, 0))
 QUIZ = ("Lee-Enfield", "INSAS", "SLR", "Tavor")
 
 
@@ -155,7 +155,7 @@ SCENES = [
     scene(5, "map", cam=[(5, AMETHI_V), ((5, 0, 0.5), WORLD_V), (("end", 5), WORLD_V)], items=[
         dot((5, 0, 0.4), "AMETHI", *AMETHI, YELLOW, 56, 30, ring=True),
         dot((5, 0, 0.7), "RUSSIA", *MOSCOW, CYAN, -56, 30),
-        line((5, 0, 0.9), [MOSCOW, (55.0, 47.0), (70.0, 36.0), AMETHI], CYAN, 7, 1.4, dash=16),
+        line((5, 0, 0.9), [MOSCOW, (58.0, 40.0), (72.0, 32.0), AMETHI], CYAN, 7, 1.4, dash=16),
         big(5, "{y}IRRPL", "top", 92),
         pill((5, 0, 2.0), "India + Russia JOINT VENTURE", "bottom", 46, CYAN),
     ], src="IRRPL: Indian defence PSU + Concern Kalashnikov + Rosoboronexport"),
