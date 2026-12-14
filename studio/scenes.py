@@ -262,6 +262,8 @@ def cred_text(f):
     if not c:
         return ""
     m = re.search(r"(19|20)\d\d", c.get("date") or ""); yr = m.group(0) if m else ""
+    if (c.get("license") or "").startswith(("PIB", "Govt")):          # government photo (PIB etc.)
+        return f"Photo: {c['artist']}" + (f" · {yr}" if yr else "")
     return f"Photo: {c['artist']} · Wikimedia Commons · {c['license']}" + (f" · {yr}" if yr else "")
 
 

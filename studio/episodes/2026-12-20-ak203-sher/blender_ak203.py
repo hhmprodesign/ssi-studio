@@ -5,7 +5,7 @@ No firing, no people, no markings.
 
     python blender_ak203.py SHOT [--aspect 9:16|16:9] [--frames A B] [--out DIR] [--pct 100] [--samples 20]"""
 import bpy, bmesh, math, os, sys, time
-from mathutils import Vector
+from mathutils import Vector, Quaternion
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -26,6 +26,8 @@ PCT = int(_arg("--pct", 100))
 SAMPLES = int(_arg("--samples", 20))
 _fr = _arg("--frames")
 F0, F1 = (int(_fr), int(ARGS[ARGS.index("--frames") + 2])) if _fr else (None, None)
+TALL = ASPECT == "9:16"
+BEAM = None
 
 S = 0.000534                     # metres per pixel of the traced photo (rifle ≈ 1,760 px ≈ 0.94 m)
 PARTS = {}                       # name → root empty (for the exploded view)
@@ -205,7 +207,7 @@ def rifle():
           0.060, poly, R["handguard"], bw=0.006)
     for k in range(5):
         x = 1030 + k * 52
-        prism(f"vent{k}", [(x, 410), (x + 34, 410), (x + 34, 440), (x, 440)], 0.004, hole, R["handguard"], y0=-0.0305, bw=0.0008)
+        prism(f"vent{k}", [(x, 412), (x + 34, 412), (x + 34, 438), (x, 438)], 0.006, hole, R["handguard"], y0=-0.0292, bw=0.0016)
     for k in range(4):
         x = 1040 + k * 62
         box(f"hg_rail{k}", x, 360, x + 40, 350, 0.020, poly2, R["handguard"], bw=0.0005)
@@ -223,8 +225,12 @@ def rifle():
     tube("muzzle_tip", 1846, 1860, 410, 16.0, bright, R["muzzle"])
 
     # magazine (polymer, curved) + ribs
-    prism("magazine", [(812, 488), (926, 488), (962, 548), (1012, 628), (1088, 724), (1040, 754), (962, 662), (898, 582),
-                       (842, 530)], 0.032, poly, R["magazine"], bw=0.002)
+    def qb(a, b, c, n=10):
+        return [((1 - u) ** 2 * a[0] + 2 * (1 - u) * u * b[0] + u * u * c[0],
+                 (1 - u) ** 2 * a[1] + 2 * (1 - u) * u * b[1] + u * u * c[1]) for u in [i / n for i in range(n + 1)]]
+    front = qb((926, 488), (975, 590), (1088, 724))
+    back = qb((1040, 754), (930, 640), (812, 488))
+    prism("magazine", front + [(1084, 740)] + back, 0.032, poly, R["magazine"], bw=0.0025)
     for k in range(4):
         t = 0.25 + k * 0.17
         a = (812 + (1040 - 812) * t + 30, 488 + (754 - 488) * t)
@@ -289,7 +295,14 @@ def studio():
     top = area("top", (0.1, -0.1, 1.2), (0, 0, 0), 1.2, 0.2, 9, (1, 1, 1)); aim(top)
     # back-wall glow behind the rifle (soft brand-navy gradient)
     glow = area("wall_glow", (0.0, 0.2, -0.25), (0, 0, 0), 2.6, 0.4, 14, (0.25, 0.42, 1.0)); aim(glow, (0.0, 1.4, 0.5))
+    if SHOT == "ak_parts":                                   # tricolour rims: saffron / white / green
+        r1.data.color = (1.0, 0.42, 0.06); r1.data.energy = 85
+        r2.data.color = (0.10, 0.80, 0.28); r2.data.energy = 80
+        top.data.energy = 18
+    if SHOT == "ak_test":
+        k.data.energy = 55; top.data.energy = 14
     if SHOT == "ak_hook":
+        beam()
         # a thin strip light that travels along the rifle (the reveal)
         SWEEP = area("sweep", (-0.6, -0.35, 0.28), (0, 0, 0), 0.04, 0.9, 0, (1, 1, 1))
         aim(SWEEP, (-0.6, 0, 0))
@@ -299,10 +312,45 @@ def studio():
     return dict(key=k, fill=f, rim_warm=r1, rim_cool=r2, top=top)
 
 
+def beam():
+    """hook: a hard spotlight from above + a soft visible light cone (fake volumetric beam)"""
+    global BEAM
+    l = bpy.data.lights.new("spot", "SPOT"); l.energy = 0; l.spot_size = math.radians(26); l.spot_blend = 0.35
+    l.shadow_soft_size = 0.05; l.color = (1.0, 0.93, 0.82)
+    sp = bpy.data.objects.new("spot", l); link(sp); sp.location = (0.02, -0.12, 1.75)
+    sp.rotation_euler = (Vector((0.02, 0, -0.05)) - sp.location).to_track_quat("-Z", "Y").to_euler()
+    bpy.ops.mesh.primitive_cone_add(vertices=64, radius1=0.42, radius2=0.012, depth=2.05, location=(0.02, -0.06, 0.70))
+    cone = bpy.context.active_object; cone.name = "beam"
+    for p in cone.data.polygons:
+        p.use_smooth = True
+    m = bpy.data.materials.new("beam"); m.use_nodes = True
+    N, L = m.node_tree.nodes, m.node_tree.links
+    N.remove(N["Principled BSDF"])
+    tr = N.new("ShaderNodeBsdfTransparent"); em = N.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = (1.0, 0.92, 0.78, 1)
+    lw = N.new("ShaderNodeLayerWeight"); lw.inputs["Blend"].default_value = 0.35
+    inv = N.new("ShaderNodeMath"); inv.operation = "SUBTRACT"; inv.inputs[0].default_value = 1.0
+    L.new(lw.outputs["Facing"], inv.inputs[1])
+    tc = N.new("ShaderNodeTexCoord"); sep = N.new("ShaderNodeSeparateXYZ"); L.new(tc.outputs["Generated"], sep.inputs[0])
+    mul = N.new("ShaderNodeMath"); mul.operation = "MULTIPLY"; L.new(inv.outputs[0], mul.inputs[0]); L.new(sep.outputs["Z"], mul.inputs[1])
+    amt = N.new("ShaderNodeMath"); amt.operation = "MULTIPLY"; amt.inputs[1].default_value = 0.0; L.new(mul.outputs[0], amt.inputs[0])
+    mx = N.new("ShaderNodeMixShader")
+    L.new(amt.outputs[0], mx.inputs["Fac"]); L.new(tr.outputs[0], mx.inputs[1]); L.new(em.outputs[0], mx.inputs[2])
+    L.new(mx.outputs[0], N["Material Output"].inputs["Surface"])
+    cone.data.materials.append(m)
+    try:
+        cone.visible_shadow = False; cone.visible_diffuse = False; cone.visible_glossy = False
+    except Exception:
+        pass
+    BEAM = (sp, amt, em)
+
+
 def camera():
     c = bpy.data.cameras.new("cam"); c.lens_unit = "FOV"; c.sensor_fit = "HORIZONTAL"
     c.angle = math.radians(G.SHOTS[SHOT][1]); c.clip_start = 0.01; c.clip_end = 50
     c.dof.use_dof = True; c.dof.aperture_fstop = 4.0
+    if TALL:
+        c.angle = math.radians(G.SHOTS[SHOT][1])
     ob = bpy.data.objects.new("cam", c); link(ob); bpy.context.scene.camera = ob
     return ob
 
@@ -326,10 +374,15 @@ def pose(t):
         SWEEP.location = (x, -0.32, 0.26)
         SWEEP.rotation_euler = (Vector((x, 0, 0)) - SWEEP.location).to_track_quat("-Z", "Y").to_euler()
         SWEEP.data.energy = 40 * math.sin(math.pi * q) if 0 < q < 1 else 0
-        up = G._e((t - 0.6) / 2.4)
+        up = G._e((t - 1.4) / 2.2)
         e = LIGHTS
-        e["key"].data.energy = 45 * up; e["fill"].data.energy = 7 * up; e["top"].data.energy = 9 * up
-        e["rim_warm"].data.energy = 15 + 55 * G._e(t / 1.2); e["rim_cool"].data.energy = 12 + 48 * G._e((t - 0.3) / 1.2)
+        e["key"].data.energy = 40 * up; e["fill"].data.energy = 6 * up; e["top"].data.energy = 0
+        e["rim_warm"].data.energy = 4 + 60 * G._e((t - 0.5) / 1.0); e["rim_cool"].data.energy = 3 + 50 * G._e((t - 0.8) / 1.0)
+        sp, amt, em = BEAM
+        on = 0.0 if t < G.BEAM_ON else (0.35 if t < G.BEAM_ON + 0.07 else (0.0 if t < G.BEAM_ON + 0.12 else 1.0))
+        sp.data.energy = 70 * on
+        amt.inputs[1].default_value = 0.045 * on
+        em.inputs["Strength"].default_value = 1.6
 
 
 def render():
@@ -344,9 +397,11 @@ def render():
     a, b = (F0 or 1), (F1 or n)
     for f in range(a, b + 1):
         t = (f - 1) / G.FPS
-        pos, tgt = G.cam_at(SHOT, t)
-        cam.location = Vector(pos); cam.rotation_euler = (Vector(tgt) - Vector(pos)).to_track_quat("-Z", "Y").to_euler()
+        pos, tgt = G.cam_at(SHOT, t, TALL)
+        q = (Vector(tgt) - Vector(pos)).to_track_quat("-Z", "Y") @ Quaternion((0, 0, 1), G.roll(SHOT, t, TALL))
+        cam.location = Vector(pos); cam.rotation_euler = q.to_euler()
         cam.data.dof.focus_distance = max(0.2, (Vector(tgt) - Vector(pos)).length)
+        cam.data.dof.aperture_fstop = 1.8 if G.macro(SHOT, t) else 4.0
         pose(t)
         sc.frame_set(f)
         sc.render.filepath = os.path.join(od, f"{f:04d}.png")
