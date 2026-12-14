@@ -1,0 +1,127 @@
+{
+ "engine": "indic-parler-tts",
+ "speaker": "Rani speaks in a warm, clear and confident tone at a moderate pace. The recording is very clear and close-up, with no background noise.",
+ "seed": 7,
+ "sr": 44100,
+ "lines": [
+  {
+   "i": 1,
+   "file": "01.wav",
+   "text": "ए के फ़ोर्टी सेवन की फ़ैमिली।",
+   "hash": "bc29d7185074",
+   "sec": 2.24
+  },
+  {
+   "i": 2,
+   "file": "02.wav",
+   "text": "एके फ़ॉर्टी-सेवन की फ़ैमिली।",
+   "hash": "7446aa01a7af",
+   "sec": 1.95
+  },
+  {
+   "i": 3,
+   "file": "03.wav",
+   "text": "ए.के. सैंतालीस की फ़ैमिली।",
+   "hash": "e4e39f1e420d",
+   "sec": 2.1
+  },
+  {
+   "i": 4,
+   "file": "04.wav",
+   "text": "एके-सैंतालीस की फ़ैमिली।",
+   "hash": "b6fdb40b1efa",
+   "sec": 1.79
+  },
+  {
+   "i": 5,
+   "file": "05.wav",
+   "text": "ये है ए के टू ज़ीरो थ्री।",
+   "hash": "8db1ccc9caba",
+   "sec": 2.0
+  },
+  {
+   "i": 6,
+   "file": "06.wav",
+   "text": "ये है एके टू-ओ-थ्री।",
+   "hash": "a19953c3d011",
+   "sec": 1.75
+  },
+  {
+   "i": 7,
+   "file": "07.wav",
+   "text": "ये है ए.के. दो सौ तीन।",
+   "hash": "adaa2d9bb7c8",
+   "sec": 1.95
+  },
+  {
+   "i": 8,
+   "file": "08.wav",
+   "text": "ये है एके टू हंड्रेड थ्री।",
+   "hash": "58a208d97e3d",
+   "sec": 2.21
+  },
+  {
+   "i": 9,
+   "file": "09.wav",
+   "text": "कलाश्निकोव फ़ैमिली।",
+   "hash": "60f04be131b2",
+   "sec": 1.66
+  },
+  {
+   "i": 10,
+   "file": "10.wav",
+   "text": "कलाशनिकोव फ़ैमिली।",
+   "hash": "670160b28cf2",
+   "sec": 1.56
+  },
+  {
+   "i": 11,
+   "file": "11.wav",
+   "text": "कलाश्निकॉफ़ फ़ैमिली।",
+   "hash": "65c9d56fd42f",
+   "sec": 1.66
+  },
+  {
+   "i": 12,
+   "file": "12.wav",
+   "text": "कंपनी, आई आर आर पी एल।",
+   "hash": "0e1310b5b7c9",
+   "sec": 2.1
+  },
+  {
+   "i": 13,
+   "file": "13.wav",
+   "text": "कंपनी, आई, आर, आर, पी, एल।",
+   "hash": "6203c9ff0b1d",
+   "sec": 3.2
+  },
+  {
+   "i": 14,
+   "file": "14.wav",
+   "text": "किस राइफ़ल की जगह लेगी? इंसास।",
+   "hash": "23b89de2ab9a",
+   "sec": 2.77
+  },
+  {
+   "i": 15,
+   "file": "15.wav",
+   "text": "किस राइफ़ल की जगह लेगी? इन्सास।",
+   "hash": "172e98ceccfa",
+   "sec": 2.77
+  },
+  {
+   "i": 16,
+   "file": "16.wav",
+   "text": "अव्टोमैट कलाश्निकोवा।",
+   "hash": "647444fb2ade",
+   "sec": 1.9
+  },
+  {
+   "i": 17,
+   "file": "17.wav",
+   "text": "अवतोमात कलाशनिकोवा।",
+   "hash": "53a4afa08009",
+   "sec": 1.93
+  }
+ ]
+}
