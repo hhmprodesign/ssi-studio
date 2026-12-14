@@ -1,4 +1,5 @@
-"""AK-203 'Sher' — India's first 100% indigenous AK-203 (IRRPL, Korwa, Amethi). Parvati voice 1.1×.
+"""AK-203 'Sher' — India's first 100% indigenous AK-203 (IRRPL, Korwa, Amethi). Parvati voice 1.1×. v2 (15 Dec 2026):
+PIB facts (handover to Raksha Mantri 12 Dec 2026, 5% → 100% indigenous, 76/76 tests, 15,000 rounds, ~3.5 kg) + PIB photo.
 3D = Blender/Cycles product shots (blender_ak203.py, cameras + timing in ak_cams.py), rendered on GitHub, labelled
 "3D illustration" (built from simple parts, not a CAD model). Real photos (Wikimedia Commons): AK-203 on display
 (F.Alexsandr, CC BY 4.0), AK-47 (Nemo5576, CC BY-SA 4.0). No firing, no people, no logos.
@@ -10,8 +11,8 @@ import ak_cams as G
 HIGHLIGHT = {"Russia": (120, 170, 255)}
 BORDERS = []
 ZOOMS = [(76.5, 85.5, 23.0, 31.0), (25.0, 112.0, 4.0, 64.0)]
-END_CREDIT = ("IRRPL · Ministry of Defence · 3D illustration (not a CAD model) · Photos: Wikimedia Commons — F.Alexsandr "
-              "(CC BY 4.0), Nemo5576 (CC BY-SA 4.0) · Map: Natural Earth (India's official view)")
+END_CREDIT = ("PIB · Ministry of Defence · IRRPL · 3D illustration (not a CAD model) · Photos: Wikimedia Commons — F.Alexsandr "
+              "(CC BY 4.0), Nemo5576 (CC BY-SA 4.0) · Photo: PIB · Map: Natural Earth (India's official view)")
 V3D = "3D illustration · asli rifle jaisa hubahu nahi · source: IRRPL"
 LEAD = 0.25
 AMETHI = (81.81, 26.16)
@@ -101,35 +102,52 @@ def timer100(img, t, k, t0):
 
 
 def compare(img, t, k, t0):
-    """line 9 (long): length + weight bars, to scale"""
-    rows = [("Purani rifle (bina butt)", 960, "960 mm", (150, 160, 180), 0.0),
-            ("SHER (bina butt)", 705, "705 mm", YELLOW, 0.5),
-            ("AK-47", 4.3, "~4.3 kg", (150, 160, 180), 3.9),
-            ("SHER*", 3.8, "3.8 kg", GREEN, 4.4)]
+    """line 11 (long): length bars to scale (without buttstock)"""
+    rows = [("Purani rifle (bina butt)", 960, "960 mm", (150, 160, 180), 2.4),
+            ("SHER (bina butt)", 705, "705 mm", YELLOW, 2.9)]
     x0 = W * 0.18 if WIDE else 90
     full = (W * 0.62) if WIDE else 760
-    y = H * 0.36 if WIDE else 760
+    y = H * 0.52 if WIDE else 1100
     d = ImageDraw.Draw(img)
     for i, (name, v, txt, col, dt) in enumerate(rows):
         kk = k * ease_out(ramp(t, t0 + dt, t0 + dt + 0.6))
         if kk <= 0:
             continue
-        mx = 960 if i < 2 else 4.3
-        yy = y + i * (120 if WIDE else 150) + (40 if i >= 2 else 0)
-        w = full * v / mx * kk
-        put(img, rich_sprite(name, 30 if WIDE else 34, 800, 5), x0 + rich_sprite(name, 30 if WIDE else 34, 800, 5).width / 2, yy - 40, kk)
-        d.rounded_rectangle((x0, yy, x0 + max(w, 30), yy + 46), 23, fill=col + (255,) if len(col) == 3 else col)
+        yy = y + i * (130 if WIDE else 150)
+        w = full * v / 960 * kk
+        sp = rich_sprite(name, 30 if WIDE else 34, 800, 5)
+        put(img, sp, x0 + sp.width / 2, yy - 40, kk)
+        d.rounded_rectangle((x0, yy, x0 + max(w, 30), yy + 46), 23, fill=col + (255,))
         put(img, rich_sprite(txt, 30 if WIDE else 34, 900, 5), x0 + max(w, 30) + (90 if WIDE else 80), yy + 23, kk)
 
 
+def indig(img, t, k, t0):
+    """line 7: indigenous content bar 5% (2023) → 100% (2026)"""
+    q = ease(ramp(t, t0 + 1.7, t0 + 4.4))
+    v = 5 + 95 * q
+    yr = 2023 + int(round(3 * q))
+    x0, x1 = (W * 0.22, W * 0.78) if WIDE else (110, 970)
+    y = H * 0.80 if WIDE else 1450
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((x0 - 8, y - 8, x1 + 8, y + 58), 34, fill=(6, 18, 46, int(215 * k)))
+    d.rounded_rectangle((x0, y, x1, y + 50), 25, fill=(255, 255, 255, int(45 * k)))
+    xm = x0 + (x1 - x0) * v / 100
+    d.rounded_rectangle((x0, y, max(xm, x0 + 50), y + 50), 25, fill=(GREEN if v > 99 else ORANGE) + (int(255 * k),))
+    put(img, rich_sprite(f"{v:.0f}% swadeshi", 34 if WIDE else 38, 900, 5), (x0 + x1) / 2, y + 25, k)
+    put(img, rich_sprite(f"{yr}", 28 if WIDE else 32, 850, 5), x0 + 40, y - 34, k)
+
+
+def dust3d(img, t, k, t0):
+    S.dust(img, t, 60, 11)
 SCENES = [
-    # 1 — hook: dark studio, a light strip sweeps along the rifle; AK-47 photo card; MADE IN INDIA → SHER
-    scene(1, ("blender", "ak_hook", 1, LEAD), items=[
+    # 1 — hook: darkness → spotlight beam snaps on, the rifle swings in; AK-47 photo card; MADE IN INDIA → SHER
+    scene(1, ("blender", "ak2_hook", 1, LEAD), items=[
+        custom(0.0, dust3d),
         big(1, "AK-47 ki {y}FAMILY{/} ka|naya model…", "top", 80 if WIDE else 84),
         custom((1, 0, 0.2), real_card("ak47_real.jpg", (1, 0, 0.2), (1, 2), "ASLI PHOTO · AK-47",
                                        (1560, 330), (540, 640), (520, 210), (600, 240))),
-        stamp((1, 2), "MADE IN INDIA", ORANGE, P((960, 860), (540, 1330)), 720, 150, until=(1, 4)),
-        stamp((1, 4), "'SHER'", YELLOW, P((960, 860), (540, 1330)), 560, 180),
+        stamp((1, 2), "MADE IN INDIA", ORANGE, P((960, 900), (540, 1450)), 720, 150, until=(1, 4)),
+        stamp((1, 4), "'SHER'", YELLOW, P((960, 900), (540, 1450)), 560, 180),
     ], src=V3D),
     # 2 — the real AK-203 (photo card)
     scene(2, ("photo", "ak203_real.jpg"), items=[
@@ -156,47 +174,65 @@ SCENES = [
         dot((5, 0, 0.4), "AMETHI", *AMETHI, YELLOW, 56, 30, ring=True),
         dot((5, 0, 0.7), "RUSSIA", *MOSCOW, CYAN, -56, 30),
         line((5, 0, 0.9), [MOSCOW, (58.0, 40.0), (72.0, 32.0), AMETHI], CYAN, 7, 1.4, dash=16),
-        big(5, "{y}IRRPL", "top", 92),
+        big(5, "{y}IRRPL{/} (2019)", "top", 92),
         pill((5, 0, 2.0), "India + Russia JOINT VENTURE", "bottom", 46, CYAN),
-    ], src="IRRPL: Indian defence PSU + Concern Kalashnikov + Rosoboronexport"),
-    # 6 — exploded view: every part flies in → 100% Indian
-    scene(6, ("blender", "ak_parts", 6, LEAD), items=[
-        big(6, "Aug 2026: har PART {y}INDIAN", "top", 72),
-        custom((6, 0, 0.8), label3d("ak_parts", 6, (6, 0, 0.8), G.PT["magazine"], "INDIAN", GREEN, 0, part="magazine",
-                                    until=("end", 6))),
-        custom((6, 0, 1.4), label3d("ak_parts", 6, (6, 0, 1.4), G.PT["stock"], "INDIAN", GREEN, -60, part="stock",
-                                    until=("end", 6))),
-        custom((6, 0, 2.0), label3d("ak_parts", 6, (6, 0, 2.0), G.PT["barrel"], "INDIAN", GREEN, -60, part="barrel",
-                                    until=("end", 6))),
-        stamp((6, 3), "100% SWADESHI", GREEN, "bottom", 680, 150),
-    ], src=V3D),
-    # 7–8 — hero turntable: the order, then 'every 100 seconds'
-    scene(7, ("blender", "ak_turn", 7, LEAD), items=[
-        big(7, "{y}6,01,427{/} rifles ka order", "top", 72, until=8),
-        count((7, 1), 5200, "₹{:,.0f} crore", "top2", 70, YELLOW, until=8),
-        big(8, "Har {y}100 SECOND{/} mein 1 rifle*", "top", 66),
-        pill((8, 0, 0.6), "*company ke mutabik · target", "top2", 34, WHITE),
-        custom((8, 0, 0.3), timer100),
-    ], src=V3D),
-    # 9 (long) — smaller + lighter, to scale
-    scene(9, ("color",), items=[
-        big(9, "Chhoti + {y}Halki", "top", 84),
-        custom((9, 0, 0.2), compare),
-        pill(("end", 9), "*IRRPL ke mutabik · bina magazine", "bottom", 32, WHITE),
-    ], src="IRRPL · lengths without buttstock"),
-    # 10 (long) — range
-    scene(10, ("photo", "ak203_real.jpg"), items=[
-        photo_item(10, "ak203_real.jpg", "center", size=P((1200, 554), (1000, 462))),
-        big(10, "Effective range {y}~800 m", "top", 80),
+    ], src="PIB: IRRPL set up in 2019 under an India–Russia Inter-Governmental Agreement"),
+    # 6 — PIB: handover on 12 Dec 2026
+    scene(6, ("photo", "pib_handover.jpg"), items=[
+        big(6, "{y}12 DEC 2026", "top", 92),
+        photo_item(6, "pib_handover.jpg", "center", size=P((1240, 640), (1000, 516)), label="Raksha Mantri ko saunpi gayi"),
+        stamp((6, 1), "PEHLI 100% SWADESHI SHER", GREEN, "bottom", 860, 140),
+    ], src="Photo + facts: PIB (Ministry of Defence), Amethi, 12 Dec 2026"),
+    # 7 — exploded view: parts snap in under tricolour light; indigenous bar 5% → 100%; ~100 MSMEs
+    scene(7, ("blender", "ak2_parts", 7, LEAD), items=[
+        custom(0.0, dust3d),
+        big(7, "3 saal mein: {y}5% → 100%", "top", 76),
+        custom(7, indig),
+        custom((7, 0, 0.9), label3d("ak2_parts", 7, (7, 0, 0.9), G.PT["magazine"], "INDIAN", GREEN, 0, part="magazine",
+                                    until=(7, 2))),
+        custom((7, 0, 1.8), label3d("ak2_parts", 7, (7, 0, 1.8), G.PT["stock"], "INDIAN", GREEN, -60, part="stock",
+                                    until=(7, 2))),
+        custom((7, 0, 2.8), label3d("ak2_parts", 7, (7, 0, 2.8), G.PT["barrel"], "INDIAN", GREEN, -60, part="barrel",
+                                    until=(7, 2))),
+        pill((7, 2), "~100 Indian MSMEs ne parts banaye", "top2", 44, WHITE),
+    ], src="PIB: indigenous content ~5% → 100% in 3 years · " + V3D),
+    # 8 — macro slide along the rifle → hero: 76/76 tests + 15,000 rounds
+    scene(8, ("blender", "ak2_test", 8, LEAD), items=[
+        custom(0.0, dust3d),
+        big(8, "{g}76/76{/} TESTS PASS", "top", 84),
+        stamp((8, 0, 1.6), "PASS", GREEN, "top2", 340, 130, until=(8, 1)),
+        count((8, 1), 15000, "{:,.0f} rounds", "bottom", 76, YELLOW),
+        pill((8, 1, 0.9), "life-cycle testing", "bottom2", 40, WHITE),
+    ], src="PIB: 76 prescribed technical tests · 15,000-round life-cycle testing · " + V3D),
+    # 9–10 (long) — hero turntable: the order, then 'every 100 seconds'
+    scene(9, ("blender", "ak2_turn", 9, LEAD), items=[
+        custom(0.0, dust3d),
+        big(9, "{y}6 LAKH+{/} rifles ka order", "top", 72, until=10),
+        count((9, 1), 5200, "~₹{:,.0f} crore", "top2", 70, YELLOW, until=10),
+        big(10, "Har {y}100 SECOND{/} mein 1 rifle*", "top", 66),
+        pill((10, 0, 0.6), "*company ke mutabik · target", "top2", 34, WHITE),
+        custom((10, 0, 0.3), timer100),
+    ], src="MoD contract Dec 2021 (6,01,427 rifles) · " + V3D),
+    # 11 (long) — lighter + smaller
+    scene(11, ("color",), items=[
+        big(11, "Wazan sirf {y}~3.5 kg", "top", 84),
+        custom((11, 0, 0.2), compare),
+        pill(("end", 11), "Lengths bina buttstock ke", "bottom", 32, WHITE),
+    ], src="PIB (weight) · IRRPL (lengths)"),
+    # 12 (long) — range
+    scene(12, ("photo", "ak203_real.jpg"), items=[
+        photo_item(12, "ak203_real.jpg", "center", size=P((1200, 554), (1000, 462))),
+        big(12, "Effective range {y}~800 m", "top", 80),
     ], src="IRRPL"),
-    # 11 (long) — Army trials next
-    scene(11, ("blender", "ak_trials", 11, LEAD), items=[
-        big(11, "Ab {y}ARMY TRIALS", "top", 84),
-        stamp((11, 1), "PHIR BADI SUPPLY", ORANGE, "bottom", 700, 150),
-    ], src=V3D),
-    # 12/13 — exam question (answer only in the long video)
-    scene(12 if WIDE else 13, "map", cam=[(0.0, INDIA), (1.0, INDIA)], items=[
-        quiz(12, "AK-203 'Sher' Indian Army mein", "kis rifle ki jagah legi?", QUIZ, 1, reveal=15, answer_text="B) INSAS"),
-        quiz(13, "AK-203 'Sher' Indian Army mein", "kis rifle ki jagah legi?", QUIZ, 1),
-    ], src="Source: Ministry of Defence · IRRPL"),
+    # 13 (long) — Army trials next, then large-scale production
+    scene(13, ("blender", "ak2_trials", 13, LEAD), items=[
+        custom(0.0, dust3d),
+        big(13, "Ab {y}ARMY TRIALS", "top", 84),
+        stamp((13, 3), "PHIR BADA PRODUCTION", ORANGE, "bottom", 760, 150),
+    ], src="PIB · " + V3D),
+    # 14/15 — exam question (answer only in the long video)
+    scene(14 if WIDE else 15, "map", cam=[(0.0, INDIA), (1.0, INDIA)], items=[
+        quiz(14, "AK-203 'Sher' Indian Army mein", "kis rifle ki jagah legi?", QUIZ, 1, reveal=17, answer_text="B) INSAS"),
+        quiz(15, "AK-203 'Sher' Indian Army mein", "kis rifle ki jagah legi?", QUIZ, 1),
+    ], src="Source: Ministry of Defence · Indian Army"),
 ]

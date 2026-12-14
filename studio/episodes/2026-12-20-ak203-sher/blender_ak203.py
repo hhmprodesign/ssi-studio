@@ -18,7 +18,7 @@ def _arg(name, default=None):
 
 
 ARGS = sys.argv[1:]
-SHOT = ARGS[0] if ARGS and not ARGS[0].startswith("-") else "ak_hook"
+SHOT = ARGS[0] if ARGS and not ARGS[0].startswith("-") else "ak2_hook"
 OUT = _arg("--out", os.path.join(HERE, "out", "b3d"))
 ASPECT = _arg("--aspect", "9:16")
 RES = (1920, 1080) if ASPECT == "16:9" else (1080, 1920)
@@ -295,19 +295,19 @@ def studio():
     top = area("top", (0.1, -0.1, 1.2), (0, 0, 0), 1.2, 0.2, 9, (1, 1, 1)); aim(top)
     # back-wall glow behind the rifle (soft brand-navy gradient)
     glow = area("wall_glow", (0.0, 0.2, -0.25), (0, 0, 0), 2.6, 0.4, 14, (0.25, 0.42, 1.0)); aim(glow, (0.0, 1.4, 0.5))
-    if SHOT == "ak_parts":                                   # tricolour rims: saffron / white / green
+    if SHOT == "ak2_parts":                                   # tricolour rims: saffron / white / green
         r1.data.color = (1.0, 0.42, 0.06); r1.data.energy = 85
         r2.data.color = (0.10, 0.80, 0.28); r2.data.energy = 80
         top.data.energy = 18
-    if SHOT == "ak_test":
+    if SHOT == "ak2_test":
         k.data.energy = 55; top.data.energy = 14
-    if SHOT == "ak_hook":
+    if SHOT == "ak2_hook":
         beam()
         # a thin strip light that travels along the rifle (the reveal)
         SWEEP = area("sweep", (-0.6, -0.35, 0.28), (0, 0, 0), 0.04, 0.9, 0, (1, 1, 1))
         aim(SWEEP, (-0.6, 0, 0))
         SWEEP["k"] = k; SWEEP["energies"] = [k.data.energy, f.data.energy, r1.data.energy, r2.data.energy, top.data.energy]
-    if SHOT == "ak_trials":
+    if SHOT == "ak2_trials":
         r1.data.energy = 120; r2.data.energy = 90; k.data.energy = 30
     return dict(key=k, fill=f, rim_warm=r1, rim_cool=r2, top=top)
 
@@ -360,13 +360,13 @@ LIGHTS = None
 
 def pose(t):
     RIFLE.rotation_euler = (0, 0, G.yaw(SHOT, t))
-    if SHOT == "ak_parts":
+    if SHOT == "ak2_parts":
         for n, e in PARTS.items():
             q = G.part_t(n, t)
             o = G.EXPLODE[n]
             e.location = tuple(c * (1 - q) for c in o)
             e.rotation_euler = (0, math.radians(18) * (1 - q) * (1 if o[2] >= 0 else -1), 0)
-    if SHOT == "ak_hook":
+    if SHOT == "ak2_hook":
         # lights come up as the strip passes; strip travels stock → muzzle
         a, b = G.SWEEP
         q = min(1.0, max(0.0, (t - a) / (b - a)))
