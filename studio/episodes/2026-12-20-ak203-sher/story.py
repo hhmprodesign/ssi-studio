@@ -103,8 +103,8 @@ def timer100(img, t, k, t0):
 
 def compare(img, t, k, t0):
     """line 11 (long): length bars to scale (without buttstock)"""
-    rows = [("Purani rifle (bina butt)", 960, "960 mm", (150, 160, 180), 2.4),
-            ("SHER (bina butt)", 705, "705 mm", YELLOW, 2.9)]
+    rows = [("Purani rifle (bina butt)", 960, "960 mm", (150, 160, 180), 0.4),
+            ("SHER (bina butt)", 705, "705 mm", YELLOW, 0.9)]
     x0 = W * 0.18 if WIDE else 90
     full = (W * 0.62) if WIDE else 760
     y = H * 0.52 if WIDE else 1100
