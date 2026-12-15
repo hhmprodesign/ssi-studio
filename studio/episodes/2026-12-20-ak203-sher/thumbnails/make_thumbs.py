@@ -30,19 +30,25 @@ stamp(img, "100% SWADESHI", 330, 620, 54, GRN if "GRN" in dir(tk) else RED, -5)
 logo(img)
 img.convert("RGB").save(os.path.join(HERE, "thumb_B.jpg"), quality=92)
 
-# Instagram cover 1080×1920 — real photo, text in the centre safe area
+# Instagram cover 1080×1920 — PIB handover photo (12 Dec 2026) as the main card, text in the centre safe area
 tk.W, tk.H = 1080, 1920
-bg = Image.open(os.path.join(A, "ak203_real.jpg")).convert("RGB")
-img = grade(cover(bg, size=(1080, 1920)), 0.6, 1.0, 1.0).filter(ImageFilter.GaussianBlur(14)).convert("RGBA")
-img.alpha_composite(Image.new("RGBA", img.size, (6, 18, 46, 150)))
-card = bg.resize((1040, int(bg.height * 1040 / bg.width)))
-img.alpha_composite(card.convert("RGBA"), (20, 900))
+pib = Image.open(os.path.join(A, "pib_handover.jpg")).convert("RGB")
+img = grade(cover(pib, size=(1080, 1920)), 0.6, 1.0, 1.0).filter(ImageFilter.GaussianBlur(18)).convert("RGBA")
+img.alpha_composite(Image.new("RGBA", img.size, (6, 18, 46, 165)))
+cw = 1000
+card = pib.resize((cw, int(pib.height * cw / pib.width)), Image.LANCZOS).convert("RGBA")
+fr = Image.new("RGBA", (cw + 16, card.height + 16), (255, 255, 255, 255))
+fr.alpha_composite(card, (8, 8))
+cy = 880
+img.alpha_composite(fr, (540 - fr.width // 2, cy))
 d = ImageDraw.Draw(img)
-text(d, (540, 360), "AK-47 ki FAMILY…", 80, WHT, 10, "ma")
-text(d, (540, 470), "ab INDIA mein!", 104, YEL, 13, "ma")
-stamp(img, "'SHER'", 540, 760, 96, RED, -4)
+text(d, (540, 340), "AK-47 ki FAMILY…", 74, WHT, 10, "ma")
+text(d, (540, 440), "ab 100% INDIA mein!", 80, YEL, 12, "ma")
+stamp(img, "'SHER'", 540, 740, 96, RED, -4)
 d = ImageDraw.Draw(img)
-text(d, (540, 1430), "Photo: F.Alexsandr · Wikimedia Commons · CC BY 4.0", 22, WHT, 3, "ma")
+yb = cy + fr.height + 26
+text(d, (540, yb), "Raksha Mantri ko saunpi gayi · 12 Dec 2026", 40, WHT, 6, "ma")
+text(d, (540, yb + 62), "Photo: PIB", 24, WHT, 3, "ma")
 logo(img)
 img.convert("RGB").save(os.path.join(HERE, "cover_instagram.jpg"), quality=92)
 print("ok")
