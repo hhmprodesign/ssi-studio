@@ -1,0 +1,29 @@
+{
+ "engine": "indic-parler-tts",
+ "speaker": "Rani speaks in a dramatic, thrilling and expressive tone, like a storyteller revealing a big secret, at a fast pace with strong emphasis. The recording is very clear and close-up, with no background noise.",
+ "seed": 7,
+ "sr": 44100,
+ "lines": [
+  {
+   "i": 1,
+   "file": "01.wav",
+   "text": "इस हफ़्ते आसमान से, एक घंटे में एक सौ बीस तारे टूटे! देखा आपने?",
+   "hash": "e1255231a5f3",
+   "sec": 4.96
+  },
+  {
+   "i": 2,
+   "file": "02.wav",
+   "text": "पर ये असली तारे नहीं थे! ये एक ऐस्टरॉइड के टुकड़े थे!",
+   "hash": "6e0411c28c48",
+   "sec": 3.75
+  },
+  {
+   "i": 3,
+   "file": "03.wav",
+   "text": "ज़्यादातर मीटियोर शावर धूमकेतु से बनते हैं। पर जेमिनिड का स्रोत है एक ऐस्टरॉइड: बत्तीस सौ फ़ेथॉन!",
+   "hash": "7b31ca1e48d9",
+   "sec": 7.5
+  }
+ ]
+}
