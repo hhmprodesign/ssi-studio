@@ -58,7 +58,7 @@ img = grade(cover(bloom(Image.open(os.path.join(HERE, "bg_orbit.png")))), 1.2, 1
 shade(img, "top", 280, 210)
 d = ImageDraw.Draw(img)
 text(d, (40, 26), "Ye ASTEROID Suraj ke", 80, WHT, 10)
-text(d, (40, 118), "BUDH se bhi PAAS!", 96, YEL, 12)
+text(d, (40, 118), "MERCURY se bhi PAAS!", 96, YEL, 12)
 pill(img, "3200 PHAETHON", 360, 470, 46, ORA)
 tag(img, "3D illustration · orbits to scale", "ld")
 logo(img)

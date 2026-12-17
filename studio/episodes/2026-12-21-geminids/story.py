@@ -99,7 +99,7 @@ def peri_ruler(anchor, sec, ref, until):
             for x, y in (s1, s2):
                 d.ellipse((x - 9, y - 9, x + 9, y + 9), fill=WHITE + (int(255 * kk),))
         pill_xy(img, "0.14 AU", 30 if WIDE else 36, YELLOW, s1[0], s1[1] + (48 if WIDE else 56), kk * q1)
-        pill_xy(img, "Budh 0.39 AU", 28 if WIDE else 34, CYANS, s2[0], s2[1] - (46 if WIDE else 54), kk * q2)
+        pill_xy(img, "Mercury 0.39 AU", 28 if WIDE else 34, CYANS, s2[0], s2[1] - (46 if WIDE else 54), kk * q2)
     return fn
 
 
@@ -138,7 +138,7 @@ def gemini(anchor, sec, ref):
         r_ = 30 + 8 * math.sin(t * 5)
         d.ellipse((rx - r_, ry - r_, rx + r_, ry + r_), outline=YELLOW + (int(220 * kk),), width=4)
         cx, cy = pts["d"]
-        pill_xy(img, "GEMINI (Mithun)", 34 if WIDE else 40, CYANS, min(max(cx, 260), W - 260), cy + 56, kk)
+        pill_xy(img, "GEMINI constellation", 34 if WIDE else 40, CYANS, min(max(cx, 260), W - 260), cy + 56, kk)
         pill_xy(img, "radiant", 26 if WIDE else 30, YELLOW, min(max(rx, 200), W - 200), ry + 62, kk)
     return fn
 
@@ -187,15 +187,15 @@ SCENES = [
         big((4, 1), "Geminids = {y}ASTEROID!", "top", 84, until=5),
         lab("gm_orbit", 4, LEAD, SUN, "SURAJ", YELLOW, -70, ref=4, until=5),
         lab("gm_orbit", 4, LEAD, G.ph_pos, "3200 PHAETHON", ORANGE, -52, ref=(4, 1), until=5),
-        big(5, "Budh grah ki {y}AADHI{/} doori|se bhi kam!", "top", 76),
+        big(5, "{c}MERCURY{/} ki {y}AADHI{/} doori|se bhi kam!", "top", 76),
         custom(5, peri_ruler(4, LEAD, (5, 0, 0.3), ("end", 5))),
-        pill(("end", 5), "orbits to scale · Suraj/grah bade dikhaye", "bottom", 28, WHITE),
+        pill(("end", 5), "orbits to scale · Sun/planets bade dikhaye", "bottom", 28, WHITE),
     ], src="3D illustration · NASA · ESA (Phaethon perihelion ~0.14 AU)"),
     # 6 — the rock beside the Sun: chips and dust break off into a trail
     scene(6, ("blender", "gm_rock", 6, LEAD), items=[
         custom(0.0, bloom),
         big(6, "Tez {o}GARMI{/} →|tukde toot kar…", "top", 80, until=(6, 2)),
-        big((6, 2), "…peeche ek {y}LAKEER!", "top", 84),
+        big((6, 2), "…peeche ek {y}DUST TRAIL!", "top", 84),
         pill((6, 0, 0.3), "*vaigyanik maante hain", "bottom2", 32, WHITE),
         lab("gm_rock", 6, LEAD, (0.0, 0.0, 1.1), "PHAETHON", ORANGE, -40, ref=(6, 0, 0.2)),
         lab("gm_rock", 6, LEAD, lambda tt: tuple(c * 4.2 for c in G.TRAIL_DIR), "DUST TRAIL", YELLOW, -30, ref=(6, 2)),
@@ -203,22 +203,22 @@ SCENES = [
     # 7 — Earth through the dust stream → meteors burn up at the limb
     scene(7, ("blender", "gm_earth", 7, LEAD), items=[
         custom(0.0, bloom),
-        big(7, "Har {y}DECEMBER{/} Dharti|is lakeer se guzarti hai", "top", 72, until=(7, 2)),
-        lab("gm_earth", 7, LEAD, (0.0, 0.0, 0.0), "DHARTI", CYANS, 0, ref=(7, 0, 0.3), until=(7, 2)),
+        big(7, "Har {y}DECEMBER{/} Earth|is trail se guzarti hai", "top", 72, until=(7, 2)),
+        lab("gm_earth", 7, LEAD, (0.0, 0.0, 0.0), "EARTH", CYANS, 0, ref=(7, 0, 0.3), until=(7, 2)),
         stamp((7, 2), "1 LAKH+ km/h", ORANGE, "bottom", 640, 150),
-        big((7, 2), "Hawa se ragad → {y}JAL UTHTE HAIN!", "top", 76),
+        big((7, 2), "Atmosphere mein {y}JAL UTHTE HAIN!", "top", 76),
     ], src="3D illustration · Earth: NASA Blue Marble · speed: up to ~1.26 lakh km/h"),
     # 8 (long) — the radiant: Gemini
     scene(8, ("blender", "gm_sky", 8, 9.2), items=[
         custom(0.0, bloom),
-        big(8, "Naam: {c}GEMINI{/} (Mithun) taramandal", "top", 74),
+        big(8, "Naam: {c}GEMINI{/} constellation", "top", 74),
         custom(8, gemini(8, 9.2, 8)),
         pill((8, 1), "Meteor yahin se aate dikhte hain", "bottom", 40, YELLOW),
     ], src="3D illustration (stylised constellation) · NASA"),
     # 9 (long) — the myth
     scene(9, ("blender", "gm_rock", 9, 0.2), items=[
         custom(0.0, bloom),
-        big(9, "PHAETHON = {o}Suraj devta ka beta", "top", 72),
+        big(9, "PHAETHON = {o}Sun God ka beta", "top", 72),
         pill((9, 1), "Greek kahani: aag ka RATH aasman mein", "bottom", 40, ORANGE),
     ], src="Greek mythology · NASA"),
     # 10 (long) — the orbit: 524 days, out past Mars; comet-like tail = 'rock comet'
@@ -226,9 +226,9 @@ SCENES = [
         custom(0.0, bloom),
         big(10, "{y}524 DIN{/} mein Suraj ka 1 chakkar", "top", 72, until=(10, 2)),
         lab("gm_orbit", 10, 12.4, (G.PLANETS[3][1] * G.AU * math.cos(2.4), G.PLANETS[3][1] * G.AU * math.sin(2.4), 0),
-            "MANGAL (Mars) ki kaksha", (255, 150, 110), -30, ref=(10, 0, 1.0), until=(10, 2)),
+            "MARS orbit", (255, 150, 110), -30, ref=(10, 0, 1.0), until=(10, 2)),
         lab("gm_orbit", 10, 12.4, G.ph_pos, "PHAETHON", ORANGE, -46, ref=10),
-        big((10, 2), "Poonch bhi! = {o}ROCK COMET", "top", 80),
+        big((10, 2), "Comet jaisi TAIL bhi! = {o}ROCK COMET", "top", 80),
     ], src="NASA · ESA SOHO / NASA STEREO (tail seen near the Sun) · 3D illustration"),
     # 11 (long) — then vs now
     scene(11, ("color",), items=[

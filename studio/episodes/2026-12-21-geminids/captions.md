@@ -9,9 +9,9 @@ Is hafte aasman se ghante mein 120 tak TAARE toote… dekha aapne? 🌠
 ✅ Geminid Meteor Shower — peak 13–14 Dec 2026, 17 Dec tak jaari (NASA)
 ✅ Ye asli taare nahi — ek ASTEROID ke tukde hain: 3200 Phaethon ☄️
 ✅ Zyadatar meteor showers comet se aate hain, Geminids asteroid se!
-✅ Phaethon Suraj ke itne paas jaata hai — Budh (Mercury) ki aadhi doori se bhi kam
+✅ Phaethon Suraj ke itne paas jaata hai — Mercury ki aadhi doori se bhi kam
 ✅ Har December Dharti iske dust trail se guzarti hai — tukde 1 lakh+ km/h par jal uthte hain
-✅ Naam Gemini (Mithun) taramandal se — meteor wahin se aate dikhte hain
+✅ Naam Gemini constellation se — meteor wahin se aate dikhte hain
 
 📝 Exam question: 3200 Phaethon ko 1983 mein kisne khoja tha?
 A) Hubble Telescope  B) IRAS satellite  C) Voyager 1  D) SOHO
@@ -19,7 +19,7 @@ Comment your answer! 👇
 
 Save for revision 📌 Follow @thesmartstudyindia for daily UPSC/SSC/RRB/State PCS current affairs.
 
-Geminids 2026, Geminid meteor shower, 3200 Phaethon, rock comet, meteor shower India, Mithun taramandal, science current affairs 2026, space GK
+Geminids 2026, Geminid meteor shower, 3200 Phaethon, rock comet, meteor shower India, Gemini constellation, science current affairs 2026, space GK
 
 #CurrentAffairs #UPSCPrelims #SSCExam #Space #Geminids
 ```
@@ -47,7 +47,7 @@ Key facts:
 • One orbit around the Sun: 524 days (~1.4 years); a faint comet-like tail seen near the Sun (NASA STEREO, ESA/NASA SOHO)
 • How exactly Phaethon sheds its dust is still being studied (NASA)
 • Earth passes through the debris trail every December; the bits hit the air at up to ~1.26 lakh km/h and burn up
-• Name: the meteors seem to come from the constellation Gemini (Mithun); "Phaethon" = son of the Sun god in Greek myth
+• Name: the meteors seem to come from the constellation Gemini; "Phaethon" = son of the Sun god in Greek myth
 • First recorded in the 1800s (1862) at only 10–20 meteors an hour; much stronger today (NASA, Royal Observatory Greenwich)
 • Japan's JAXA plans the DESTINY+ mission to fly past Phaethon — launch planned in 2028
 
