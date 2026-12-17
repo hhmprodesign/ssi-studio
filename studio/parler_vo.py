@@ -18,6 +18,8 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 SPEAKERS = {
     "rudra": "Aman speaks in a deep, calm and authoritative tone at a moderate pace, like a documentary narrator. The recording is very clear and close-up, with no background noise.",
     "parvati": "Rani speaks in a warm, clear and confident tone at a moderate pace. The recording is very clear and close-up, with no background noise.",
+    # Harsh picked this as "3 excited option" on 17 Dec 2026 (Geminids) — same Rani voice, dramatic storyteller style.
+    "parvati_excited": "Rani speaks in a dramatic, thrilling and expressive tone, like a storyteller revealing a big secret, at a fast pace with strong emphasis. The recording is very clear and close-up, with no background noise.",
 }
 
 
