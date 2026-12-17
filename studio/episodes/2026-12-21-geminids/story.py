@@ -137,8 +137,8 @@ def gemini(anchor, sec, ref):
         rx, ry = G.project("gm_sky", tt, G.RADIANT, W, H)
         r_ = 30 + 8 * math.sin(t * 5)
         d.ellipse((rx - r_, ry - r_, rx + r_, ry + r_), outline=YELLOW + (int(220 * kk),), width=4)
-        cx, cy = pts["Castor"]
-        pill_xy(img, "GEMINI (Mithun)", 34 if WIDE else 40, CYANS, min(max(cx, 260), W - 260), cy - 60, kk)
+        cx, cy = pts["d"]
+        pill_xy(img, "GEMINI (Mithun)", 34 if WIDE else 40, CYANS, min(max(cx, 260), W - 260), cy + 56, kk)
         pill_xy(img, "radiant", 26 if WIDE else 30, YELLOW, min(max(rx, 200), W - 200), ry + 62, kk)
     return fn
 
