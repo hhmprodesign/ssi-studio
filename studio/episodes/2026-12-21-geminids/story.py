@@ -231,13 +231,13 @@ SCENES = [
         big((10, 2), "Comet jaisi TAIL bhi! = {o}ROCK COMET", "top", 80),
     ], src="NASA · ESA SOHO / NASA STEREO (tail seen near the Sun) · 3D illustration"),
     # 11 (long) — then vs now
-    scene(11, ("color",), items=[
+    scene(11, ("blender", "gm_sky", 11, 1.5), items=[
         big(11, "Pehli baar dikhe: {y}1800s", "top", 80),
         custom((11, 0, 0.3), rate_bars),
         pill(("end", 11), "*perfect andhere aasman mein (NASA)", "bottom", 30, WHITE),
     ], src="NASA · Royal Observatory Greenwich (first recorded 1862)"),
     # 12 (long) — the mission
-    scene(12, ("blender", "gm_orbit", 12, 19.0), items=[
+    scene(12, ("blender", "gm_orbit", 12, 13.5), items=[
         custom(0.0, bloom),
         big(12, "{c}JAPAN{/} jaa raha hai Phaethon ke paas!", "top", 70),
         panel((12, 1), "DESTINY+ (JAXA)", [((12, 1), "Launch: 2028 (planned)", YELLOW),
