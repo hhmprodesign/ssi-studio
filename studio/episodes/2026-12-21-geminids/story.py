@@ -196,7 +196,7 @@ SCENES = [
         custom(0.0, bloom),
         big(6, "Tez {o}GARMI{/} →|tukde toot kar…", "top", 80, until=(6, 2)),
         big((6, 2), "…peeche ek {y}DUST TRAIL!", "top", 84),
-        pill((6, 0, 0.3), "*vaigyanik maante hain", "bottom2", 32, WHITE),
+        pill((6, 0, 0.3), "*scientists maante hain", "bottom2", 32, WHITE),
         lab("gm_rock", 6, LEAD, (0.0, 0.0, 1.1), "PHAETHON", ORANGE, -40, ref=(6, 0, 0.2)),
         lab("gm_rock", 6, LEAD, lambda tt: tuple(c * 4.2 for c in G.TRAIL_DIR), "DUST TRAIL", YELLOW, -30, ref=(6, 2)),
     ], src=V3D),
