@@ -818,7 +818,9 @@ def bframe(shot, tt):
     fs = sorted(x for x in os.listdir(d) if x.endswith(".jpg")) if os.path.isdir(d) else []
     if not fs:
         return Image.new("RGBA", (W, H), DEEP + (255,))
-    i = min(max(int(round(tt * 30)), 0), len(fs) - 1)
+    # floor(+0.5+eps), not round(): when the anchor offset lands on x.5 frames, round() flips between neighbours
+    # (float noise) → every other frame doubled / skipped = judder
+    i = min(max(int(math.floor(tt * 30 + 0.5 + 1e-3)), 0), len(fs) - 1)
     return _bimg(os.path.join(d, fs[i])).convert("RGBA")
 
 
