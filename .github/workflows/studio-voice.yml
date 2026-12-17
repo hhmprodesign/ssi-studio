@@ -54,7 +54,7 @@ jobs:
       - name: Install Indic Parler-TTS (CPU only)
         run: |
           # CPU torch first: parler-tts then finds torch already installed and never pulls the CUDA packages.
-          pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install "torch==2.15.0" "torchaudio==2.11.1" --index-url https://download.pytorch.org/whl/cpu
           pip install git+https://github.com/huggingface/parler-tts.git soundfile
           pip install -U "protobuf>=5" sentencepiece
           python -c "import torch; print('torch', torch.__version__)"
