@@ -1,0 +1,14 @@
+{
+ "script": "blender_geminids.py",
+ "quality": {
+  "pct": 100,
+  "samples": 10,
+  "chunk": 14
+ },
+ "frames": {
+  "gm_sky": 420,
+  "gm_orbit": 630,
+  "gm_rock": 192,
+  "gm_earth": 222
+ }
+}
