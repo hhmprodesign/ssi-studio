@@ -1,0 +1,15 @@
+{
+ "script": "blender_magnetic.py",
+ "quality": {
+  "pct": 80,
+  "samples": 8,
+  "chunk": 12
+ },
+ "frames": {
+  "mh_hook": 270,
+  "mh_myth": 360,
+  "mh_reveal": 240,
+  "mh_horizon": 330,
+  "mh_lab": 330
+ }
+}
