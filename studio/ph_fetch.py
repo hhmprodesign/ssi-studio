@@ -23,7 +23,7 @@ os.environ["STUDIO_PH"] = OUT
 import types
 # reuse realkit.ensure without bpy
 src = open("studio/realkit.py").read().replace("import bpy", "")
-rk = types.ModuleType("rk"); exec(compile(src, "realkit", "exec"), rk.__dict__)
+rk = types.ModuleType("rk"); rk.__file__ = "studio/realkit.py"; exec(compile(src, "realkit", "exec"), rk.__dict__)
 got = []
 for kind, names in want.items():
     for n in names:
