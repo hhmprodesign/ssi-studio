@@ -9,8 +9,11 @@ OK = re.compile(r"^(public domain|pd|cc0|cc[ -]by(-sa)?([ -][0-9.]+)?( [a-z]+)?)
 BAD = re.compile(r"\b(nc|nd)\b", re.I)
 
 QUERIES = {
-  "ak203": ["AK-203", "АК-203", "intitle:AK-203", "AK-200", "AK-19 rifle", "Kalashnikov 7.62x39 ARMY-2018"],
-  "ak47": ["Kalashnikov rifle", "AK-47", "AKM assault rifle"],
+  "maghill": ["Magnetic Hill Ladakh", "Magnetic Hill Leh", "Magnet Hill Leh Kargil", "gravity hill Ladakh", "Magnetic hill sign board Ladakh"],
+  "lehroad": ["Leh Kargil highway", "Srinagar Leh highway Ladakh road", "NH1 Ladakh road", "Sham valley Ladakh road"],
+  "ladakh": ["Ladakh barren mountains road", "Ladakh landscape mountains", "Indus valley Ladakh"],
+  "indus": ["Indus river Leh", "Indus river Ladakh", "Sangam Indus Zanskar"],
+  "leh": ["Leh town Ladakh view", "Leh palace view town"],
 }
 
 def get(params):
@@ -28,7 +31,7 @@ for key, qs in QUERIES.items():
     for q in qs:
         d = get({"action": "query", "generator": "search", "gsrsearch": f"filetype:bitmap {q}",
                  "gsrnamespace": 6, "gsrlimit": 30, "prop": "imageinfo",
-                 "iiprop": "url|size|extmetadata|mime", "iiurlwidth": 1600})
+                 "iiprop": "url|size|extmetadata|mime", "iiurlwidth": 2400})
         print("Q", q, len(d.get("query", {}).get("pages", {}))); pages = sorted(d.get("query", {}).get("pages", {}).values(), key=lambda p: p.get("index", 99))
         for p in pages:
             if n >= 8: break
