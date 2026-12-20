@@ -318,7 +318,7 @@ SCENES = [
         pill((8, 2), "halki utraai bhi chadhaai jaisi!", "bottom", 38, YELLOW),
     ], src="Psychological Science (2003): hidden / false horizon → slope misjudged · 3D illustration"),
     # 9–10 — the proof: lab models (2003, Padova & Pavia)
-    scene(9, ("blender", "mh_lab", [9, 10], LEAD), items=[
+    scene(9, ("blender", "mh_lab", 10, 5.3), items=[      # anchored on line 10 (in both cuts): line 9 plays the first 5 s
         big(9, "{c}ITALY{/} ke scientists, lab mein!", "top", 78, until=10),
         panel((9, 1), "2003 STUDY", [((9, 1), "Univ. of Padova + Pavia", YELLOW),
                                      ((9, 2), "sadkon ke chhote MODEL", ORANGE)], P((1560, 600), (540, 1380)), 560,
