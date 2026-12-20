@@ -741,7 +741,7 @@ def build_hook():
 
 
 def build_myth():
-    build_valley(); build_magnet(); build_jet()
+    build_valley(); build_magnet()          # the jet is drawn as a 2D overlay (story.py) so it is always in frame
     ANIM.append(lambda t: pose_car("mh_myth", t))
 
 

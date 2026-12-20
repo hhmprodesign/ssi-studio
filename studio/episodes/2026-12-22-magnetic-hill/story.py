@@ -254,6 +254,32 @@ def lab_level(img, t, k, t0):
         pill_xy(img, txt, 28 if WIDE else 32, col, cx, y + L / 2 + 52, q)
 
 
+def jet_overlay(img, t, k, t0):
+    """line 4 (long): an airliner crossing high above the hill with a contrail, climbing (the story), '?' tag"""
+    q = min(1.0, max(0.0, (t - t0) / 5.5))
+    x = lerp(-160, W + 160, q)
+    y = lerp(H * (0.30 if WIDE else 0.27), H * (0.20 if WIDE else 0.21), q)
+    s = 1.0 if WIDE else 1.1
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    ang = math.atan2(-(H * 0.10 if WIDE else H * 0.06), W)
+    ca, sa = math.cos(ang), math.sin(ang)
+    def R(px, py):
+        return (x + (px * ca - py * sa) * s, y + (px * sa + py * ca) * s)
+    # contrail behind (two fading lines)
+    for off in (-14, 14):
+        for i in range(40):
+            a0 = 1 - i / 40
+            p0, p1 = R(-70 - i * 16, off * 0.4), R(-70 - (i + 1) * 16, off * 0.4)
+            d.line((p0, p1), fill=(255, 255, 255, int(200 * a0 * k)), width=max(2, int(7 * a0 * s)))
+    body = [R(-70, -6), R(60, -7), R(82, 0), R(60, 7), R(-70, 6)]
+    wing = [R(-5, 0), R(-28, -58), R(-40, -58), R(-25, 0), R(-40, 58), R(-28, 58)]
+    tail = [R(-58, 0), R(-74, -24), R(-82, -24), R(-72, 0), R(-82, 24), R(-74, 24)]
+    for poly, col in ((wing, (205, 212, 224)), (tail, (205, 212, 224)), (body, (238, 242, 248))):
+        d.polygon(poly, fill=col + (int(255 * k),))
+    img.alpha_composite(lay)
+    pill_xy(img, "UPAR udte hain?", 30 if WIDE else 34, WHITE, min(max(x, 220), W - 220), y + 70, k * min(1, q * 4))
+
+
 def world_list(img, t, k, t0):
     rows = [("USA", "Gravity Hill, Pennsylvania"), ("SCOTLAND", "Electric Brae"), ("ITALY", "Ariccia"),
             ("INDIA", "Magnetic Hill, Ladakh")]
@@ -291,8 +317,9 @@ SCENES = [
     scene(3, ("blender", "mh_myth", 3, LEAD), items=[
         big(3, "Log kehte hain: pahaad mein|{r}CHUMBAK{/} hai!", "top", 80, until=4),
         lab3("mh_myth", 3, LEAD, lambda tt: G.car_pos("mh_myth", tt), "GAADI", WHITE, -40, ref=(3, 1)),
-        stamp((3, 2), "MYTH?", RED, "bottom2", 460, 150, until=4),
+        stamp((3, 2), "MYTH?", RED, P((1520, 560), (540, 1380)), 460, 150, until=4),
         big(4, "Kahani: {c}HAWAI JAHAZ{/} bhi|upar udte hain?", "top", 74),
+        custom((4, 0, 0.2), jet_overlay),
         pill((4, 2), "sirf ek kahani — sach aage!", "bottom", 38, WHITE),
     ], src="3D illustration (myth dikhaya gaya hai)"),
     # 5 — busted, on the real road
