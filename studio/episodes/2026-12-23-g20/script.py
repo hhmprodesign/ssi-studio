@@ -37,7 +37,7 @@ PARLER = [
  'एग्ज़ाम क्वेश्चन! जी ट्वेंटी की पहली लीडर्स समिट कहां हुई थी?',   # 23
  'कमेंट योर आन्सर!',   # 24
  'सही जवाब, वॉशिंगटन डीसी, दो हज़ार आठ!',   # 25
- 'स्क्रीनशॉट ले लो!',   # 26
+ 'टेक अ स्क्रीनशॉट, फ़ॉर एग्ज़ाम पॉइंटर्स!',   # 26
  'सब्सक्राइब, द स्मार्ट स्टडी इंडिया!',   # 27
  'फ़ॉलो, द स्मार्ट स्टडी इंडिया!',   # 28
 ]
@@ -51,7 +51,7 @@ SCREEN = [
  'India–US trade deal: sign hona baaki', 'UK 2027 · South Korea 2028 · Mexico 2029 · Saudi Arabia 2030',
  "Exam Q: G20 ki pehli Leaders' Summit kahan hui? A Berlin B Washington DC C London D Pittsburgh",
  "Exam Q: G20 ki pehli Leaders' Summit kahan hui? A Berlin B Washington DC C London D Pittsburgh",
- 'Comment your answer!', 'Sahi jawab: B) Washington DC (2008)', 'EXAM CARD — screenshot le lo!',
+ 'Comment your answer!', 'Sahi jawab: B) Washington DC (2008)', 'EXAM CARD — take a screenshot for exam pointers!',
  'Subscribe — The Smart Study India', 'Follow @thesmartstudyindia',
 ]
 # Exam card (Harsh, 22 Dec 2026) — shown under line 26 in both cuts.

@@ -878,7 +878,7 @@ def exam(img, t, k, a):
     n = min(6, 1 + int(max(0, t - a - .1) / .13))
     y = 580 if WIDE else 990
     put(img, exam_card(n), W / 2, y, k, .94 + .06 * ease_out((t - a) / .3))
-    put(img, rich_sprite("{y}SCREENSHOT{/} le lo!", 66 if WIDE else 84, 950, 12), W / 2, 76 if WIDE else 330, k, 1 + .03 * math.sin(t * 7))
+    put(img, rich_sprite("Take a {y}SCREENSHOT{/} for exam pointers!" if WIDE else "Take a {y}SCREENSHOT|for exam pointers!", 58 if WIDE else 74, 950, 12), W / 2, 76 if WIDE else 322, k, 1 + .03 * math.sin(t * 7))
     flash(img, t, a + 1.0, .3, 170)
 
 

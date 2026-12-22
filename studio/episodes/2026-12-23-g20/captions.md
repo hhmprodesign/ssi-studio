@@ -16,7 +16,7 @@ Naam G20… par members 21! Kaise? 🌍
 A) Berlin  B) Washington DC  C) London  D) Pittsburgh
 Comment your answer! 👇
 
-Exam card ka screenshot le lo 📌 Follow @thesmartstudyindia for daily UPSC/SSC/RRB/State PCS GK & current affairs.
+Take a screenshot of the exam card for exam pointers 📌 Follow @thesmartstudyindia for daily UPSC/SSC/RRB/State PCS GK & current affairs.
 
 G20 summit 2026, G20 members, African Union G20, Miami summit, Doral Declaration, New Delhi summit 2023, international organisations GK
 
