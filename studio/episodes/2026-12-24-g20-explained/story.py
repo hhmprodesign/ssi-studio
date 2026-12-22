@@ -508,7 +508,7 @@ def southafrica(img, t, k, a):
     draw_globe(img, v, u)
     x = TW[0] if WIDE else W / 2
     if t < b:
-        put(img, rich_sprite("Par is baar…|{r}1 member{/} missing!", 84 if WIDE else 88, 950, 12), x, 350 if WIDE else 400, k, pop(t, a))
+        put(img, rich_sprite("Par is baar…|{r}1 member{/} missing!", 70 if WIDE else 88, 950, 12), x, 350 if WIDE else 400, k, pop(t, a))
         if t > a + .9:
             put(img, rich_sprite("{y}?", 230 if WIDE else 200, 950, 14), x, 640 if WIDE else 1560, 1, 1 + .07 * math.sin(t * 9))
     else:

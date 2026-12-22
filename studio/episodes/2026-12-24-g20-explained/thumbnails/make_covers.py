@@ -57,7 +57,7 @@ save(img, "cover_vertical_v2.jpg")
 # YouTube A — leaders + flags
 img = grade(cover(Image.open(os.path.join(A, "pib_leaders.jpg")), box=(0, 60, 2200, 1297)), 1.15, 1.08, 1.02).convert("RGBA")
 fade(img, 300, 500); d = ImageDraw.Draw(img)
-text(d, (640, 372), "G20 KYA HAI? KYUN BANA?", 86, YEL, 13, "ma")
+text(d, (640, 372), "G20 KYA HAI? KYUN BANA?", 78, YEL, 13, "ma")
 flags(img, [11, 10], 640, 563, 98, 114, 90)
 save(img, "youtube_v2_A.jpg")
 
