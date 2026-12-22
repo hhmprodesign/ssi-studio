@@ -41,7 +41,7 @@ G20 ka naam G20 hai, par members 21 hain. Kaise? 19 desh + European Union + Afri
 Key facts:
 • Members: 19 countries + EU + African Union (joined at the New Delhi Summit, September 2023)
 • Founded in 1999 as a forum of finance ministers and central bank governors
-• The 19 countries make up about 85% of the world economy
+• G20 members together make up about 85% of the world economy (MEA)
 • No permanent secretariat; work is coordinated by the Troika (previous, current and next host)
 • 21st Summit: Doral, Miami (Florida), USA, 14–15 December 2026
 • South Africa was not invited to the 2026 summit; it remains a G20 member

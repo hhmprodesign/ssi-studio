@@ -517,14 +517,14 @@ def info_card(head, body, col, w=700, h=420):
 def economy(img, t, k, a):
     c = T((11, 1)) + .3
     v = view(20 + 22 * (t - a), 18, 3.3)
-    draw_globe(img, v, members(0, 0))
+    draw_globe(img, v, members(1, 1))
     R = 1.25 * H / math.sqrt(3.3 ** 2 - 1) + 52
     x, y = v["cx"] * W, v["cy"] * H; q = ease_out(ramp(t, c, c + 1.5)); f = .85 * q
     pts = lambda f0, f1: [(x + R * math.sin(2 * math.pi * lerp(f0, f1, i / 120)), y - R * math.cos(2 * math.pi * lerp(f0, f1, i / 120))) for i in range(121)]
     stroke(img, pts(0, 1), (70, 90, 140), 22, .55, False)
     if f > .01:
         stroke(img, pts(0, f), ORANGE, 24, 1)
-    put(img, rich_sprite("{y}19 DESH", 104, 950, 13), TW[0], 280, k, pop(t, a))
+    put(img, rich_sprite("{y}G20 MEMBERS", 104, 950, 13), TW[0], 280, k, pop(t, a))
     if t > c:
         put(img, rich_sprite("{o}~%d%%" % round(85 * q), 230, 950, 16), TW[0], 520, 1, pop(t, c))
         put(img, rich_sprite("duniya ki economy", 70, 900, 10), TW[0], 710, ramp(t, c + .2, c + .5))
@@ -841,7 +841,7 @@ SCENES = [
     scene(7, BG, [hold(southafrica, 7)], MAP),
     scene(9, BG, [hold(why, 9)], "Source: MEA (G20 brief) · " + MAP),
     scene(10, BG, [hold(ministers, 10)], "Source: MEA (G20 brief)"),
-    scene(11, BG, [hold(economy, 11)], MAP),
+    scene(11, BG, [hold(economy, 11)], "Source: MEA (G20 brief) · " + MAP),
     scene(12, BG, [hold(secretariat, 12)], MAP),
     scene(13, BG, [hold(troika, 13)]),
     scene(14, BG, [hold(doral, 14)]),

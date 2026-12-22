@@ -7,7 +7,7 @@
 #   - Doral Declaration not endorsed by Brazil; hosts 2027 UK, 2028 Korea, 2029 Mexico, 2030 Saudi Arabia (declaration).
 #   - India's proposals DEEP / FAIR / FAST (PIB, 15 Dec 2026): proposals only.
 #   - India-US interim trade deal: talks substantially concluded, NOT signed.
-#   - 19 countries = about 85% of world GDP; no permanent secretariat; troika.
+#   - G20 members (incl. EU + AU) = about 85% of world GDP (MEA, G20 2026 brief); no permanent secretariat; troika.
 # Quiz: first G20 Leaders' Summit? A Berlin B Washington DC C London D Pittsburgh -> B
 #   (trap: Berlin = first finance ministers' meeting, 1999). Never say Washington before the answer.
 # Photos: PIB album 236386 (IDs 223293-223295), supplied by Harsh.
@@ -22,7 +22,7 @@ PARLER = [
  'पर वो आज भी जी ट्वेंटी का मेंबर है।',   # 8
  'पर जी ट्वेंटी बना क्यों? उन्नीस सौ निन्यानवे में, कई देशों के इकोनॉमिक क्राइसिस के बाद।',   # 9
  'शुरुआत में यहां सिर्फ़ फ़ाइनेंस मिनिस्टर्स मिलते थे… लीडर्स की समिट बाद में शुरू हुई।',   # 10
- 'इसके उन्नीस देश मिलकर, दुनिया की लगभग पचासी प्रतिशत इकॉनमी बनाते हैं!',   # 11
+ 'इसके मेंबर्स मिलकर, दुनिया की लगभग पचासी प्रतिशत इकॉनमी बनाते हैं!',   # 11
  'और हैरानी की बात… इसका कोई परमानेंट सेक्रेटेरिएट ही नहीं है!',   # 12
  'तो काम कैसे चलता है? ट्रोइका से! यानी पिछला, मौजूदा और अगला होस्ट… तीनों साथ।',   # 13
  'मायामी समिट में जारी हुआ डोराल डिक्लेरेशन… पर ब्राज़ील ने इसे सपोर्ट नहीं किया।',   # 14
@@ -45,7 +45,7 @@ SCREEN = [
  'Naam G20… par members 21?!', 'Desh: sirf 19', '20th member: European Union', '21st member: African Union',
  'Entry: New Delhi Summit, 2023', '21st Summit · Miami · 14–15 Dec 2026', 'South Africa: invite NAHI mila',
  'South Africa aaj bhi G20 member hai', 'Bana: 1999 · economic crisis ke baad', 'Pehle: sirf Finance Ministers',
- '19 desh = duniya ki ~85% economy', 'Permanent secretariat: NAHI', 'Troika = pichhla + abhi ka + agla host',
+ 'G20 members = duniya ki ~85% economy', 'Permanent secretariat: NAHI', 'Troika = pichhla + abhi ka + agla host',
  'Doral Declaration · Brazil ne support nahi kiya', "India ke 3 proposals", 'G20 DEEP: reforms share',
  'G20 FAIR: transparent credit ratings', 'G20 FAST: tez, sasta, safe money transfer', 'Abhi sirf PROPOSALS',
  'India–US trade deal: sign hona baaki', 'UK 2027 · South Korea 2028 · Mexico 2029 · Saudi Arabia 2030',
