@@ -311,6 +311,65 @@ def hook(img, t, k, a):
         put(img, rich_sprite("{c}Kaise?", 100 if WIDE else 96, 950, 12), x, 660 if WIDE else 535, ramp(t, c, c + .12), pop(t, c, .3, .3))
 
 
+# 1 (Short) — Harsh, 22 Dec 2026: show the G20 logo / flags / members in the hook.
+# Real G20 logo on the Miami table (PIB photo) → pull back → members at the table → all 21 flags burst in on "21".
+FLAG_ROWS = [["us", "gb", "fr", "de"], ["jp", "br", "ca", "it"], ["eu", "in", "african_union"],
+             ["cn", "ru", "au"], ["sa", "kr", "tr", "mx"], ["id", "ar", "za"]]
+assert sum(map(len, FLAG_ROWS)) == 21
+
+
+@lru_cache(32)
+def flag_tile(c, w=214):
+    h = w * 3 // 4; n = 3
+    f = Image.open(os.path.join(S.EP_DIR, "assets", "flags", c + ".png")).convert("RGB").resize((w, h), Image.LANCZOS)
+    m = Image.new("L", (w * n, h * n), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, w * n - 1, h * n - 1), 16 * n, fill=255)
+    s = Image.new("RGBA", (w + 60, h + 60), (0, 0, 0, 0)); ImageDraw.Draw(s).rounded_rectangle((26, 36, 34 + w, 44 + h), 20, fill=(0, 0, 0, 210))
+    s = s.filter(ImageFilter.GaussianBlur(9)); ImageDraw.Draw(s).rounded_rectangle((26, 26, 33 + w, 33 + h), 20, fill=(255, 255, 255, 255))
+    s.paste(f, (30, 30), m.resize((w, h), Image.LANCZOS))
+    return s
+
+
+def crop_shot(name, cx, cy, cw):
+    """full-screen crop, cw source pixels wide, centred on (cx, cy)"""
+    im = S.photo(name); ch = cw * H / W
+    if ch > im.height:
+        ch = im.height; cw = ch * W / H
+    x0 = min(max(cx - cw / 2, 0), im.width - cw); y0 = min(max(cy - ch / 2, 0), im.height - ch)
+    r = im.resize((W, H), Image.BICUBIC, box=(x0, y0, x0 + cw, y0 + ch))
+    a = np.asarray(r); b = cv2.GaussianBlur(a, (0, 0), 3)
+    return Image.fromarray(cv2.addWeighted(a, 1.55, b, -.55, 0)).convert("RGBA")
+
+
+def hook_short(img, t, k, a):
+    b, c = T((1, 1)) - .06, T((1, 3)) - .05
+    cut = .78
+    if t < b:
+        if t < cut:
+            q = ease(ramp(t, .10, cut))
+            img.paste(crop_shot("pib_table.jpg", 1048, lerp(515, 533, q), math.exp(lerp(math.log(318), math.log(600), q))), (0, 0))
+        else:
+            img.paste(crop_shot("pib_leaders.jpg", lerp(850, 1300, ease(ramp(t, cut, b - .08))), 660, 753), (0, 0))
+            flash(img, t, cut, .18, 150)
+        img.alpha_composite(shade_band(True, 620, 215)); img.alpha_composite(shade_band(False, 420, 190), (0, H - 420))
+        put(img, rich_sprite("Naam: {y}G20", 160, 950, 16), W / 2, 385 if t < cut else 1500, 1.0, 1 + .10 * max(0, 1 - t / .18))
+        put(img, rich_sprite("REAL PHOTO · Miami, 14 Dec 2026 · Photo: PIB", 24, 750, 4), W / 2, 1700, .92)
+        return
+    img.alpha_composite(S.blurred_bg("pib_table.jpg", .58)); dust(img, t)
+    ys = [545, 725, 905, 1240, 1420, 1600]; mid = (W / 2, 1072); i = 0
+    shockwave(img, *mid, t, b, ORANGE, 900, .7)
+    for r, (row, y) in enumerate(zip(FLAG_ROWS, ys)):
+        for j, f in enumerate(row):
+            x = W / 2 + (j - (len(row) - 1) / 2) * 236
+            q = (t - b - i * .012) / .55; i += 1
+            if q <= 0:
+                continue
+            e = spring(q); fl = 5 * math.sin(t * 2.4 + i * 1.7) * min(1, max(0, q - 1))
+            put(img, flag_tile(f), lerp(mid[0], x, e), lerp(mid[1], y, e) + fl, 1.0, .25 + .75 * e)
+    put(img, rich_sprite("Members: {o}21?!" if t < c else "{y}21{/} kaise?!", 122 if t < c else 142, 950, 17), *mid, 1.0, pop(t, b, .4, .28) if t < c else pop(t, c, .3, .22) + .025 * math.sin((t - c) * 14))
+    put(img, rich_sprite("Naam: {y}G20", 118, 950, 14), W / 2, 385, 1.0)
+    flash(img, t, b, .25, 190)
+
+
 # 2–4 — counting: 19 countries, then the EU, then the African Union
 def rise_t(i):
     a, b = T(2) + .15, T(("end", 2)) - .35
@@ -834,7 +893,7 @@ def hold(fn, ref, until=None):
 BG = ("color",)
 MAP = "3D map illustration · Natural Earth (India's official view)"
 SCENES = [
-    scene(1, BG, [hold(hook, 1)], MAP),
+    scene(1, BG, [hold(hook if WIDE else hook_short, 1)], MAP if WIDE else ""),
     scene(2, BG, [hold(counting, 2)], MAP + " · Members: G20 / PMO"),
     scene(5, BG, [hold(delhi, 5)], MAP + " · PMO: 9–10 Sep 2023"),
     scene(6, BG, [hold(miami, 6), custom((6, 1), miami_photos)]),

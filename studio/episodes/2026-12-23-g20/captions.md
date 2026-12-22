@@ -74,4 +74,5 @@ G20, G20 summit 2026, G20 members, G20 explained in Hindi, Miami summit, Doral D
 ```
 Photos: PIB, Government of India (Photo IDs 223293, 223294, 223295) — G20 session, Miami, 14 December 2026.
 Globe and maps: 3D illustration made for this video; Natural Earth (India's official view), NASA Blue Marble.
+Flags: flag-icons (MIT); African Union flag redrawn for this video.
 ```
