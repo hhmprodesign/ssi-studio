@@ -27,23 +27,24 @@ void render(uint8_t*out,int W,int H,int y0,int y1,const float*cam,float f,float 
   V sun={sun_[0],sun_[1],sun_[2]};float hm=0;for(int i=0;i<256;i++)if(hh[i]>hm)hm=hh[i];
   float RM=1+hm+1e-4f,oo=dot(o,o);
   for(int y=y0;y<y1;y++)for(int x=0;x<W;x++){float ar=0,ag=0,ab=0,aa=0;
-    for(int s=0;s<SS*SS;s++){
-      float sx=x+((s%SS)+.5f)/SS,sy=y+((s/SS)+.5f)/SS;
+    int ns=SS*SS;   // s=-1: one centre ray; if it lands on smooth ground / open space, that is the pixel (no edges to anti-alias)
+    for(int s=SS>1?-1:0;s<SS*SS;s++){int simple=0;
+      float sx=s<0?x+.5f:x+((s%SS)+.5f)/SS,sy=s<0?y+.5f:y+((s/SS)+.5f)/SS;
       V d=norm((V){F.x*f+R.x*(sx-cx)-U.x*(sy-cy),F.y*f+R.y*(sx-cx)-U.y*(sy-cy),F.z*f+R.z*(sx-cx)-U.z*(sy-cy)});
       float b=dot(o,d),dm=oo-b*b;           // squared miss distance
       float cr=0,cg=0,cb=0,al=0;
       float D=b*b-(oo-RM*RM);
-      int hit=0;V p={0,0,0};int id=0;float side=0,depth=1;
+      int hit=0,g=0;V p={0,0,0};int id=0;float side=0,depth=1;if(D<-.02f)simple=1;
       if(D>0&&b<0){float sq=sqrtf(D),t0=-b-sq,t1=-b+sq;float D1=b*b-(oo-1.f);int base=D1>0;if(base)t1=-b-sqrtf(D1);
         V q0=mad(o,d,t0),q1=mad(o,d,t1);
-        if(hm>0){int g=0;for(int m=0;m<=8&&!g;m++){float u,v;V qm=mad(o,d,t0+(t1-t0)*m/8.f);int a=face(qm,&u,&v);int i=(int)((u+1)*.4999f*GN),j=(int)((v+1)*.4999f*GN);g|=near[(a*GN+j)*GN+i];}
+        if(hm>0){for(int m=0;m<=8&&!g;m++){float u,v;V qm=mad(o,d,t0+(t1-t0)*m/8.f);int a=face(qm,&u,&v);int i=(int)((u+1)*.4999f*GN),j=(int)((v+1)*.4999f*GN);g|=near[(a*GN+j)*GN+i];}
           if(g){int n=(int)((t1-t0)/.0022f)+4;if(n>110)n=110;float dt=(t1-t0)/n,tp=t0;
             for(int k=0;k<=n;k++){float t=t0+dt*k;V q=mad(o,d,t);float r=sqrtf(dot(q,q));int c=idat(ids,N,q);
               if(hh[c]>1e-5f&&r<=1+hh[c]){float lo=tp,hi=t;
                 for(int m=0;m<6;m++){float md=(lo+hi)*.5f;V z=mad(o,d,md);int c2=idat(ids,N,z);if(hh[c2]>1e-5f&&sqrtf(dot(z,z))<=1+hh[c2]){hi=md;c=c2;}else lo=md;}
                 p=mad(o,d,hi);r=sqrtf(dot(p,p));id=c;hit=1;depth=(r-1)/hh[c];side=(1+hh[c]-r)>hh[c]*.05f+.0004f;break;}
               tp=t;}}}
-        if(!hit&&base){hit=1;p=q1;id=idat(ids,N,p);if(hh[id]>1e-5f){side=0;}}
+        if(!hit&&base){hit=1;p=q1;id=idat(ids,N,p);if(!g&&dot(q1,d)<-.3f)simple=1;}
       }
       if(hit){V n=norm(p);float raised=hh[id]>1e-5f;V t=texat(tex,TN,p);
         float nl=dot(n,sun);float lit=.30f+.80f*(nl>0?nl:0);
@@ -65,7 +66,8 @@ void render(uint8_t*out,int W,int H,int y0,int y1,const float*cam,float f,float 
         cr+=.20f*fr*lit;cg+=.52f*fr*lit;cb+=1.05f*fr*lit;al=1;}
       else if(b<0){float m=sqrtf(dm>1?dm:1)-1;float g=expf(-m*16.f)*.75f+expf(-m*4.2f)*.20f;
         V pc=norm(mad(o,d,-b));float sl=.45f+.55f*dot(pc,sun);g*=sl<.15f?.15f:sl;if(g>1)g=1;cr=.25f*g;cg=.58f*g;cb=1.f*g;al=g;}
+      if(s<0){if(!simple)continue;ar=cr;ag=cg;ab=cb;aa=al;ns=1;break;}
       ar+=cr;ag+=cg;ab+=cb;aa+=al;}
-    float iv=255.f/(SS*SS);uint8_t*q=out+((long)(y-y0)*W+x)*4;float v;
+    float iv=255.f/ns;uint8_t*q=out+((long)(y-y0)*W+x)*4;float v;
     v=ar*iv;q[0]=v>255?255:v;v=ag*iv;q[1]=v>255?255:v;v=ab*iv;q[2]=v>255?255:v;v=aa*iv;q[3]=v>255?255:v;
   }}

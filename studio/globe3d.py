@@ -5,7 +5,7 @@
   img = g.render(view, {"India": (0.05, (255,170,40), 1.0)}, W, H)      # height, colour, colour mix
   x, y, vis = g.project(view, lon, lat, h)     # same camera, for labels / arcs
 view = dict(lon, lat, dist, tilt, yaw, c, cx, cy, f) — see `cam()`. Borders: Natural Earth, India's official view."""
-import ctypes, math, os, subprocess, hashlib
+import ctypes, fcntl, math, os, subprocess, hashlib
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw
@@ -40,13 +40,16 @@ def _face_dirs(n):
 class Globe:
     def __init__(self, cache):
         os.makedirs(cache, exist_ok=True)
+        lock = open(os.path.join(cache, "globe.lock"), "w")
+        fcntl.flock(lock, fcntl.LOCK_EX)             # several render workers may start at once — only one builds the cache
         self.lib = _lib(cache)
         self.names = sorted({n for n, _, _ in mk.COUNTRIES})
         assert len(self.names) < 255, len(self.names)
         self.idx = {n: i + 1 for i, n in enumerate(self.names)}
         f = os.path.join(cache, "globe_cube.npz")
         if not os.path.exists(f):
-            self._build(f)
+            self._build(f + ".tmp.npz"); os.replace(f + ".tmp.npz", f)
+        lock.close()
         z = np.load(f); self.ids, self.tex = z["ids"], z["tex"]
         self.near = {}
 
