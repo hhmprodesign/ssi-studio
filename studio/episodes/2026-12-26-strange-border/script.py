@@ -1,6 +1,6 @@
 # The world's strangest border — Dahala Khagrabari and the India–Bangladesh enclaves. Script approved 25 Dec 2026.
 # Hook (Harsh, option B): "India ke charon taraf Bangladesh… uske charon taraf India… aur phir Bangladesh!"
-# Voice: parvati_excited (1.1x at render).
+# Voice: parvati_excited (1.1x, baked into voice/*.wav).
 # Facts (checked 25 Dec 2026):
 #   - MEA Land Boundary Agreement booklet: 111 Indian enclaves (17,160.63 acres) → Bangladesh, 51 (7,110.02 acres) → India;
 #     51,549 residents (joint count, July 2011); poor electricity / schools / health; exchange "notional"; LBA 16 May 1974;
