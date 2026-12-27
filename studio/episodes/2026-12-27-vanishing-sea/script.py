@@ -1,7 +1,7 @@
 # The beach where the sea disappears — Chandipur, Odisha. Script approved 27 Dec 2026.
 # Hook (Harsh, option A): "Yahan samundar roz GAAYAB ho jaata hai… UPSC ne poocha, ye jagah kaunsi hai?"
 # Reel ≈ 27 s: never says or shows the answer (four options at the end). YouTube ≈ 4 min: answer in part 1, open loops, more facts.
-# Voice: parvati_excited.
+# Voice: parvati_excited (1.1x, baked into voice/*.wav); line 7 ends with the clean clip of line 36.
 # Facts (checked 27 Dec 2026):
 #   - Up to 5 km, twice a day: Balasore district website; Odisha Tourism. A coastal study gives a ~4 km wide intertidal flat → say "tak".
 #   - UPSC Prelims 2017 GS-1: Bhavnagar / Bheemunipatnam / Chandipur / Nagapattinam → Chandipur.
@@ -77,3 +77,4 @@ GAPS_SHORT = {N[k]: v for k, v in dict(hook=.3, sand=.25, where=.3, moon_s=.15, 
 _S = "hook sand where moon_s flat_s twice ask_s".split()
 CUTS = {"short": [N[k] for k in _S],
         "long": [N["hook"], N["sand"]] + [i for k, i in N.items() if k not in _S]}
+TAIL_SHORT = 1.7          # the Reel ends on the question and loops (no end card)

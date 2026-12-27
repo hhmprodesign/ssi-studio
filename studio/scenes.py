@@ -88,7 +88,8 @@ class Cut:
             g = gaps.get(i, 0.25) if n < len(self.lines) - 1 else 0.0
             parts += [a, np.zeros(int(g * sr), np.float32)]
             t = self.end[i] + g
-        self.dur = round(self.end[self.lines[-1]] + 3.0, 2)
+        # script.TAIL_SHORT / TAIL_LONG: seconds after the last word (default 3 = room for the end card)
+        self.dur = round(self.end[self.lines[-1]] + getattr(script, "TAIL_" + name.upper(), 3.0), 2)
         os.makedirs(out, exist_ok=True)
         v = np.concatenate(parts)
         v = np.concatenate([v, np.zeros(max(0, int(self.dur * sr) - len(v)), np.float32)])
@@ -1108,6 +1109,8 @@ def frame(t):
         img = render_scene(idx, t)
     last = CUT.lines[-1]
     ke = ramp(t, CUT.start[last] - 0.2, CUT.start[last] + 0.25)
+    if CUT.name in getattr(STORY, "NO_END_CARD", ()):          # a looping Reel: no white card at the end
+        ke = 0.0
     credit = getattr(STORY, "END_CREDIT", "")
     parts = credit.split(" · ")
     while len(parts) > 1 and mk.MONT(20, 600).getlength(" · ".join(parts)) > W - 80:
