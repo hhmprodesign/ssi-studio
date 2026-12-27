@@ -18,7 +18,7 @@ Save for revision 📌 Follow @thesmartstudyindia for daily UPSC/SSC/RRB/State P
 
 Tides, high tide low tide, vanishing sea beach, UPSC previous year question, Indian geography, map facts, geography GK
 
-📷 Amritachattopadhyay10, Sayantani10, B.Sunita M (CC BY-SA 4.0), Nature video HD-4K (CC BY 3.0) | Satellite: Copernicus Sentinel-2 | Moon: NASA
+📷 Amritachattopadhyay10, Sayantani10, B.Sunita M, Nihar.race, sarthakm71 (CC BY-SA 4.0), Nature video HD-4K (CC BY 3.0) | Satellite: Copernicus Sentinel-2 | Moon: NASA
 
 #Geography #UPSCPrelims #SSCExam #GK #IncredibleIndia
 ```
@@ -34,7 +34,7 @@ UPSC Prelims 2017: Ye jagah kaunsi hai?
 A) Bhavnagar  B) Bheemunipatnam  C) Chandipur  D) Nagapattinam
 Comment your answer! Poori kahani channel ke full video mein.
 
-Photos: Amritachattopadhyay10, Sayantani10, B.Sunita M (CC BY-SA 4.0), Pansosh (CC0), Nature video HD-4K (CC BY 3.0), NASA. Satellite: Copernicus Sentinel-2. Buoy scene: 3D illustration.
+Photos: Amritachattopadhyay10, Sayantani10, B.Sunita M, Nihar.race, sarthakm71 (CC BY-SA 4.0), Pansosh (CC0), Nature video HD-4K (CC BY 3.0), NASA. Satellite: Copernicus Sentinel-2. Buoy scene: 3D illustration.
 Subscribe to The Smart Study India for daily GK and current affairs.
 ```
 

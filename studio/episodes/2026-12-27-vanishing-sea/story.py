@@ -362,7 +362,8 @@ def place(img, t, a):
 #  Reel + opening
 # ════════════════════════════════════════════════════════════════════════
 def hook(img, t, a):
-    b = beat("hook", .56) - .05; hero(img, t if t < 3.4 else 3.4 + .75 * (1 - math.exp(-(t - 3.4) / .75)))
+    b = beat("hook", .56) - .05; c = beat("hook", .78) - .05; e = T(("end", "hook")) + .4; m = c + (e - c) * .5
+    shots(img, t, [(-1, lambda: hero(img, t if t < 3.4 else 3.4 + .75 * (1 - math.exp(-(t - 3.4) / .75)))), (c, lambda: photo(img, "sunset", t, c, m, (1.0, 1.16), .5, .40)), (m, lambda: fit(img, live("hightide", t, .30, 3.2), lerp(1.18, 1.02, ease_out(ramp(t, m, e))), .45, .45))]); tag(img, "REAL PHOTO, ISI BEACH KI", t, c + .05)
     head(img, "{y}SAMUNDAR|GAAYAB!" if not WIDE else "{y}SAMUNDAR GAAYAB!", t, -.3, b, size=118 if not WIDE else 100)
     head(img, "UPSC ne poocha:|{y}ye jagah kaunsi hai?" if not WIDE else "UPSC ne poocha: {y}ye jagah kaunsi hai?", t, b); sub(img, "UPSC Prelims 2017", t, b + .25, bg=YELLOW)
 
@@ -679,7 +680,7 @@ WAVE = "Waves footage: Wikimedia (CC BY 3.0)"
 CH = "Photos: Amritachattopadhyay10, Sayantani10 (CC BY-SA 4.0)"
 SATC = "Contains modified Copernicus Sentinel-2 data"
 SCENES = sorted([
-    one("hook", hook), one("sand", sand, "Photos: Amritachattopadhyay10, Sayantani10 (CC BY-SA)"), one("where", where, SATC), one("moon_s", moon_s, "Moon: NASA · Photo: B.Sunita M (CC BY-SA) · Not to scale"), one("flat_s", flat_s, "Time-lapse: Wikimedia (CC0)"), one("twice", twice), one("ask_s", ask_s),
+    one("hook", hook, "3D illustration · Photos: Nihar.race, sarthakm71 (CC BY-SA 4.0)"), one("sand", sand, "Photos: Amritachattopadhyay10, Sayantani10 (CC BY-SA)"), one("where", where, SATC), one("moon_s", moon_s, "Moon: NASA · Photo: B.Sunita M (CC BY-SA) · Not to scale"), one("flat_s", flat_s, "Time-lapse: Wikimedia (CC0)"), one("twice", twice), one("ask_s", ask_s),
     one("tease1", tease1, "Photos: Pascal Abel (CC BY-SA 4.0), Dudva (CC0), Doreen (CC BY 4.0)"), one("tease2", tease2, "Photos: Sniperz11 (CC BY 2.5), Ministry of Defence (GODL) · " + SATC), one("place", place, MAPSRC), one("floor", floor_, "Balasore district, Govt of Odisha · " + SATC + " · " + CH), one("hide", hide),
     one("sky", sky_, "Moon: NASA · Photo: Nihar.race (CC BY-SA 4.0)"), one("bulge", bulge, NOAA), one("spin", spin, NOAA), one("six", six, "Source: NOAA · Time-lapse: Wikimedia (CC0)"), one("late", late, "Source: NOAA · Times: example · Photo: sarthakm71 (CC BY-SA 4.0)"), one("why", why, "Footage: Portobello Beach, Wikimedia (CC BY-SA 4.0)"), one("glass", glass), one("plate", plate), one("flat", flat, SATC + " · Photo: Amritachattopadhyay10 (CC BY-SA 4.0)"),
     one("when", when, "Source: NOAA · Moon: NASA"), one("spring", spring_, NOAA), one("trap", trap, NOAA), one("neap", neap, NOAA), one("khambhat", khambhat, MAPSRC), one("fundy", fundy, "Canadian Hydrographic Service · Photos: Dylan Kereluk (CC BY 2.0)"),
