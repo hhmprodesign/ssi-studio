@@ -1,39 +1,14 @@
 name: Blender once
 on: { push: { branches: ["studio-vanishing-photos"] } }
-permissions: { contents: write }
+permissions: { contents: write, actions: read }
 jobs:
-  plan:
-    if: "!contains(github.event.head_commit.message, '[skip ci]')"
-    runs-on: ubuntu-latest
-    outputs: { j: "${{ steps.p.outputs.j }}" }
-    steps:
-      - id: p
-        run: |
-          python3 -c "
-          import json; J=[]
-          for s,a,n,sp in (('vs_hook','9:16',150,20),('vs_hook','16:9',150,20),('vs_plate','16:9',130,40),('vs_vial','16:9',120,40)):
-              for f in range(1,n+1,25): J.append(dict(id=s+'-'+a.replace(':','x')+'-%03d'%f,s=s,a=a,f=f,e=min(n,f+24),sp=sp,d=a.replace(':','x')))
-          print('j='+json.dumps(J))" >> $GITHUB_OUTPUT
-  r:
-    needs: plan
-    runs-on: ubuntu-latest
-    timeout-minutes: 170
-    strategy: { fail-fast: false, matrix: { x: "${{ fromJSON(needs.plan.outputs.j) }}" } }
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.11" }
-      - run: pip install -q bpy && python studio/episodes/2026-12-27-vanishing-sea/blender_sea.py ${{ matrix.x.s }} --aspect ${{ matrix.x.a }} --frames ${{ matrix.x.f }} ${{ matrix.x.e }} --samples ${{ matrix.x.sp }} --out b3d/${{ matrix.x.d }}
-        env: { STUDIO_PH: "${{ github.workspace }}/studio/_fetch/polyhaven" }
-      - uses: actions/upload-artifact@v4
-        with: { name: "${{ matrix.x.id }}", path: b3d/, retention-days: 2 }
   join:
-    needs: r
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { pattern: "vs_*", merge-multiple: true, path: b3d/ }
+        with: { pattern: "vs_*", merge-multiple: true, path: b3d/, run-id: 52136065426, github-token: "${{ github.token }}" }
       - run: |
           which ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
           for d in 9x16 16x9; do for s in b3d/$d/*; do n=$(basename $s); mkdir -p studio/assets/b3d/$d; ffmpeg -v error -y -framerate 30 -i $s/%04d.png -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p studio/assets/b3d/$d/$n.mp4; done; done
