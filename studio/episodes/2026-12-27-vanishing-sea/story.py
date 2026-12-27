@@ -84,7 +84,7 @@ def tput(img, sp, x, y, k=1.0, sc=1.0, name="", full=None):
     TXT.append((name, x - sp.width * sc / 2 + b[0] * sc, y - sp.height * sc / 2 + b[1] * sc, x - sp.width * sc / 2 + b[2] * sc, y - sp.height * sc / 2 + b[3] * sc, k))
 
 
-def fade(t, t0, until=None, d=.15):
+def fade(t, t0, until=None, d=.30):
     return ramp(t, t0, t0 + d) * (1 - ramp(t, until - .16, until - .02) if until else 1)
 
 
@@ -95,7 +95,7 @@ def head(img, markup, t, t0, until=None, y=None, size=None, x=None, mw=None):
     k = fade(t, t0, until)
     sp = rich_sprite(markup, size or (84 if WIDE else 94), 950, 13); f = min(1.0, (mw or (1480 if WIDE else 900)) / max(1, sp.width - 60))
     cap = (mw or 1480) if WIDE else 990                              # wide: the pop-in stays clear of the logo
-    tput(img, sp, x or CX, y or HY, k, min(pop(t, t0, .32, .2) * f, max(f, cap / max(1, sp.width - 60))), "head:" + markup, f)
+    tput(img, sp, x or CX, y or HY, k, min(pop(t, t0, .32, .07) * f, max(f, cap / max(1, sp.width - 60))), "head:" + markup, f)
 
 
 def sub(img, text, t, t0, until=None, y=None, bg=WHITE, size=None, x=None, mw=None, fg=NAVY):
