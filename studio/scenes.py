@@ -1072,6 +1072,8 @@ SCENES = []          # [(scene, start, end)] for this cut
 
 
 def plan_scenes(story):
+    global WH
+    WH = 0.24 if getattr(story, "SOFT_CUTS", False) else 0.15
     out = []
     lines = CUT.lines
     for n, sc in enumerate(story.SCENES):
@@ -1098,13 +1100,23 @@ def render_scene(idx, t):
     return img
 
 
+def join_scenes(i, j, t, q):
+    """the change between two scenes: a whip, or (story.SOFT_CUTS = True) a calm fade where the old words leave
+    before the new ones come (the story multiplies its text by STORY.TEXT_K)"""
+    if not getattr(STORY, "SOFT_CUTS", False):
+        return mk.whip(render_scene(i, t), render_scene(j, t), q)
+    STORY.TEXT_K = max(0.0, 1 - 2.4 * q); a = render_scene(i, t)
+    STORY.TEXT_K = max(0.0, 2.4 * q - 1.4); b = render_scene(j, t); STORY.TEXT_K = 1.0
+    return Image.blend(a.convert("RGB"), b.convert("RGB"), ease(q)).convert(a.mode)
+
+
 def frame(t):
     idx = max(i for i, (sc, a, b) in enumerate(SCENES) if a <= t or i == 0)
     sc, a, b = SCENES[idx]
     if idx > 0 and t - a < WH:
-        img = mk.whip(render_scene(idx - 1, t), render_scene(idx, t), 0.5 + (t - a) / (2 * WH))
+        img = join_scenes(idx - 1, idx, t, 0.5 + (t - a) / (2 * WH))
     elif idx + 1 < len(SCENES) and b - t < WH:
-        img = mk.whip(render_scene(idx, t), render_scene(idx + 1, t), 0.5 - (b - t) / (2 * WH))
+        img = join_scenes(idx, idx + 1, t, 0.5 - (b - t) / (2 * WH))
     else:
         img = render_scene(idx, t)
     last = CUT.lines[-1]

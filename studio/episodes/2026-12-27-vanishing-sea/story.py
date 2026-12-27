@@ -17,6 +17,7 @@ from script import EXAM_CARD, N
 HIGHLIGHT, BORDERS = {}, []
 ZOOMS = [(48.0, 116.0, -20.0, 54.0), (80.0, 94.0, 15.0, 27.5), (84.6, 89.6, 19.0, 23.2), (67.5, 77.0, 17.5, 25.5)]
 NO_END_CARD = ("short",)
+SOFT_CUTS, TEXT_K = True, 1.0         # calm fades between scenes (feedback 28 Dec: pictures changed too fast)
 END_CREDIT = "Balasore district · NOAA · WTI · DRDO · 3D: illustration, not to scale · Map: Natural Earth (India's official view)"
 ILL = "3D illustration, not to scale"
 MAPSRC = "Map: Natural Earth (India's official view)"
@@ -68,6 +69,7 @@ class _K:
 
 def tput(img, sp, x, y, k=1.0, sc=1.0, name="", full=None):
     """draw a text sprite and log its ink box; `full` = its scale at rest (so a pop-in does not matter)"""
+    k *= TEXT_K
     if k <= .003:
         return
     f = full if full is not None else sc; b = _ink(_K(sp)); m = 34 if WIDE else 44
@@ -229,7 +231,7 @@ def fit(img, a, zoom=1.0, fx=.5, fy=.5, rot=0.0, dx=0.0, dy=0.0, k=1.0, band=(15
 
 def photo(img, name, t, t0, t1, z=(1.0, 1.12), fx=.5, fy=.5, rot=(0, 0), shake=0.0, to=None, **kw):
     """a real photo with a camera move: fast push on the cut, then a slow drift; optional shake and pan"""
-    q = ramp(t, t0, t1); zoom = lerp(z[0], z[1], q) * (1 + .10 * math.exp(-max(0, t - t0) * 7)); x, y = (lerp(fx, to[0], ease(q)), lerp(fy, to[1], ease(q))) if to else (fx, fy)
+    q = ramp(t, t0, t1); zoom = lerp(z[0], z[1], q); shake *= .25; x, y = (lerp(fx, to[0], ease(q)), lerp(fy, to[1], ease(q))) if to else (fx, fy)
     dx = shake * (math.sin(t * 61) + .6 * math.sin(t * 97 + 1)); dy = shake * (math.sin(t * 73 + 2) + .6 * math.sin(t * 113)); src = _photo(name, 2400 if max(W, H) else 0)
     fit(img, src, zoom * (1.04 if shake or rot != (0, 0) else 1), x, y, lerp(rot[0], rot[1], q), dx, dy, **kw)
 
@@ -241,15 +243,16 @@ def live(name, t, hz, amp=2.4):
     return cv2.remap(a, (x + ox).astype(np.float32), (y + oy).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
 
 
-def shots(img, t, items):
-    """fast cuts: [(start, draw)] — the newest one is drawn, with a short white flash on each cut"""
-    i = max([j for j, (s, _) in enumerate(items) if t >= s] or [0]); items[i][1]()
-    if i:
-        k = .55 * (1 - ramp(t, items[i][0], items[i][0] + .13)); k > .01 and img.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, int(255 * k))))
+def shots(img, t, items, d=.45):
+    """calm picture changes: [(start, draw)] — the next picture fades in softly over the one before"""
+    i = max([j for j, (s, _) in enumerate(items) if t >= s] or [0]); k = ease(ramp(t, items[i][0], items[i][0] + d)) if i else 1.0
+    if k >= 1:
+        items[i][1](); return
+    items[i - 1][1](); old = img.copy(); items[i][1](); img.paste(Image.blend(old, img, k), (0, 0))
 
 
-SATS = ("s31", "s27", "s22", "s06", "s05", "s03", "s01", "s00")          # real days, from sea in to sea out
-SDAY = ("29 Mar 2025", "4 Mar 2026", "17 Feb 2026", "18 Apr 2024", "28 Feb 2023", "12 Feb 2026", "7 Feb 2025", "20 Dec 2023")
+SATS = ("s27", "s05", "s00")          # real days, from sea in to sea out
+SDAY = ("4 Mar 2026", "28 Feb 2023", "20 Dec 2023")
 
 
 @lru_cache(8)
@@ -275,7 +278,7 @@ def satellite(img, t, q, zoom=1.0, rot=0.0, at=(.47, .52), cloud=.8, band=(170, 
 
 
 def sat_labels(img, t, q, t0, y=None):
-    i = int(round(min(max(q, 0), 1) * (len(SATS) - 1))); y = y or (850 if WIDE else 1440); txt, bg = ("SAMUNDAR ANDAR", CYAN) if q < .33 else ("SAMUNDAR BAHAR", YELLOW)
+    i = 0 if q < .5 else len(SATS) - 1; y = y or (850 if WIDE else 1440); txt, bg = ("SAMUNDAR ANDAR", CYAN) if q < .5 else ("SAMUNDAR BAHAR", YELLOW)
     tput(img, pill_sprite(f"{txt} · {SDAY[i]}", 38 if WIDE else 44, bg, NAVY), CX, y, fade(t, t0), 1.0, "satlabel")
 
 
@@ -300,7 +303,7 @@ def hero(img, sec, band=(150, 110), z=1.0, blur=0):
 
 def timelapse(img, q, z=1.0, fx=.5, band=(150, 110)):
     """real tide time-lapse; q 0 = sea in … 1 = sea out (the clip played backwards)"""
-    fit(img, vframe("tide_cc0", lerp(3.9, .35, min(max(q, 0), 1)), True), z, fx, .5, band=band, sat=1.15)
+    fit(img, vframe("tide_cc0", lerp(2.7, .5, min(max(q, 0), 1)), True), z, fx, .5, band=band, sat=1.15)
 
 
 def moon(img, x, y, r, t, phase=0.0, k=1.0, glow=.5):
@@ -362,20 +365,19 @@ def place(img, t, a):
 #  Reel + opening
 # ════════════════════════════════════════════════════════════════════════
 def hook(img, t, a):
-    b = beat("hook", .56) - .05; c = beat("hook", .78) - .05; e = T(("end", "hook")) + .4; m = c + (e - c) * .5
-    shots(img, t, [(-1, lambda: hero(img, t if t < 3.4 else 3.4 + .75 * (1 - math.exp(-(t - 3.4) / .75)))), (c, lambda: photo(img, "sunset", t, c, m, (1.0, 1.16), .5, .40)), (m, lambda: fit(img, live("hightide", t, .30, 3.2), lerp(1.18, 1.02, ease_out(ramp(t, m, e))), .45, .45))]); tag(img, "REAL PHOTO, ISI BEACH KI", t, c + .05)
+    b = beat("hook", .56) - .05; hero(img, min(t, 4.95))
     head(img, "{y}SAMUNDAR|GAAYAB!" if not WIDE else "{y}SAMUNDAR GAAYAB!", t, -.3, b, size=118 if not WIDE else 100)
     head(img, "UPSC ne poocha:|{y}ye jagah kaunsi hai?" if not WIDE else "UPSC ne poocha: {y}ye jagah kaunsi hai?", t, b); sub(img, "UPSC Prelims 2017", t, b + .25, bg=YELLOW)
 
 
 def sand(img, t, a):
-    b = beat("sand", .52) - .08; e = T(("end", "sand")) + .4; m = b + (e - b) * .52
-    shots(img, t, [(a - 1, lambda: fit(img, vframe("waves", t - a + .3), lerp(1.0, 1.18, ramp(t, a - .2, b)), .5, .62, sat=1.15)), (b, lambda: fit(img, live("flats", t, .5), lerp(1.12, 1.0, ease_out(ramp(t, b, m))), .5, .5, sat=1.25)), (m, lambda: photo(img, "walkers", t, m, e, (1.15, 1.32), .40, .60, to=(.62, .60)))])
+    b = beat("sand", .52) - .08; e = T(("end", "sand")) + .4
+    shots(img, t, [(a - 1, lambda: fit(img, vframe("waves", (t - a + .3) * .8, True), lerp(1.0, 1.07, ramp(t, a - .2, b)), .5, .62, sat=1.15)), (b, lambda: fit(img, live("flats", t, .5), lerp(1.06, 1.0, ramp(t, b, e)), .5, .5, sat=1.25))])
     head(img, "Kuch ghante pehle:|{c}LEHREIN!" if not WIDE else "Kuch ghante pehle: {c}LEHREIN!", t, a, b); head(img, "Ab 5 km tak|{y}SIRF RET!" if not WIDE else "Ab 5 km tak {y}SIRF RET!", t, b, size=110 if not WIDE else 94); tag(img, "REAL PHOTO, ISI BEACH KI", t, b + .1)
 
 
 def where(img, t, a):
-    e = T(("end", "where")) + .35; q = ease(ramp(t, a + .15, e - .35)); satellite(img, t, q, lerp(1.0, 1.16, ramp(t, a, e)), lerp(-3, 2, ramp(t, a, e)), cloud=.5)
+    e = T(("end", "where")) + .35; q = ease(ramp(t, a + .1, e - .2)); satellite(img, t, q, lerp(1.0, 1.05, ramp(t, a, e)), 0, cloud=.35)
     head(img, "Itna PAANI|{y}jaata KAHAN hai?" if not WIDE else "Itna PAANI {y}jaata KAHAN hai?", t, a, size=104 if not WIDE else 92); sat_labels(img, t, q, a); tag(img, "REAL SATELLITE PHOTO", t, a + .1)
 
 
@@ -384,31 +386,28 @@ def moon_over_sea(img, t, a, e, r0=.30, r1=.40):
 
 
 def moon_s(img, t, a):
-    b = beat("moon_s", .48); e = T(("end", "moon_s"))
-    if t < b:
-        moon_over_sea(img, t, a - .2, b, .36, .46)
-    else:
-        g = spring((t - b - .1) / .9); cam = earth_moon(img, t, g, -182 + 9 * (t - a), .5 * ramp(t, b, b + 3)); pull(img, cam, t, ramp(t, b, b + .3))
-    head(img, "Ye {y}CHAAND{/} ka|KAAM hai!" if not WIDE else "Ye {y}CHAAND{/} ka kaam hai!", t, a, b, size=108 if not WIDE else 96); head(img, "{y}CHAAND{/} ki|GRAVITY!" if not WIDE else "{y}CHAAND{/} ki GRAVITY!", t, b, size=108 if not WIDE else 96); sub(img, "Samundar upar-neeche hota hai", t, b + .3, bg=CYAN)
+    g = ease(ramp(t, a + .6, a + 2.2)); cam = earth_moon(img, t, g, -182 + 5 * (t - a), .3 * ramp(t, a, a + 3)); pull(img, cam, t * .6, ramp(t, a + .3, a + .8))
+    head(img, "{y}CHAAND{/} ki|GRAVITY!" if not WIDE else "{y}CHAAND{/} ki GRAVITY!", t, a, size=108 if not WIDE else 96); sub(img, "Samundar upar-neeche hota hai", t, a + 1.2, bg=CYAN)
 
 
 def flat_s(img, t, a):
-    b = beat("flat_s", .52); e = T(("end", "flat_s")) + .3; timelapse(img, ease(ramp(t, a + .3, e - .3)), lerp(1.0, 1.12, ramp(t, a, e)), .56)
+    b = beat("flat_s", .52); e = T(("end", "flat_s")) + .3; timelapse(img, ramp(t, a - .1, e), lerp(1.0, 1.04, ramp(t, a, e)), .56)
     head(img, "Zameen itni|{y}FLAT!" if not WIDE else "Zameen itni {y}FLAT!", t, a, b, size=108 if not WIDE else 92); head(img, "Paani {y}DOOR|bhaag jaata hai!" if not WIDE else "Paani {y}DOOR{/} bhaag jaata hai!", t, b); tag(img, "REAL TIME-LAPSE: YAGRY, RUSSIA", t, a + .1)
 
 
 def tides(img, t, a, e, n):
     """the hero shot run out and back `n` times"""
-    q = (t - a) / (e - a) * n % 1; hero(img, lerp(.25, 2.5, .5 - .5 * math.cos(q * 2 * math.pi)))
+    q = (t - a) / (e - a) * n % 1; hero(img, lerp(.25, 2.1, .5 - .5 * math.cos(q * 2 * math.pi)))
 
 
 def twice(img, t, a):
-    b = beat("twice", .55); e = T(("end", "twice")) + .25; tides(img, t, a - .15, e, 2)
+    b = beat("twice", .55); e = T(("end", "twice")) + .25; tides(img, t, a - .15, e, 1)
     head(img, "Din mein {y}2 BAAR|GAAYAB" if not WIDE else "Din mein {y}2 BAAR{/} gaayab", t, a, b, size=104 if not WIDE else 90); head(img, "Aur {c}2 BAAR|WAPAS!" if not WIDE else "Aur {c}2 BAAR{/} wapas!", t, b, size=104 if not WIDE else 90)
 
 
 def ask_s(img, t, a):
-    e = S.CUT.dur; hero(img, keyed([(a - .2, 4.6), (e - 1.25, 3.6), (e, .05)], t), (190, 150), blur=5 * (1 - ramp(t, e - 1.1, e - .5))); o = 1 - ramp(t, e - .55, e - .2)
+    """the sea is back: a calm, blurred copy of the first picture, so the Reel loops without a jump"""
+    e = S.CUT.dur; hero(img, .28 * (1 - ramp(t, a - .2, e)), (190, 150), blur=5 * (1 - ease(ramp(t, e - .9, e - .3)))); o = 1 - ramp(t, e - .5, e - .15)
     head(img, "To {y}JAWAB{/} kya hai?", t, a, e - .3); tput(img, options_card(), CX, 960, ramp(t, a, a + .2) * o, pop(t, a), "options", 1.0); sub(img, "Comment your answer!", t, beat("ask_s", .5), e - .3, bg=YELLOW, size=56)
 
 
@@ -417,7 +416,7 @@ def ask_s(img, t, a):
 # ════════════════════════════════════════════════════════════════════════
 def tease1(img, t, a):
     b = beat("tease1", .40); c = beat("tease1", .72); e = T(("end", "tease1")) + .3
-    shots(img, t, [(a - 1, lambda: photo(img, "crab_eye", t, a - .2, b, (1.75, 1.25), .42, .36, (4, 0))), (b, lambda: photo(img, "dino", t, b, c, (1.0, 1.16), .42, .52, (-2, 1), shake=3 * (1 - ramp(t, b, b + .5)))), (c, lambda: photo(img, "crab_under", t, c, e, (1.25, 1.0), .5, .5, (3, 0)))])
+    shots(img, t, [(a - 1, lambda: photo(img, "crab_eye", t, a - .2, c, (1.55, 1.25), .42, .36)), (c, lambda: photo(img, "crab_under", t, c, e, (1.10, 1.0), .5, .5))])
     if t > c:
         img.alpha_composite(Image.new("RGBA", (W, H), (0, 60, 200, int(70 * ramp(t, c, c + .5)))))
     head(img, "Ye {y}AANKH{/} kis jaanwar ki hai?", t, a, b); head(img, "{y}DINOSAUR{/} se bhi PURANA!", t, b, c, size=94); head(img, "Aur khoon… {c}NEELA!", t, c, size=104); tag(img, RP, t, a + .1)
@@ -425,18 +424,18 @@ def tease1(img, t, a):
 
 def tease2(img, t, a):
     b = beat("tease2", .50); c = beat("tease2", .60); m = lerp(a, b, .5); e = T(("end", "tease2")) + .5
-    shots(img, t, [(a - 1, lambda: photo(img, "launch_truck", t, a - .2, m, (1.0, 1.0), .5, .62, to=(.5, .29), shake=5)), (m, lambda: photo(img, "agni", t, m, b, (1.12, 1.0), .5, .33, shake=6)), (b, lambda: satellite(img, t, ease(ramp(t, b + .3, e - .4)), lerp(1.0, 1.15, ramp(t, b, e)), lerp(3, -2, ramp(t, b, e)), cloud=.6))])
+    shots(img, t, [(a - 1, lambda: photo(img, "launch_truck", t, a - .2, b, (1.0, 1.0), .5, .52, to=(.5, .29))), (b, lambda: satellite(img, t, ease(ramp(t, b + .4, e - .4)), lerp(1.0, 1.06, ramp(t, b, e)), 0, cloud=.4))])
     head(img, "Paas mein: {o}MISSILE TEST{/} ki jagah!", t, a, b); head(img, "Par ye samundar {y}JAATA KAHAN{/} hai?", t, b + .02); tag(img, RP, t, a + .1, b); tag(img, "REAL SATELLITE PHOTO", t, b + .05)
 
 
 def floor_(img, t, a):
     b = beat("floor", .56); m = lerp(a, b, .5); e = T(("end", "floor")) + .3
-    shots(img, t, [(a - 1, lambda: satellite(img, t, ease(ramp(t, a - .1, m)), 1.05 + .06 * ramp(t, a, m), 1, cloud=.4)), (m, lambda: fit(img, live("flats", t, .5), lerp(1.0, 1.12, ramp(t, m, b)), .5, .5, sat=1.25)), (b, lambda: photo(img, "walkers", t, b, e, (1.1, 1.45), .30, .62, to=(.68, .62)))])
+    shots(img, t, [(a - 1, lambda: fit(img, live("flats", t, .5), lerp(1.0, 1.08, ramp(t, a, b)), .5, .5, sat=1.25)), (b, lambda: photo(img, "walkers", t, b, e, (1.12, 1.18), .42, .62, to=(.56, .62)))])
     raaz(img, t, 1, a + .1); head(img, "Low tide: paani {y}5 km tak PEECHE", t, a, b); head(img, "Samundar ke {y}FLOOR{/} par chalo!", t, b, size=94); tag(img, "REAL: CHANDIPUR", t, a + .1)
 
 
 def hide(img, t, a):
-    tides(img, t, a - .1, T(("end", "hide")) + .5, 2); raaz(img, t, 1, a - 1); head(img, "{y}HIDE & SEEK{/} BEACH!", t, beat("hide", .38), size=112)
+    tides(img, t, a - .1, T(("end", "hide")) + .5, 1); raaz(img, t, 1, a - 1); head(img, "{y}HIDE & SEEK{/} BEACH!", t, beat("hide", .38), size=112)
 
 
 def sky_(img, t, a):
@@ -520,7 +519,7 @@ def plate(img, t, a):
 
 def flat(img, t, a):
     b = beat("flat", .34); c = beat("flat", .72); e = T(("end", "flat")) + .7; q = .15 + .85 * ease(ramp(t, b, c + .9))
-    shots(img, t, [(a - 1, lambda: fit(img, live("flats", t, .5), lerp(1.0, 1.12, ramp(t, a, b)), .5, .5, sat=1.25)), (b, lambda: satellite(img, t, q, lerp(1.0, 1.22, ramp(t, b, e)), lerp(-4, 3, ramp(t, b, e)), cloud=.4))])
+    shots(img, t, [(a - 1, lambda: fit(img, live("flats", t, .5), lerp(1.0, 1.12, ramp(t, a, b)), .5, .5, sat=1.25)), (b, lambda: satellite(img, t, q, lerp(1.0, 1.08, ramp(t, b, e)), 0, cloud=.35))])
     head(img, "Chandipur wahi {y}PLATE{/} hai!", t, a, b, size=94); head(img, "Paani thoda {c}NEECHE{/}…", t, b, c); head(img, "Samundar {y}KILOMETRE DOOR!", t, c, size=94); tag(img, "REAL PHOTO: CHANDIPUR", t, a + .1, b); tag(img, "REAL SATELLITE PHOTO", t, b + .05)
     if t > b:
         sat_labels(img, t, q, b)
@@ -533,7 +532,7 @@ def starbg(img, t, y=9.0):
 def when(img, t, a):
     b = beat("when", .56); c = beat("when", .80); starbg(img, t); q = ramp(t, a, b)
     if t < b:
-        moon(img, CX, 560, 300, t, abs(1 - (q * 2.0) % 2) if q < 1 else 0)
+        moon(img, CX, 560, 300, t, 1 - ease(q))
     else:
         m = ease(ramp(t, b, b + .35)); moon(img, lerp(CX, 560, m), 540, lerp(300, 235, m), t); label(img, "PURNIMA · Full Moon", 560, 845, t, b + .2, bg=YELLOW)
         k = ramp(t, c - .1, c + .1); moon(img, 1360, 540, 235, t, 1.0, k, 0); ImageDraw.Draw(img).ellipse((1127, 307, 1593, 773), outline=(150, 165, 205, int(200 * k)), width=3); label(img, "AMAVASYA · New Moon", 1360, 845, t, c, bg=(190, 200, 225))
@@ -583,13 +582,13 @@ def fundy(img, t, a):
 
 
 def crab(img, t, a):
-    b = beat("crab", .58); e = T(("end", "crab")) + .3; shots(img, t, [(a - 1, lambda: photo(img, "crab_eye", t, a - .2, b, (1.3, 1.6), .42, .36, (0, 3))), (b, lambda: photo(img, "crab_top", t, b, e, (1.30, 1.05), .58, .58, (-5, 0), shake=3 * (1 - ramp(t, b, b + .4))))])
+    b = beat("crab", .58); e = T(("end", "crab")) + .3; shots(img, t, [(a - 1, lambda: photo(img, "crab_eye", t, a - .2, b, (1.25, 1.35), .42, .36)), (b, lambda: photo(img, "crab_top", t, b, e, (1.10, 1.06), .58, .58))])
     raaz(img, t, 2, a + .1); head(img, "Wo {y}AANKH{/} yaad hai?", t, a, b, size=96); head(img, "{y}HORSESHOE CRAB!", t, b, size=116); tag(img, RP, t, a + .1)
 
 
 def old(img, t, a):
     b, c = beat("old", .32), beat("old", .68); e = T(("end", "old")) + .4
-    shots(img, t, [(a - 1, lambda: photo(img, "crab_red", t, a - .2, b, (1.0, 1.12), .5, .32, (0, 3), band=(150, 200))), (b, lambda: photo(img, "dino", t, b, c, (1.05, 1.2), .42, .46, (2, -1), band=(150, 200))), (c, lambda: photo(img, "crab_top", t, c, e, (1.15, 1.32), .58, .66, (0, 4), band=(150, 200)))])
+    photo(img, "crab_top", t, a - .2, e, (1.06, 1.18), .58, .60, band=(150, 200)); framed(img, "dino", 1545, 455, 420, 300, t, b, .42, .50, 3)
     x0, x1 = 260, 1660; X = lambda ma: lerp(x1, x0, ma / 450); y1, y2 = 790, 915; lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); d.rounded_rectangle((x0 - 60, y1 - 78, x1 + 60, y2 + 60), 36, fill=(8, 18, 48, 205))          # noqa: E731
     q = ease(ramp(t, a + .2, b + .2)); d.rounded_rectangle((x0, y1 - 2, x0 + (x1 - x0) * q + 4, y1 + 34), 18, fill=ORANGE); r = ease(ramp(t, b, b + .8)); r and d.rounded_rectangle((X(230), y2 - 2, lerp(X(230), X(66), r) + 4, y2 + 34), 18, fill=(120, 210, 140)); img.alpha_composite(lay)
     tput(img, rich_sprite("{o}HORSESHOE CRAB{/} · 45 crore saal", 30, 850, 5), 960, y1 - 36, ramp(t, a, a + .2), 1.0, "bar1"); tput(img, rich_sprite("{g}DINOSAURS", 30, 850, 5), X(148), y2 - 32, ramp(t, b, b + .2), 1.0, "bar2")
@@ -599,8 +598,8 @@ def old(img, t, a):
 
 
 def blood(img, t, a):
-    b = beat("blood", .30); e = T(("end", "blood")) + .3; shots(img, t, [(a - 1, lambda: photo(img, "crab_under", t, a - .2, b, (1.0, 1.2), .5, .5, (0, 3))), (b, lambda: fit(img, vframe("vs_vial", (t - b) * 3.6 / max(e - b, 1), True), 1.0, sat=1.15))])
-    raaz(img, t, 2, a - 1); head(img, "Iska {c}NEELA KHOON", t, a, b, size=108); head(img, "Vaccine aur injection ka {y}SAFETY TEST", t, b, size=82); tag(img, RP, t, a + .1, b)
+    b = beat("blood", .30); e = T(("end", "blood")) + .3; fit(img, vframe("vs_vial", (t - a + .2) * 3.25 / max(e - a + .2, 1), True), 1.0, sat=1.15)
+    raaz(img, t, 2, a - 1); head(img, "Iska {c}NEELA KHOON", t, a, b, size=108); head(img, "Vaccine aur injection ka {y}SAFETY TEST", t, b, size=82)
 
 
 def species(img, t, a):
@@ -610,7 +609,7 @@ def species(img, t, a):
 
 
 def itr(img, t, a):
-    b = beat("itr", .42); e = T(("end", "itr")) + .3; shots(img, t, [(a - 1, lambda: photo(img, "launch_truck", t, a - .2, b, (1.0, 1.0), .5, .62, to=(.5, .29), shake=6)), (b, lambda: photo(img, "smart", t, b, e, (1.0, 1.0), .5, .46, to=(.5, .235), shake=5))])
+    b = beat("itr", .42); e = T(("end", "itr")) + .3; photo(img, "smart", t, a - .2, e, (1.0, 1.0), .5, .44, to=(.5, .235))
     raaz(img, t, 3, a + .1); head(img, "Chandipur mein hi: {o}DRDO", t, a, b); head(img, "{y}INTEGRATED TEST RANGE", t, b, size=96); tag(img, RP, t, a + .1)
 
 
@@ -624,8 +623,8 @@ def kalam(img, t, a):
 
 
 def shakti(img, t, a):
-    b, c = beat("shakti", .28), beat("shakti", .74); e = T(("end", "shakti")) + .7; shots(img, t, [(a - 1, lambda: photo(img, "asat", t, a - .2, c, (1.12, 1.0), .5, .74, to=(.5, .295), shake=6)), (c, lambda: photo(img, "agni", t, c, e, (1.0, 1.12), .5, .33, shake=7))])
-    raaz(img, t, 3, a - 1); head(img, "{y}2019{/} · MISSION SHAKTI", t, a, c, size=96); head(img, "Isi island se {y}LAUNCH!", t, c, size=108); sub(img, "Anti-satellite missile", t, b + .5, c, bg=YELLOW, x=460); tag(img, "REAL PHOTO: DRDO", t, a + .1, c); tag(img, "PHOTO: AGNI-IV, 2012", t, c + .05)
+    b, c = beat("shakti", .28), beat("shakti", .74); e = T(("end", "shakti")) + .7; photo(img, "asat", t, a - .2, e, (1.08, 1.0), .5, .72, to=(.5, .295))
+    raaz(img, t, 3, a - 1); head(img, "{y}2019{/} · MISSION SHAKTI", t, a, c, size=96); head(img, "Isi island se {y}LAUNCH!", t, c, size=108); sub(img, "Anti-satellite missile", t, b + .5, c, bg=YELLOW, x=460); tag(img, "REAL PHOTO: DRDO", t, a + .1)
 
 
 def quiz_bg(img, t, a):
@@ -660,10 +659,7 @@ def card(img, t, a):
 
 def back(img, t, a):
     b, c = beat("back", .36), beat("back", .72)
-    if t < b:
-        photo(img, "sunset", t, a - .3, b, (1.0, 1.10), .5, .40)
-    else:
-        hero(img, keyed([(b, 4.6), (c - .2, 3.0), (c + .9, .2), (c + 3, 0.0)], t))
+    shots(img, t, [(a - 1, lambda: photo(img, "sunset", t, a - .3, b, (1.0, 1.05), .5, .40)), (b, lambda: hero(img, keyed([(b, 2.7), (c - .3, 2.3), (c + 1.5, .2), (c + 3, .0)], t)))])
     head(img, "Kabhi {y}CHANDIPUR{/} jao?", t, a, b, size=96); head(img, "{y}TIDE KA TIME{/} zaroor poochna!", t, b, c); head(img, "Samundar {c}WAPAS{/} aata hai!", t, c, size=104)
 
 
@@ -680,12 +676,12 @@ WAVE = "Waves footage: Wikimedia (CC BY 3.0)"
 CH = "Photos: Amritachattopadhyay10, Sayantani10 (CC BY-SA 4.0)"
 SATC = "Contains modified Copernicus Sentinel-2 data"
 SCENES = sorted([
-    one("hook", hook, "3D illustration · Photos: Nihar.race, sarthakm71 (CC BY-SA 4.0)"), one("sand", sand, "Photos: Amritachattopadhyay10, Sayantani10 (CC BY-SA)"), one("where", where, SATC), one("moon_s", moon_s, "Moon: NASA · Photo: B.Sunita M (CC BY-SA) · Not to scale"), one("flat_s", flat_s, "Time-lapse: Wikimedia (CC0)"), one("twice", twice), one("ask_s", ask_s),
-    one("tease1", tease1, "Photos: Pascal Abel (CC BY-SA 4.0), Dudva (CC0), Doreen (CC BY 4.0)"), one("tease2", tease2, "Photos: Sniperz11 (CC BY 2.5), Ministry of Defence (GODL) · " + SATC), one("place", place, MAPSRC), one("floor", floor_, "Balasore district, Govt of Odisha · " + SATC + " · " + CH), one("hide", hide),
+    one("hook", hook), one("sand", sand, "Photos: Amritachattopadhyay10, Sayantani10 (CC BY-SA)"), one("where", where, SATC), one("moon_s", moon_s, ILL), one("flat_s", flat_s, "Time-lapse: Wikimedia (CC0)"), one("twice", twice), one("ask_s", ask_s),
+    one("tease1", tease1, "Photos: Pascal Abel (CC BY-SA 4.0), Doreen (CC BY 4.0)"), one("tease2", tease2, "Photo: Sniperz11 (CC BY 2.5) · " + SATC), one("place", place, MAPSRC), one("floor", floor_, "Balasore district, Govt of Odisha · " + CH), one("hide", hide),
     one("sky", sky_, "Moon: NASA · Photo: Nihar.race (CC BY-SA 4.0)"), one("bulge", bulge, NOAA), one("spin", spin, NOAA), one("six", six, "Source: NOAA · Time-lapse: Wikimedia (CC0)"), one("late", late, "Source: NOAA · Times: example · Photo: sarthakm71 (CC BY-SA 4.0)"), one("why", why, "Footage: Portobello Beach, Wikimedia (CC BY-SA 4.0)"), one("glass", glass), one("plate", plate), one("flat", flat, SATC + " · Photo: Amritachattopadhyay10 (CC BY-SA 4.0)"),
     one("when", when, "Source: NOAA · Moon: NASA"), one("spring", spring_, NOAA), one("trap", trap, NOAA), one("neap", neap, NOAA), one("khambhat", khambhat, MAPSRC), one("fundy", fundy, "Canadian Hydrographic Service · Photos: Dylan Kereluk (CC BY 2.0)"),
-    one("crab", crab, "Photos: Pascal Abel (CC BY-SA 4.0), Shubham Chatterjee (CC BY-SA 3.0)"), one("old", old, "WTI, Mongabay India · Timeline approximate · Photos: A. Hosper (CC BY), Dudva (CC0), S. Chatterjee (CC BY-SA)"), one("blood", blood, "LAL test · Source: WTI · Photo: Doreen (CC BY 4.0) · Vials: 3D illustration"), one("species", species, "Mongabay India · Photos: Shubham Chatterjee (CC BY-SA 3.0), Amada44 (CC BY 3.0)"),
-    one("itr", itr, "Photos: Sniperz11 (CC BY 2.5), Ministry of Defence (GODL-India)"), one("kalam", kalam, MAPSRC), one("shakti", shakti, "Photos: Ministry of Defence (GODL-India)"),
+    one("crab", crab, "Photos: Pascal Abel (CC BY-SA 4.0), Shubham Chatterjee (CC BY-SA 3.0)"), one("old", old, "WTI, Mongabay India · Timeline approximate · Photos: S. Chatterjee (CC BY-SA 3.0), Dudva (CC0)"), one("blood", blood, "LAL test · Source: WTI · 3D illustration"), one("species", species, "Mongabay India · Photos: Shubham Chatterjee (CC BY-SA 3.0), Amada44 (CC BY 3.0)"),
+    one("itr", itr, "Photo: Ministry of Defence (GODL-India)"), one("kalam", kalam, MAPSRC), one("shakti", shakti, "Photo: Ministry of Defence (GODL-India)"),
     scene(N["quiz"], ("color",), [custom(0.0, lambda img, t, k, a: quiz_bg(img, t, T("quiz"))), quiz(N["quiz"], *Q, reveal=N["answer"], answer_text="COPPER!")], "Photo: Shubham Chatterjee (CC BY-SA 3.0)"),
     one("card", card, None), one("back", back, "Photo: Nihar.race (CC BY-SA 4.0) · 3D illustration"),
     scene(999, "map", cam=[(0.0, INDIA_V)]),                  # never shown: makes build.py prepare the map levels

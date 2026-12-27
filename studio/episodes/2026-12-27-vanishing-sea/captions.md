@@ -18,7 +18,7 @@ Save for revision 📌 Follow @thesmartstudyindia for daily UPSC/SSC/RRB/State P
 
 Tides, high tide low tide, vanishing sea beach, UPSC previous year question, Indian geography, map facts, geography GK
 
-📷 Amritachattopadhyay10, Sayantani10, B.Sunita M, Nihar.race, sarthakm71 (CC BY-SA 4.0), Nature video HD-4K (CC BY 3.0) | Satellite: Copernicus Sentinel-2 | Moon: NASA
+📷 Amritachattopadhyay10 (CC BY-SA 4.0), Nature video HD-4K (CC BY 3.0) | Satellite: Copernicus Sentinel-2
 
 #Geography #UPSCPrelims #SSCExam #GK #IncredibleIndia
 ```
@@ -34,7 +34,7 @@ UPSC Prelims 2017: Ye jagah kaunsi hai?
 A) Bhavnagar  B) Bheemunipatnam  C) Chandipur  D) Nagapattinam
 Comment your answer! Poori kahani channel ke full video mein.
 
-Photos: Amritachattopadhyay10, Sayantani10, B.Sunita M, Nihar.race, sarthakm71 (CC BY-SA 4.0), Pansosh (CC0), Nature video HD-4K (CC BY 3.0), NASA. Satellite: Copernicus Sentinel-2. Buoy scene: 3D illustration.
+Photo and footage: Amritachattopadhyay10 (CC BY-SA 4.0), Pansosh (CC0), Nature video HD-4K (CC BY 3.0). Satellite: Copernicus Sentinel-2. Buoy scene: 3D illustration.
 Subscribe to The Smart Study India for daily GK and current affairs.
 ```
 
@@ -69,7 +69,7 @@ Exam question: Horseshoe crab ka khoon neela kis metal ki wajah se hota hai?
 A) Iron  B) Copper  C) Zinc  D) Magnesium
 
 Sources: Balasore district website (Govt of Odisha), NOAA, Canadian Hydrographic Service, Wildlife Trust of India, Mongabay India, DRDO.
-Photos and footage (Wikimedia Commons, cropped and colour-adjusted): Amritachattopadhyay10 (CC BY-SA 4.0), sarthakm71 (CC BY-SA 4.0), Sayantani10 (CC BY-SA 4.0), Nihar.race (CC BY-SA 4.0), B.Sunita M (CC BY-SA 4.0), Shubham Chatterjee (CC BY-SA 3.0), Pascal Abel (CC BY-SA 4.0), Doreen (CC BY 4.0), Andre Hosper (CC BY 4.0), Amada44 (CC BY 3.0), Dylan Kereluk (CC BY 2.0), Sniperz11 (CC BY 2.5 in), Ministry of Defence (GODL-India), Dudva (CC0), Nature video, HD - 4K (CC BY 3.0), Pansosh (CC0), NASA (Public domain), Danieljksn (CC BY-SA 4.0).
+Photos and footage (Wikimedia Commons, cropped and colour-adjusted): Amritachattopadhyay10 (CC BY-SA 4.0), sarthakm71 (CC BY-SA 4.0), Sayantani10 (CC BY-SA 4.0), Nihar.race (CC BY-SA 4.0), Shubham Chatterjee (CC BY-SA 3.0), Pascal Abel (CC BY-SA 4.0), Doreen (CC BY 4.0), Amada44 (CC BY 3.0), Dylan Kereluk (CC BY 2.0), Sniperz11 (CC BY 2.5 in), Ministry of Defence (GODL-India), Dudva (CC0), Nature video, HD - 4K (CC BY 3.0), Pansosh (CC0), NASA (Public domain), Danieljksn (CC BY-SA 4.0).
 Satellite: contains modified Copernicus Sentinel-2 data (2023 to 2026). 3D scenes are illustrations, not to scale. Map: Natural Earth (India's official view of borders).
 
 Subscribe to The Smart Study India for daily GK and current affairs for UPSC, SSC, RRB and State PCS.
