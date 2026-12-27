@@ -6,7 +6,7 @@ C=.cache; mkdir -p $C/fonts $C/naturalearth $C/kokoro
 PIP="pip install -q"; python3 -c "import sys; sys.exit(0 if sys.prefix==sys.base_prefix else 1)" && PIP="$PIP --break-system-packages" || true
 $PIP numpy pillow shapely pyproj pyshp soundfile kokoro-onnx basemap-data scipy opencv-python-headless
 R=https://raw.githubusercontent.com
-get() { [ -s "$2" ] || curl -sSfL -o "$2" "$1"; }
+get() { [ -s "$2" ] || curl -sSfL --retry 8 --retry-all-errors --retry-delay 6 -o "$2" "$1"; }
 # fonts (SIL Open Font License)
 get "$R/google/fonts/main/ofl/montserrat/Montserrat%5Bwght%5D.ttf" $C/fonts/Montserrat.ttf
 get "$R/google/fonts/main/ofl/cinzel/Cinzel%5Bwght%5D.ttf" $C/fonts/Cinzel.ttf
