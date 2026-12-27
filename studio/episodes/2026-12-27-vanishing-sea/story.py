@@ -602,7 +602,7 @@ def blur_bg():
 
 
 def card(img, t, a):
-    img.alpha_composite(blur_bg()); n = min(len(EXAM_CARD), 1 + int(max(0, t - a - .1) / .18)); tput(img, exam_card(n), CX, H / 2 + 20, 1, 1, "examcard"); sub(img, "Screenshot le sakte ho!", t, T(("end", "card")) + .2, y=1008 if WIDE else 1600, bg=YELLOW, size=32 if WIDE else 44)
+    img.alpha_composite(blur_bg()); n = min(len(EXAM_CARD), 1 + int(max(0, t - a - .1) / .18)); tput(img, exam_card(n), CX, H / 2 + 20, 1, 1, "examcard"); sub(img, "Take a screenshot, for exam pointers!", t, T(("end", "card")) + .2, y=1008 if WIDE else 1600, bg=YELLOW, size=32 if WIDE else 44)
 
 
 def back(img, t, a):
