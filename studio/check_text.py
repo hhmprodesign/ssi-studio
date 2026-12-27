@@ -11,7 +11,10 @@ sc = build.load(ep + "/script.py", "script"); S.EP_DIR = ep; S.CUT = S.Cut(ep, s
 W, H = S.W, S.H; blank = np.zeros((H, W, 3), np.uint8)
 class Off:
     beach = blocks = space = lambda self, *a, **k: blank
-st.sea = lambda: Off(); st.moon_disc = lambda f: Image.new("RGBA", (560, 560))
+st.sea = lambda: Off()
+if hasattr(st, "NF"):                                          # photo / footage stories: skip the pictures, keep the text
+    st.fit = st.moon = lambda *a, **k: None; st.live = st._photo = st.vframe = lambda *a, **k: None; st.satellite = lambda *a, **k: None; st.framed = st.hero = lambda *a, **k: None; st.blur_bg = lambda: Image.new("RGBA", (W, H))
+st.moon_disc = lambda f: Image.new("RGBA", (560, 560))
 lx, ly = mk.LOGO_POS[:2]; fixed = [("LOGO", lx - 45, ly - 45, lx + 45, ly + 45, 1)]
 inv = {v: k for k, v in sc.N.items()}; bad = {}; n = 0
 own = sorted(s["line"] for s in st.SCENES if s["line"] in S.CUT.lines)
