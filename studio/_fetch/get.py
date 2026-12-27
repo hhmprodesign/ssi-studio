@@ -1,0 +1,59 @@
+import json,os,re,sys,time,subprocess,urllib.parse,urllib.request
+sys.argv=[sys.argv[0]]+sys.argv[1:]
+UA={"User-Agent":"SmartStudyIndia-studio/1.0 (https://github.com/hhmprodesign/ssi-studio)"}; API="https://commons.wikimedia.org/w/api.php"
+OK=re.compile(r"^(public domain|pd|cc0|cc[ -]by(-sa)?([ -][0-9.]+)?( [a-z]+)?$|godl|government open data)",re.I); BAD=re.compile(r"\b(nc|nd)\b",re.I)
+Q={"chandipur":["Chandipur beach Odisha","Chandipur Sea Beach Balasore","Chandipur low tide","Chandipur Balasore"],
+"boat":["fishing boat low tide India beach","boat stranded low tide sand","Odisha fishing boat beach"],
+"flat":["low tide sand ripples beach","tidal flat aerial","people walking tidal flat","Wadden Sea mudflat walking"],
+"crab":["Tachypleus gigas","Horseshoe crab Odisha","Carcinoscorpius rotundicauda","Limulus polyphemus beach","horseshoe crab spawning"],
+"blood":["horseshoe crab blood","Limulus amebocyte lysate","horseshoe crab bleeding laboratory"],
+"missile":["Mission Shakti ASAT launch","DRDO missile launch Abdul Kalam Island","Agni missile launch","Integrated Test Range Chandipur","Prithvi missile launch Chandipur","Astra Akash missile Chandipur"],
+"fundy":["Hopewell Rocks low tide","Hopewell Rocks high tide","Bay of Fundy low tide boats","Halls Harbour low tide"],
+"khambhat":["Gulf of Khambhat satellite","Gulf of Khambhat","Stambheshwar Mahadev temple sea"],
+"moon":["full moon over sea","FullMoon2010","moon rise ocean India"],
+"wheeler":["Wheeler Island Odisha","Abdul Kalam Island"],
+"dino":["Tyrannosaurus skeleton museum","dinosaur skeleton museum Natural History"]}
+V=["tide time-lapse","low tide timelapse","high tide timelapse beach","Bay of Fundy tide","tidal flat drone","beach waves aerial drone","ocean waves beach","horseshoe crab","Tachypleus","Limulus","full moon rising timelapse","moonrise","Moon rotation NASA","Earth rotating from space DSCOVR","Wadden Sea","Mont Saint-Michel tide","missile launch India","Agni missile","rocket launch","vaccine laboratory vial","fishing boat beach India","tide"]
+def get(p):
+    for i in range(4):
+        try: return json.load(urllib.request.urlopen(urllib.request.Request(API+"?"+urllib.parse.urlencode({**p,"format":"json"}),headers=UA),timeout=60))
+        except Exception as e: time.sleep(5*(i+1))
+    return {}
+cl=lambda h: re.sub(r"<[^>]+>","",h or "").strip()
+def find(q,ft,n):
+    d=get({"action":"query","generator":"search","gsrsearch":f"filetype:{ft} {q}","gsrnamespace":6,"gsrlimit":30,"prop":"imageinfo","iiprop":"url|size|extmetadata|mime","iiurlwidth":2000})
+    for p in sorted(d.get("query",{}).get("pages",{}).values(),key=lambda p:p.get("index",99)):
+        ii=(p.get("imageinfo") or [{}])[0]; m=ii.get("extmetadata",{}); lic=cl(m.get("LicenseShortName",{}).get("value"))
+        if OK.match(lic) and not BAD.search(lic): yield p["title"],ii,lic,{"title":p["title"],"license":lic,"artist":cl(m.get("Artist",{}).get("value"))[:120],"desc":cl(m.get("ImageDescription",{}).get("value"))[:200],"size":[ii.get("width"),ii.get("height")],"page":ii.get("descriptionurl")}
+def dl(u,f):
+    for i in range(4):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=180) as r, open(f,"wb") as o: o.write(r.read()); return True
+        except Exception as e: print(e,u); time.sleep(8*(i+1))
+out="studio/_fetch/photos"; os.makedirs(out,exist_ok=True); idx=[]
+if sys.argv[1]=="photos":
+    for k,qs in Q.items():
+        seen=set(); n=0
+        for q in qs:
+            c=0
+            for t,ii,lic,info in find(q,"bitmap",30):
+                if t in seen or c>=(12 if k=="chandipur" else 6): continue
+                if ii.get("mime") not in("image/jpeg","image/png") or min(ii.get("width",0),ii.get("height",0))<700: continue
+                seen.add(t); n+=1; c+=1; f=f"{k}_{n:02d}.jpg"
+                if dl(ii.get("thumburl") or ii["url"],f"{out}/{f}"): idx.append({"file":f,**info})
+                time.sleep(.6)
+    json.dump(idx,open("studio/_fetch/photos.json","w"),indent=1,ensure_ascii=False)
+else:
+    out="studio/_fetch/video"; os.makedirs(out,exist_ok=True); seen=set(); n=0
+    for q in V:
+        c=0
+        for t,ii,lic,info in find(q,"video",30):
+            if t in seen or c>=6 or min(ii.get("width",0),ii.get("height",0))<700 or ii.get("size",0)>250e6: continue
+            seen.add(t); f=f"{out}/{n:03d}.src"
+            if not dl(ii["url"],f): continue
+            dur=float(subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",f],capture_output=True,text=True).stdout.strip() or 0)
+            fps=max(12/max(dur,1),.01)
+            subprocess.run(["ffmpeg","-v","error","-y","-i",f,"-vf",f"fps={fps},scale=320:180:force_original_aspect_ratio=decrease,pad=320:180:(ow-iw)/2:(oh-ih)/2,tile=6x2","-frames:v","1",f"{out}/{n:03d}.jpg"])
+            os.remove(f); idx.append({"file":f"{n:03d}","q":q,"dur":dur,"url":ii["url"],**info}); n+=1; c+=1; time.sleep(1)
+    json.dump(idx,open("studio/_fetch/video.json","w"),indent=1,ensure_ascii=False)
+print(len(idx))
