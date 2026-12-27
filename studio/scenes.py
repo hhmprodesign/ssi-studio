@@ -1039,6 +1039,8 @@ def draw_item(img, it, t, s0, s1):
         reveal = tr is not None and t >= tr - 0.05
         if not reveal:
             img.alpha_composite(Image.new("RGBA", (W, H), NAVY + (int(110 * k),)))
+        elif getattr(STORY, "SOFT_CUTS", False) and t < tr + .6:          # the dark veil lifts slowly, no flash
+            img.alpha_composite(Image.new("RGBA", (W, H), NAVY + (int(110 * (1 - ease((t - tr + .05) / .65))),)))
         if WIDE:
             cx = 1440 if not reveal else lerp(1440, 1560, ease((t - tr) / 0.5))
             cy, scl = 400, (0.9 if not reveal else lerp(0.9, 0.72, ease((t - tr) / 0.5)))
@@ -1062,7 +1064,8 @@ def draw_item(img, it, t, s0, s1):
             sc_ = min(1.0, ((cx - 330 * scl) * 2 - 60 if WIDE else W - 60) / sp.width)   # never under the card / off screen
             ax = max(ax, sp.width * sc_ / 2 + 20) if WIDE else ax
             put(img, sp, ax, ay, ramp(t, tr - 0.05, tr + 0.2), pop(t, tr - 0.05, 0.4, 0.3) * sc_)
-            flash(img, t, tr - 0.05, 0.3, 150)
+            if not getattr(STORY, "SOFT_CUTS", False):
+                flash(img, t, tr - 0.05, 0.3, 150)
     elif kd == "custom":
         it["fn"](img, t, k, a)
 
