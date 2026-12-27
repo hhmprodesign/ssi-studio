@@ -5,12 +5,12 @@ jobs:
   get:
     if: "!contains(github.event.head_commit.message, '[skip ci]')"
     runs-on: ubuntu-latest
-    strategy: { fail-fast: false, matrix: { k: [photos, video, sat] } }
+    strategy: { fail-fast: false, matrix: { k: [photos, video, sat, ph] } }
     steps:
       - uses: actions/checkout@v4
       - run: |
           pip -q install rasterio pillow numpy; which ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
-          if [ ${{ matrix.k }} = sat ]; then python studio/_fetch/sat.py; else python studio/_fetch/get.py ${{ matrix.k }}; fi
+          if [ ${{ matrix.k }} = sat ] || [ ${{ matrix.k }} = ph ]; then python studio/_fetch/${{ matrix.k }}.py; else python studio/_fetch/get.py ${{ matrix.k }}; fi
       - run: |
           git config user.name bot; git config user.email bot@users.noreply.github.com; git add -f studio/_fetch; git commit -qm "fetch ${{ matrix.k }} [skip ci]"
           for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 5; done
