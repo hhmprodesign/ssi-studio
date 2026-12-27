@@ -104,6 +104,10 @@ else:
     bpy.ops.mesh.primitive_plane_add(size=60); tb = bpy.context.object; tb.data.materials.append(RK.pbr("table", "oak_wood_planks", .42, haze=None))
 
     def lathe(name, prof, seg=96):
+        if len(prof) < 30:                                            # support loops: crisp corners with smooth shading
+            q = [prof[0]]
+            for (r0, z0), (r1, z1) in zip(prof, prof[1:]): d = math.hypot(r1 - r0, z1 - z0); e = min(.25, .006 / max(d, 1e-6)); q += [(r0 + (r1 - r0) * e, z0 + (z1 - z0) * e), (r1 + (r0 - r1) * e, z1 + (z0 - z1) * e), (r1, z1)]
+            prof = q
         vs, fs = [], []; n = len(prof)
         for i in range(seg):
             a = 2 * math.pi * i / seg; vs += [(r * math.cos(a), r * math.sin(a), z) for r, z in prof]
@@ -124,7 +128,7 @@ else:
         m3 = g.n("ShaderNodeMixShader"); g.L.new(lp.outputs["Is Shadow Ray"], m3.inputs[0]); g.L.new(m2.outputs[0], m3.inputs[1]); g.L.new(tr.outputs[0], m3.inputs[2]); g.L.new(m3.outputs[0], o_.inputs[0])
     thin(GL, (.90, .94, .95, 1), (.8, .9, 1, 1), .03, .35); thin(WA, (.42, .74, .93, 1), (.03, .33, .80, 1), .42, .25); sc.cycles.transparent_max_bounces = 16
     if A.shot == "vs_vial":
-        tb.data.materials.clear(); tb.data.materials.append(mat("bench", Base_Color=(.62, .68, .74, 1), Roughness=.16)); BL = mat("blood"); thin(BL, (.10, .42, .95, 1), (.01, .12, .75, 1), .72, .3); AL = mat("alu", Base_Color=(.75, .77, .80, 1), Roughness=.25, Metallic=1.0); RB = mat("rubber", Base_Color=(.03, .09, .28, 1), Roughness=.45)
+        tb.data.materials.clear(); tb.data.materials.append(mat("bench", Base_Color=(.62, .68, .74, 1), Roughness=.16)); BL = mat("blood"); thin(BL, (.10, .42, .95, 1), (.01, .13, .75, 1), .80, .06); bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 9, 0), rotation=(math.pi / 2, 0, 0)); bpy.context.object.data.materials.append(mat('wall', Base_Color=(.05, .12, .20, 1), Roughness=.6)); AL = mat("alu", Base_Color=(.75, .77, .80, 1), Roughness=.25, Metallic=1.0); RB = mat("rubber", Base_Color=(.03, .09, .28, 1), Roughness=.45)
         for i, (x, y) in enumerate([(-1.75, .7), (-.85, .15), (.05, -.35), (.95, .15), (1.85, .7), (-.4, 1.5), (.55, 1.6), (-1.5, 2.2), (1.6, 2.3)]):
             gl = lathe("v", [(0, .02), (.33, .02), (.37, .06), (.37, .92), (.33, 1.02), (.20, 1.09), (.20, 1.22), (.17, 1.22), (.17, 1.08), (.30, 1.0), (.34, .92), (.34, .08), (0, .07)]); gl.data.materials.append(GL); fl = .80
             q = lathe("b", [(0, .075), (.335, .085), (.335, fl), (.32, fl - .004), (0, fl - .004)]); q.data.materials.append(BL); cp = lathe("c", [(0, 1.42), (.225, 1.42), (.24, 1.40), (.24, 1.18), (.215, 1.17), (0, 1.17)]); cp.data.materials.append(AL); rb = lathe("r", [(0, 1.432), (.11, 1.432), (.115, 1.421), (0, 1.421)]); rb.data.materials.append(RB)
