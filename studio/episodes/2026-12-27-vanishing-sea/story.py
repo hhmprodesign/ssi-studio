@@ -42,6 +42,10 @@ def beat(name, frac):
     return min(bs, key=lambda x: abs(x - v)) if bs else v
 
 
+def smooth(x):
+    return x * x * (3 - 2 * x)
+
+
 def spring(q):
     return 0.0 if q <= 0 else 1.0 if q >= 1 else 1 - math.exp(-6 * q) * math.cos(8 * q)
 
@@ -251,8 +255,8 @@ def shots(img, t, items, d=.45):
     items[i - 1][1](); old = img.copy(); items[i][1](); img.paste(Image.blend(old, img, k), (0, 0))
 
 
-SATS = ("s27", "s05", "s00")          # real days, from sea in to sea out
-SDAY = ("4 Mar 2026", "28 Feb 2023", "20 Dec 2023")
+SATS = ("s27", "s00")          # real days, from sea in to sea out
+SDAY = ("4 Mar 2026", "20 Dec 2023")
 
 
 @lru_cache(8)
@@ -278,8 +282,10 @@ def satellite(img, t, q, zoom=1.0, rot=0.0, at=(.47, .52), cloud=.8, band=(170, 
 
 
 def sat_labels(img, t, q, t0, y=None):
-    i = 0 if q < .5 else len(SATS) - 1; y = y or (850 if WIDE else 1440); txt, bg = ("SAMUNDAR ANDAR", CYAN) if q < .5 else ("SAMUNDAR BAHAR", YELLOW)
-    tput(img, pill_sprite(f"{txt} · {SDAY[i]}", 38 if WIDE else 44, bg, NAVY), CX, y, fade(t, t0), 1.0, "satlabel")
+    """the first label fades out completely before the second one fades in"""
+    y = y or (850 if WIDE else 1440)
+    for n, (txt, bg, k) in enumerate((("SAMUNDAR ANDAR", CYAN, 1 - ramp(q, .22, .45)), ("SAMUNDAR BAHAR", YELLOW, ramp(q, .55, .78)))):
+        tput(img, pill_sprite(f"{txt} · {SDAY[n]}", 38 if WIDE else 44, bg, NAVY), CX, y, fade(t, t0) * k, 1.0, "satlabel")
 
 
 RP = "REAL PHOTO"
@@ -303,7 +309,7 @@ def hero(img, sec, band=(150, 110), z=1.0, blur=0):
 
 def timelapse(img, q, z=1.0, fx=.5, band=(150, 110)):
     """real tide time-lapse; q 0 = sea in … 1 = sea out (the clip played backwards)"""
-    fit(img, vframe("tide_cc0", lerp(2.7, .5, min(max(q, 0), 1)), True), z, fx, .5, band=band, sat=1.15)
+    fit(img, vframe("tide_cc0", lerp(2.3, .85, min(max(q, 0), 1)), True), z, fx, .5, band=band, sat=1.15)
 
 
 def moon(img, x, y, r, t, phase=0.0, k=1.0, glow=.5):
@@ -377,7 +383,7 @@ def sand(img, t, a):
 
 
 def where(img, t, a):
-    e = T(("end", "where")) + .35; q = ease(ramp(t, a + .1, e - .2)); satellite(img, t, q, lerp(1.0, 1.05, ramp(t, a, e)), 0, cloud=.35)
+    e = T(("end", "where")) + .35; q = smooth(ramp(t, a, e - .1)); satellite(img, t, q, lerp(1.0, 1.05, ramp(t, a, e)), 0, cloud=.35)
     head(img, "Itna PAANI|{y}jaata KAHAN hai?" if not WIDE else "Itna PAANI {y}jaata KAHAN hai?", t, a, size=104 if not WIDE else 92); sat_labels(img, t, q, a); tag(img, "REAL SATELLITE PHOTO", t, a + .1)
 
 
@@ -408,7 +414,7 @@ def twice(img, t, a):
 def ask_s(img, t, a):
     """the sea is back: a calm, blurred copy of the first picture, so the Reel loops without a jump"""
     e = S.CUT.dur; hero(img, .28 * (1 - ramp(t, a - .2, e)), (190, 150), blur=5 * (1 - ease(ramp(t, e - .9, e - .3)))); o = 1 - ramp(t, e - .5, e - .15)
-    head(img, "To {y}JAWAB{/} kya hai?", t, a, e - .3); tput(img, options_card(), CX, 960, ramp(t, a, a + .2) * o, pop(t, a), "options", 1.0); sub(img, "Comment your answer!", t, beat("ask_s", .5), e - .3, bg=YELLOW, size=56)
+    head(img, "To {y}JAWAB{/} kya hai?", t, a, e - .3); tput(img, options_card(), CX, 960, ease(ramp(t, a, a + .45)) * o, 1.0, "options", 1.0); sub(img, "Comment your answer!", t, beat("ask_s", .5), e - .3, bg=YELLOW, size=56)
 
 
 # ════════════════════════════════════════════════════════════════════════
@@ -424,7 +430,7 @@ def tease1(img, t, a):
 
 def tease2(img, t, a):
     b = beat("tease2", .50); c = beat("tease2", .60); m = lerp(a, b, .5); e = T(("end", "tease2")) + .5
-    shots(img, t, [(a - 1, lambda: photo(img, "launch_truck", t, a - .2, b, (1.0, 1.0), .5, .52, to=(.5, .29))), (b, lambda: satellite(img, t, ease(ramp(t, b + .4, e - .4)), lerp(1.0, 1.06, ramp(t, b, e)), 0, cloud=.4))])
+    shots(img, t, [(a - 1, lambda: photo(img, "launch_truck", t, a - .2, b, (1.0, 1.0), .5, .52, to=(.5, .29))), (b, lambda: satellite(img, t, smooth(ramp(t, b + .3, e - .4)), lerp(1.0, 1.06, ramp(t, b, e)), 0, cloud=.4))])
     head(img, "Paas mein: {o}MISSILE TEST{/} ki jagah!", t, a, b); head(img, "Par ye samundar {y}JAATA KAHAN{/} hai?", t, b + .02); tag(img, RP, t, a + .1, b); tag(img, "REAL SATELLITE PHOTO", t, b + .05)
 
 
@@ -518,7 +524,7 @@ def plate(img, t, a):
 
 
 def flat(img, t, a):
-    b = beat("flat", .34); c = beat("flat", .72); e = T(("end", "flat")) + .7; q = .15 + .85 * ease(ramp(t, b, c + .9))
+    b = beat("flat", .34); c = beat("flat", .72); e = T(("end", "flat")) + .7; q = smooth(ramp(t, b + .2, c + 1.2))
     shots(img, t, [(a - 1, lambda: fit(img, live("flats", t, .5), lerp(1.0, 1.12, ramp(t, a, b)), .5, .5, sat=1.25)), (b, lambda: satellite(img, t, q, lerp(1.0, 1.08, ramp(t, b, e)), 0, cloud=.35))])
     head(img, "Chandipur wahi {y}PLATE{/} hai!", t, a, b, size=94); head(img, "Paani thoda {c}NEECHE{/}…", t, b, c); head(img, "Samundar {y}KILOMETRE DOOR!", t, c, size=94); tag(img, "REAL PHOTO: CHANDIPUR", t, a + .1, b); tag(img, "REAL SATELLITE PHOTO", t, b + .05)
     if t > b:
@@ -654,7 +660,7 @@ def blur_bg():
 
 
 def card(img, t, a):
-    img.alpha_composite(blur_bg()); n = min(len(EXAM_CARD), 1 + int(max(0, t - a - .1) / .18)); tput(img, exam_card(n), CX, H / 2 + 20, 1, 1, "examcard"); sub(img, "Take a screenshot, for exam pointers!", t, T(("end", "card")) + .2, y=1008 if WIDE else 1600, bg=YELLOW, size=32 if WIDE else 44)
+    img.alpha_composite(blur_bg()); n = min(len(EXAM_CARD), 1 + int(max(0, t - a - .1) / .18)); tput(img, exam_card(n), CX, H / 2 + 20, ease(ramp(t, a - .02, a + .4)), 1, "examcard"); sub(img, "Take a screenshot, for exam pointers!", t, T(("end", "card")) + .2, y=1008 if WIDE else 1600, bg=YELLOW, size=32 if WIDE else 44)
 
 
 def back(img, t, a):

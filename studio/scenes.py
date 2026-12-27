@@ -954,6 +954,8 @@ def draw_item(img, it, t, s0, s1):
     if kd in GROUND:
         return
     k, a = _k(it, t, s0, s1)
+    if kd == "custom" and t < s0 + .3 and abs(a - s0) < .01 and getattr(STORY, "SOFT_CUTS", False):
+        k = 1.0          # the incoming picture must be complete from the first frame of a fade (else: a dark blink)
     if k <= 0:
         return
     if kd == "big":
