@@ -2,15 +2,8 @@ import json,os,re,sys,time,subprocess,urllib.parse,urllib.request
 sys.argv=[sys.argv[0]]+sys.argv[1:]
 UA={"User-Agent":"SmartStudyIndia-studio/1.0 (https://github.com/hhmprodesign/ssi-studio)"}; API="https://commons.wikimedia.org/w/api.php"
 OK=re.compile(r"^(public domain|pd|cc0|cc[ -]by(-sa)?([ -][0-9.]+)?( [a-z]+)?$|godl|government open data)",re.I); BAD=re.compile(r"\b(nc|nd)\b",re.I)
-Q={"missile":["Mission Shakti anti-satellite missile","DRDO missile launch","Agni missile launch","Agni-V","Prithvi II missile launch","BrahMos launch Odisha","Akash missile test Chandipur"],
-"cboat":["boats at low tide mudflat","fishing boat stranded low tide","boat aground sand low tide","wooden boat beach low tide India","traditional fishing boat Bay of Bengal beach"],
-"ripple":["sand ripples low tide","ripple marks beach low tide","wet sand reflection beach low tide people","tidal flat people walking low tide"],
-"khambhat":["Gulf of Khambhat","Gulf of Cambay satellite NASA","Bhavnagar mudflat tide","Stambheshwar temple Kavi Kamboi"],
-"moon":["full moon","supermoon over sea","full moon India"],
-"lab":["vaccine vials laboratory","vaccine vial syringe","Limulus amebocyte lysate test"],
-"hopewell":["Hopewell Rocks","Hopewell Rocks low tide people","Hopewell Rocks high tide kayak"],
-"crabgroup":["horseshoe crabs beach spawning Delaware","Limulus polyphemus spawning"]}
-CATS={"chandipur":["Chandipur Beach, Balasore","Chandipur Beach","Chandipur, Odisha","Chandipur, Balasore","Chandipur"],"crabin":["Tachypleus gigas","Carcinoscorpius rotundicauda"],"balasore":["Beaches of Odisha","Balasore district"]}
+Q={"lab":["COVID-19 vaccine vials","vaccine vial","vaccine manufacturing laboratory","Covaxin vial"],"shakti":["Mission Shakti","anti-satellite missile India","PDV Mk-II","Ballistic Missile Defence interceptor DRDO"],"blood":["Limulus blood","horseshoe crab blood collection"],"hopewell":["Hopewell Rocks"],"moon":["Full moon photograph","FullMoon2010"],"plate":["water glass wooden table"]}
+CATS={}
 V=["Hopewell Rocks","Bay of Fundy","low tide","ebb tide","tide timelapse","Gezeiten Zeitraffer","marée basse","Wattenmeer","Limulus polyphemus","horseshoe crabs","Pfeilschwanzkrebs","full moon","moon timelapse","Moon phases 2024 NASA","EPIC Earth moon transit","blue marble rotation","sea waves beach India","Bay of Bengal beach","Puri beach","drone beach aerial","sea shore waves","fishing boats sea India","vaccine manufacturing","DRDO","Agni","missile test"]
 def get(p):
     for i in range(4):
@@ -28,7 +21,7 @@ def dl(u,f):
         try:
             with urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=180) as r, open(f,"wb") as o: o.write(r.read()); return True
         except Exception as e: print(e,u); time.sleep(8*(i+1))
-out="studio/_fetch/photos2"; os.makedirs(out,exist_ok=True); idx=[]
+out="studio/_fetch/photos3"; os.makedirs(out,exist_ok=True); idx=[]
 if sys.argv[1]=="photos":
     for k,qs in Q.items():
         seen=set(); n=0
@@ -51,7 +44,7 @@ if sys.argv[1]=="photos":
                 if dl(ii.get("thumburl") or ii["url"],f"{out}/{f}"): idx.append({"file":f,"title":t,"license":lic,"artist":cl(m.get("Artist",{}).get("value"))[:120],"desc":cl(m.get("ImageDescription",{}).get("value"))[:200],"size":[ii.get("width"),ii.get("height")],"page":ii.get("descriptionurl")})
                 time.sleep(1)
             time.sleep(3)
-    json.dump(idx,open("studio/_fetch/photos2.json","w"),indent=1,ensure_ascii=False)
+    json.dump(idx,open("studio/_fetch/photos3.json","w"),indent=1,ensure_ascii=False)
 else:
     out="studio/_fetch/video2"; os.makedirs(out,exist_ok=True); seen=set(); n=0
     for q in V:
