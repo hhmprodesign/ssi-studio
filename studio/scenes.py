@@ -88,7 +88,8 @@ class Cut:
             g = gaps.get(i, 0.25) if n < len(self.lines) - 1 else 0.0
             parts += [a, np.zeros(int(g * sr), np.float32)]
             t = self.end[i] + g
-        self.dur = round(self.end[self.lines[-1]] + 3.0, 2)
+        # script.TAIL_SHORT / TAIL_LONG: seconds after the last word (default 3 = room for the end card)
+        self.dur = round(self.end[self.lines[-1]] + getattr(script, "TAIL_" + name.upper(), 3.0), 2)
         os.makedirs(out, exist_ok=True)
         v = np.concatenate(parts)
         v = np.concatenate([v, np.zeros(max(0, int(self.dur * sr) - len(v)), np.float32)])
@@ -953,6 +954,8 @@ def draw_item(img, it, t, s0, s1):
     if kd in GROUND:
         return
     k, a = _k(it, t, s0, s1)
+    if kd == "custom" and t < s0 + .3 and abs(a - s0) < .01 and getattr(STORY, "SOFT_CUTS", False):
+        k = 1.0          # the incoming picture must be complete from the first frame of a fade (else: a dark blink)
     if k <= 0:
         return
     if kd == "big":
@@ -1036,6 +1039,8 @@ def draw_item(img, it, t, s0, s1):
         reveal = tr is not None and t >= tr - 0.05
         if not reveal:
             img.alpha_composite(Image.new("RGBA", (W, H), NAVY + (int(110 * k),)))
+        elif getattr(STORY, "SOFT_CUTS", False) and t < tr + .6:          # the dark veil lifts slowly, no flash
+            img.alpha_composite(Image.new("RGBA", (W, H), NAVY + (int(110 * (1 - ease((t - tr + .05) / .65))),)))
         if WIDE:
             cx = 1440 if not reveal else lerp(1440, 1560, ease((t - tr) / 0.5))
             cy, scl = 400, (0.9 if not reveal else lerp(0.9, 0.72, ease((t - tr) / 0.5)))
@@ -1059,7 +1064,8 @@ def draw_item(img, it, t, s0, s1):
             sc_ = min(1.0, ((cx - 330 * scl) * 2 - 60 if WIDE else W - 60) / sp.width)   # never under the card / off screen
             ax = max(ax, sp.width * sc_ / 2 + 20) if WIDE else ax
             put(img, sp, ax, ay, ramp(t, tr - 0.05, tr + 0.2), pop(t, tr - 0.05, 0.4, 0.3) * sc_)
-            flash(img, t, tr - 0.05, 0.3, 150)
+            if not getattr(STORY, "SOFT_CUTS", False):
+                flash(img, t, tr - 0.05, 0.3, 150)
     elif kd == "custom":
         it["fn"](img, t, k, a)
 
@@ -1071,6 +1077,8 @@ SCENES = []          # [(scene, start, end)] for this cut
 
 
 def plan_scenes(story):
+    global WH
+    WH = 0.24 if getattr(story, "SOFT_CUTS", False) else 0.15
     out = []
     lines = CUT.lines
     for n, sc in enumerate(story.SCENES):
@@ -1097,17 +1105,29 @@ def render_scene(idx, t):
     return img
 
 
+def join_scenes(i, j, t, q):
+    """the change between two scenes: a whip, or (story.SOFT_CUTS = True) a calm fade where the old words leave
+    before the new ones come (the story multiplies its text by STORY.TEXT_K)"""
+    if not getattr(STORY, "SOFT_CUTS", False):
+        return mk.whip(render_scene(i, t), render_scene(j, t), q)
+    STORY.TEXT_K = max(0.0, 1 - 2.4 * q); a = render_scene(i, t)
+    STORY.TEXT_K = max(0.0, 2.4 * q - 1.4); b = render_scene(j, t); STORY.TEXT_K = 1.0
+    return Image.blend(a.convert("RGB"), b.convert("RGB"), ease(q)).convert(a.mode)
+
+
 def frame(t):
     idx = max(i for i, (sc, a, b) in enumerate(SCENES) if a <= t or i == 0)
     sc, a, b = SCENES[idx]
     if idx > 0 and t - a < WH:
-        img = mk.whip(render_scene(idx - 1, t), render_scene(idx, t), 0.5 + (t - a) / (2 * WH))
+        img = join_scenes(idx - 1, idx, t, 0.5 + (t - a) / (2 * WH))
     elif idx + 1 < len(SCENES) and b - t < WH:
-        img = mk.whip(render_scene(idx, t), render_scene(idx + 1, t), 0.5 - (b - t) / (2 * WH))
+        img = join_scenes(idx, idx + 1, t, 0.5 - (b - t) / (2 * WH))
     else:
         img = render_scene(idx, t)
     last = CUT.lines[-1]
     ke = ramp(t, CUT.start[last] - 0.2, CUT.start[last] + 0.25)
+    if CUT.name in getattr(STORY, "NO_END_CARD", ()):          # a looping Reel: no white card at the end
+        ke = 0.0
     credit = getattr(STORY, "END_CREDIT", "")
     parts = credit.split(" · ")
     while len(parts) > 1 and mk.MONT(20, 600).getlength(" · ".join(parts)) > W - 80:

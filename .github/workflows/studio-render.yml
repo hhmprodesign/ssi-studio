@@ -51,8 +51,8 @@ jobs:
           fi
           [ -d "studio/episodes/$EP" ] || { echo "no episode $EP"; exit 1; }
           case "$C" in both) CJ='["short","long"]';; short) CJ='["short"]';; long) CJ='["long"]';; *) echo "bad cuts $C"; exit 1;; esac
-          # long cut → 3 parallel slices, Short → 1 (2-core runners: wall time, not minutes, is what this saves)
-          PARTS=$(python -c "import json,sys; c=json.loads(sys.argv[1]); print(json.dumps([{'cut':x,'k':k,'n':(3 if x=='long' else 1)} for x in c for k in range(3 if x=='long' else 1)]))" "$CJ")
+          # long cut → 6 parallel slices, Short → 2 (2-core runners: wall time, not minutes, is what this saves)
+          PARTS=$(python -c "import json,sys; c=json.loads(sys.argv[1]); print(json.dumps([{'cut':x,'k':k,'n':(6 if x=='long' else 2)} for x in c for k in range(6 if x=='long' else 2)]))" "$CJ")
           echo "parts=$PARTS" >> $GITHUB_OUTPUT
           SH=$(python studio/build.py "$EP" --plan)
           echo "plan: $EP $CJ $SH"
