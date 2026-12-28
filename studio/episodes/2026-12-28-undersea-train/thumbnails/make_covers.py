@@ -1,4 +1,4 @@
-"""Covers: A flamingos above, bullet train below · B the giant cutter with two workers · vertical Reel cover.
+"""Covers: A the flamingo against the train · B the train bursting out under the sea · vertical Reel cover.
 usage: make_covers.py wide|tall"""
 import os, sys
 MODE = sys.argv[1]; os.environ["STUDIO_ASPECT"] = "16:9" if MODE == "wide" else "9:16"
@@ -35,18 +35,32 @@ def badge(img, txt, x, y, size, bg, fg=(255, 255, 255), rot=0):
 def save(img, n): img.convert("RGB").save(os.path.join(HERE, n), quality=93)
 
 
-from hookshot import Hook
+from hookshot import noise
+import drone as DR
 
 
-def scene(W, H, water, bed, M, R, ph, z, pcx=.5):
-    a = Hook(W, H, water, bed, M, R, ph, pcx).frame(z, .4)[..., ::-1].copy(); return grade(Image.fromarray(a), 1.12, 1.32, 1.22).convert("RGBA")
+CLEAN = dict(con=1.06, sat=1.14, bri=1.10)
+
+
+def layers(W, H, water, bed, tun, sun, view, ph=0):
+    """birds · a real sea · a strip of ground · the full-width tunnel with the train. view = (vx, vy, z, roll) inside the tunnel picture"""
+    f = np.zeros((H, W, 3), np.uint8); vx, vy, z, ro = view; f[tun - 30:] = DR.Drone(W, H - tun + 30).world(.35, vx, vy, 60.0, z, ro); a = f.astype(np.float32); Y = np.arange(H)[:, None].astype(np.float32)
+    dk = np.clip(1 - np.exp(-(Y - tun) / 60), .25, 1) * (Y > tun) + (Y <= tun); a *= dk[..., None]
+    so = cv2.rotate(cv2.imread(A + "/soil.jpg"), cv2.ROTATE_90_CLOCKWISE); so = cv2.resize(so, (W, int(so.shape[0] * W / so.shape[1])), interpolation=cv2.INTER_AREA)[(620 if W > H else 0):][:H].astype(np.float32); so = np.pad(so, ((0, max(0, H - so.shape[0])), (0, 0), (0, 0)), mode="reflect"); so = so / so.mean() * np.array([28, 42, 62.])
+    e1 = bed + (noise(W, 4, 6, 12)[2] - .5) * 40; e2 = tun + (noise(W, 4, 5, 31)[2] - .5) * 26; m = np.clip((e2[None] - Y) / 2 + .5, 0, 1)[..., None]; a = a * (1 - m) + so * m
+    sea = cv2.imread(A + "/sea.jpg"); c = sea[int(sun[0] * sea.shape[0]):int(sun[1] * sea.shape[0])]; h = bed + 40 - water; s = max(W / c.shape[1], h / c.shape[0]); c = cv2.resize(c, None, fx=s, fy=s, interpolation=cv2.INTER_CUBIC); x = (c.shape[1] - W) // 2; c = c[:h, x:x + W].astype(np.float32); m = np.clip((e1[None] - Y[water:water + h]) / 2 + .5, 0, 1)[..., None]; a[water:water + h] = c * m + a[water:water + h] * (1 - m)
+    if water:
+        b = cv2.imread(A + "/flamingos.jpg"); k = max(W / b.shape[1], ph / b.shape[0]); b = cv2.resize(b, None, fx=k, fy=k, interpolation=cv2.INTER_AREA); x = (b.shape[1] - W) // 2; a[:water] = b[b.shape[0] - water:, x:x + W]; ln = np.exp(-((Y - water) / 4) ** 2)[..., None] * .8; a = a * (1 - ln) + np.array([248, 240, 222.]) * ln
+    return grade(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)[..., ::-1].copy()), con=1.06, sat=1.14, bri=1.08).convert("RGBA")
 
 
 if MODE == "wide":
-    W, H = 1280, 720; img = scene(W, H, 330, 378, (905, 662), 262, 960, 1.22); top = cover(A + "/flock.jpg", W, 330, 1.22, .47, .565, con=1.15, sat=1.7, bri=1.12); m = Image.new("L", (W, 330), 255); ImageDraw.Draw(m).rectangle((0, 326, W, 330), fill=0); img.paste(top, (0, 0), m); vign(img, 70); d = ImageDraw.Draw(img)
-    text(d, (30, 396), "BULLET TRAIN", 74, WHT, 13); text(d, (30, 480), "SAMUNDAR", 96, YEL, 15); text(d, (30, 584), "ke NEECHE?!", 92, RED, 16); logo(img); save(img, "thumb_A.jpg")
-    img = cover(A + "/matilda.jpg", W, H, 1.3, .2, .8, con=1.0, sat=1.0, bri=.5).filter(ImageFilter.GaussianBlur(26)); ph = cover(A + "/matilda.jpg", 1229, 921, 1.0, con=1.12, sat=1.25, bri=1.1); m = np.clip(np.arange(1229) / 230., 0, 1)[None].repeat(921, 0); img.paste(ph, (290, -52), Image.fromarray((m * 255).astype(np.uint8))); vign(img, 90); d = ImageDraw.Draw(img)
-    text(d, (28, 60), "3,200", 186, YEL, 21); text(d, (28, 252), "TON!", 186, WHT, 21); badge(img, "SAMUNDAR ke NEECHE", 318, 520, 46, (0, 100, 200), rot=2); badge(img, "BULLET TRAIN TUNNEL", 318, 622, 44, (215, 20, 20), rot=2); arrow(img, ((1190, 480), (1200, 600), (1085, 640)), 24); logo(img); save(img, "thumb_B.jpg")
+    W, H = 1280, 720
+    img = layers(W, H, 0, 178, 212, (.12, .46), (330, 92, 1.22, 0)); d = ImageDraw.Draw(img); vign(img, 50)
+    text(d, (34, 36), "SAMUNDAR", 84, WHT, 13); text(d, (34 + textw("SAMUNDAR ", 84), 36), "ke NEECHE!", 84, YEL, 13); logo(img); save(img, "thumb_B.jpg")
+    c = DR.Drone(1920, 1080).world(.35, 330, 150, 60.0, 1.72, 3)[..., ::-1]; c = cv2.resize(c, (W, H), interpolation=cv2.INTER_AREA); img = Image.new("RGBA", (W, H)); r = grade(Image.fromarray(c), **CLEAN).convert("RGBA"); img.paste(r, (230, 0)); left = cover(A + "/flamingos.jpg", 620, H, 1.50, .40, .73, con=1.03, sat=1.2, bri=.98)
+    left = left.transpose(Image.FLIP_LEFT_RIGHT); m = Image.new("L", (620, H), 0); ImageDraw.Draw(m).polygon(((0, 0), (610, 0), (470, H), (0, H)), fill=255); img.paste(left, (0, 0), m); d = ImageDraw.Draw(img); d.line(((612, -10), (468, H + 10)), fill=(255, 255, 255), width=12)
+    vign(img, 60); text(d, (34, 580), "BRIDGE", 108, WHT, 16); text(d, (505, 580), "KYUN NAHI?", 108, YEL, 16); logo(img); save(img, "thumb_A.jpg")
 else:
-    img = scene(1080, 1920, 910, 1000, (500, 1435), 400, 910, 1.24); vign(img, 80); d = ImageDraw.Draw(img)
-    text(d, (540, 262), "BULLET TRAIN", 112, WHT, 16, "ma"); text(d, (540, 386), "SAMUNDAR ke NEECHE?!", 70, YEL, 13, "ma"); lg = mk.logo_small(); img.alpha_composite(lg, (540 - lg.width // 2, 160)); save(img, "cover_vertical.jpg")
+    img = layers(1080, 1920, 640, 1040, 1100, (.04, .36), (40, 120, 1.50, 7), 900); vign(img, 50); d = ImageDraw.Draw(img)
+    text(d, (540, 700), "BRIDGE", 170, WHT, 20, "ma"); text(d, (540, 872), "KYUN NAHI?", 124, YEL, 18, "ma"); lg = mk.logo_small(); img.alpha_composite(lg, (540 - lg.width // 2, 110)); save(img, "cover_vertical.jpg")
