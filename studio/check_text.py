@@ -20,7 +20,7 @@ if hasattr(st, "_bgd"):                                        # stories with a 
     class World:
         def world(self, *a, **k): return blank
     st.dr = lambda: World()
-if hasattr(st, "_hl"): st._photo = build.load(ep + "/story.py", "story3")._photo      # still photos are needed for the box positions
+if hasattr(st, "_hl"): st._photo, st.vframe = (lambda m: (m._photo, m.vframe))(build.load(ep + "/story.py", "story3"))      # still photos are needed for the box positions
 st.moon_disc = lambda f: Image.new("RGBA", (560, 560))
 lx, ly = mk.LOGO_POS[:2]; fixed = [("LOGO", lx - 45, ly - 45, lx + 45, ly + 45, 1)]
 inv = {v: k for k, v in sc.N.items()}; bad = {}; n = 0
