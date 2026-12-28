@@ -25,7 +25,10 @@ Q={"crowd":["Charminar crowd street Hyderabad","Laad Bazaar Hyderabad crowd","Hy
 "detr":["Detroit skyline","Detroit downtown street","Detroit Police car","Detroit police headquarters","Shinola store Detroit","wristwatches shop display","luxury watches display window","Detroit night"],
 "law":["Constitution of India book original","handcuffs","police station India desk","New Parliament House India","Maharashtra Police","police lights night blue red","Nagpur skyline","First Information Report India police","touchscreen kiosk","Indian woman writing complaint","gavel court","Mantralaya Mumbai"],
 "bheed":["crowd stampede India festival crowd","Ganesh immersion Hyderabad crowd","Khairatabad Ganesh crowd","Kumbh Mela crowd aerial","stadium crowd India","railway station crowd India"]}
-C={"crowd":["Laad Bazaar","Streets in Hyderabad, India","Charminar in the 2020s","People of Hyderabad, India"],"panj":["Panjagutta","Punjagutta","Hyderabad City Police","Telangana Police","Telangana Integrated Command and Control Centre"],"cctv":["Surveillance cameras","CCTV cameras in India","Video surveillance control rooms","CCTV control rooms"],"detr":["Detroit Police Department","Shinola","Police automobiles of Detroit"],"law":["First Information Report","Handcuffs","MARVEL"],"bheed":["Crowds in India","Khairatabad Ganesh"]}
+Q["thief"]=["hooded man silhouette","hooded man dark","hoodie hacker mask","burglar","balaclava","masked man portrait","ski mask man","robber mask","thief costume","anonymous hooded figure night","man in black hoodie","burglar crowbar window"]
+Q["cop"]=["Indian police officer","India police uniform back","police constable India","Mumbai police officer","Kolkata police officer","Delhi police personnel","Telangana police officer","police officer from behind","Indian police cap","police lathi India","IPS officer uniform","police barricade India"]
+Q["cam2"]=["bullet CCTV camera","CCTV camera wall","outdoor security camera closeup","CCTV camera blue sky","surveillance camera isolated","CCTV India"]
+C={"thief":["Balaclavas","Burglary","Hoodies","Ski masks"],"cop":["Police officers of India","Police of India","Police uniforms of India","Kolkata Police"],"cam2":["Bullet cameras","Closed-circuit television cameras","Security cameras"],"crowd":["Laad Bazaar","Streets in Hyderabad, India","Charminar in the 2020s","People of Hyderabad, India"],"panj":["Panjagutta","Punjagutta","Hyderabad City Police","Telangana Police","Telangana Integrated Command and Control Centre"],"cctv":["Surveillance cameras","CCTV cameras in India","Video surveillance control rooms","CCTV control rooms"],"detr":["Detroit Police Department","Shinola","Police automobiles of Detroit"],"law":["First Information Report","Handcuffs","MARVEL"],"bheed":["Crowds in India","Khairatabad Ganesh"]}
 VQ=["Hyderabad traffic","Hyderabad Charminar","Hyderabad street","Charminar","CCTV footage","surveillance camera","Detroit downtown","Detroit police","crowd India","crowd walking street","people walking time lapse","police lights","police car Detroit","Hyderabad drone","India street walking","Hyderabad metro"]
 def cat(name,depth=1):
     d=get({"action":"query","list":"categorymembers","cmtitle":"Category:"+name,"cmtype":"file|subcat","cmlimit":200}); time.sleep(1.5); out=[]; subs=[]
@@ -70,14 +73,14 @@ else:
     seen=set()
     def add(t,ii,inf):
         global n
-        if t in seen or n>=75 or not t.lower().endswith((".jpg",".jpeg",".png")) or min(ii.get("width",0),ii.get("height",0))<900: return 0
+        if t in seen or n>=90 or not t.lower().endswith((".jpg",".jpeg",".png")) or min(ii.get("width",0),ii.get("height",0))<900: return 0
         seen.add(t); f=f"{k}_{n:02d}.jpg"
         if not dl(ii.get("thumburl") or ii["url"],f"{out}/{f}"): return 0
         idx.append({"file":f,**inf}); n+=1; time.sleep(.9); return 1
     for q in Q[k]:
         m=0
         for x in find(q,"bitmap"):
-            if m>=9: break
+            if m>=(9 if k not in ('thief','cop') else 7): break
             m+=add(*x)
         time.sleep(1)
     for c in C[k]:
