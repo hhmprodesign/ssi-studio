@@ -10,6 +10,7 @@ import scenes as S
 import mapkit as mk, paths
 from script import EXAM_CARD, N
 from hookshot import Hook
+import drone as DR
 
 HIGHLIGHT, BORDERS = {}, []
 ZOOMS = [(48.0, 116.0, -20.0, 54.0), (67.0, 80.0, 16.0, 26.0)]
@@ -139,14 +140,25 @@ def cam(img, a, z, cx, cy, sy=None):
 
 
 # ── scenes ──────────────────────────────────────────────────────────────
+@lru_cache(1)
+def dr():
+    return DR.Drone(W, H), DR.Flight(W, H)
+
+
 def hook(img, t, a):
-    b, c = beat("hook", .52), beat("hook", .74)
-    z = keyed([(0, math.log(.42)), (c + .1, math.log(1.20)), (c + 3, math.log(1.24))], t, lambda q: q); q = smooth(ramp(t, c - .35, c + 2.0))
-    cam(img, hk().frame(math.exp(z), t)[..., ::-1].copy(), 1.0 + .035 * ramp(t, 0, c) + .42 * q, lerp(CX, 560, q), lerp(1335, 545, q), lerp(1335, 760, q))
+    """one drone take: chase in front of the train → out of the tunnel, up through the creek → beside a flying flamingo"""
+    b, c = beat("hook", .52), beat("hook", .74); D, F = dr(); f0 = c - .10; sw = 1 - ramp(t, b - .1, b + .3)
+    def world():
+        q = smooth(ramp(t, b - .50, b + .60)); u = smooth(ramp(t, b + .30, c + .30)); vx = lerp(36, 156, q) + 16 * math.sin(t * 1.7) * sw; vy = lerp(575, 1330, smooth(ramp(t, b - .50, b + .45))) + 20 * math.sin(t * 2.3 + 1) * sw
+        sm = math.exp(lerp(math.log(7), 0, q)) if q > 0 else 60.0; sm = 60.0 if q < .02 else sm; zoom = lerp(1.0, 1.55, u); vy2 = lerp(vy, 2120, u); vx2 = lerp(vx, -90, u)
+        z = keyed([(0, .62), (.75, 1.42), (b - .1, 1.78)], t, lambda v: 1 - (1 - v) ** 2) if t < b - .1 else 1.78 + 4.2 * (t - b + .1) ** 1.5
+        return D.world(t, vx2, vy2, sm, min(z, 9), lerp(24 + 4 * math.sin(t * 1.3), 0, q), zoom)
+    k = smooth(ramp(t, f0 - .14, f0 + .36)); o = world() if k < 1 else None; n = F.frame(t - f0 + .14) if k > 0 else None
+    paste(img, (o if n is None else n if o is None else cv2.addWeighted(o, 1 - k, n, k, 0))[..., ::-1].copy(), 1.0, (110, 90), False)
     head(img, "BULLET TRAIN", t, -1, b, y=243, size=88); head(img, "{y}SAMUNDAR ke NEECHE{/} se?!", t, -1, b, y=340, size=80)
-    head(img, "{c}BRIDGE{/} kyun nahi?", t, b, c, y=250, size=112)
-    head(img, "Badi wajah… ye {y}PAKSHI!{/}", t, c, y=250, size=100)
-    label(img, "Under construction", 500, 1684, t, .25, c - .4, (16, 28, 66), 36, WHITE)
+    head(img, "{c}BRIDGE{/} kyun nahi?", t, b, c, y=290, size=112)
+    head(img, "Badi wajah… ye {y}PAKSHI!{/}", t, c, y=290, size=100)
+    label(img, "Under construction", CX, 1650, t, .25, b - .45, (16, 28, 66), 36, WHITE)
 
 
 def one(name, fn, src=ILL):
@@ -155,4 +167,4 @@ def one(name, fn, src=ILL):
     return scene(N[name], ("color",), [custom(0.0, f)], src)
 
 
-SCENES = sorted([one("hook", hook, "Photo illustration, not to scale · Photos: R. Kasambe, Gzzz, Draceane")], key=lambda s: s["line"])
+SCENES = sorted([one("hook", hook, "Photo illustration, not to scale · Photos: Gzzz, Draceane, R. Sharma, Santanujeetroy, R. Kasambe")], key=lambda s: s["line"])
