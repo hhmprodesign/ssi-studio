@@ -130,7 +130,7 @@ CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "frames"
 def _extract():
     """clips → JPEG frames once, before the render workers start"""
     import subprocess, glob
-    for tag in ():
+    for tag in ("cctv_wide" if WIDE else "cctv_tall",):
         src = os.path.join(A, "v", tag + ".mp4"); d = os.path.join(CACHE, tag)
         if os.path.exists(src) and not glob.glob(d + "/*.jpg"):
             os.makedirs(d, exist_ok=True); subprocess.run(["ffmpeg", "-v", "error", "-i", src, "-q:v", "2", d + "/%04d.jpg"], check=True)
@@ -263,8 +263,8 @@ def put_head(a, deg, X, Y, s, **kw):
 
 @lru_cache(4)
 def _studio(red=False):
-    """dark room behind the head, with soft light spots from the street photo"""
-    a = _photo("street", 1500); s = max(W / a.shape[1], H / a.shape[0]) / 8; b = cv2.resize(a, None, fx=s, fy=s, interpolation=cv2.INTER_AREA); b = cv2.GaussianBlur(b, (0, 0), 6); y, x = (b.shape[0] - H // 8) // 2, (b.shape[1] - W // 8) // 2; b = cv2.resize(b[y:y + H // 8, x:x + W // 8], (W, H), interpolation=cv2.INTER_CUBIC).astype(np.float32); g = b.mean(2, keepdims=True) / 255
+    """dark room behind the head: the same night city as the CCTV shot, far out of focus"""
+    b = cv2.GaussianBlur(cv2.resize(vframe(CC, 0), (W // 8, H // 8), interpolation=cv2.INTER_AREA), (0, 0), 14); b = cv2.resize(b, (W, H), interpolation=cv2.INTER_CUBIC).astype(np.float32); g = b.mean(2, keepdims=True) / 255
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); r = np.hypot((xx - CX) / (W * .62), (yy - H * .5) / (H * .52)); o = (np.array([10, 22, 46.]) + g * np.array([34, 70, 112.])) * np.clip(1.25 - r * .85, .16, 1)[..., None]; return np.clip(o, 0, 255).astype(np.uint8)
 
 
@@ -284,40 +284,32 @@ def box(img, x0, y0, x1, y1, col, k=1.0, w=6, tag=None, size=30):
     img.alpha_composite(lay)
 
 
-# people and things in the street photo (0–1 of the picture): detection boxes stay neutral, nobody real is ever marked as a suspect
-SEEN = [(.318, .672, .508, .985), (.468, .700, .545, .925), (.522, .690, .590, .840), (.612, .610, .905, .975), (.335, .680, .385, .765), (.905, .690, .998, .930)]
-
-
-def street(img, t, zoom, fx, fy, mosaic=0.0):
-    a = _photo("street", 2400); h, w = a.shape[:2]; s = max(W / w, H / h) * zoom; vw, vh = W / s, H / s; cx = min(max(fx * w, vw / 2), w - vw / 2); cy = min(max(fy * h, vh / 2), h - vh / 2); M = np.float32([[s, 0, W / 2 - s * cx], [0, s, H / 2 - s * cy]]); o = cv2.warpAffine(a, M, (W, H), flags=cv2.INTER_LINEAR if s > .8 else cv2.INTER_AREA)
-    o = cv2.convertScaleAbs(o, alpha=1.0)
-    if mosaic > .02:
-        n = int(lerp(6, 64, mosaic)); q = cv2.resize(cv2.resize(o, (W // n, H // n), interpolation=cv2.INTER_AREA), (W, H), interpolation=cv2.INTER_NEAREST); o = cv2.addWeighted(o, 1 - min(1, mosaic * 3), q, min(1, mosaic * 3), 0)
-    paste(img, o, 1.0, (150, 120), False); return lambda x, y: (M[0, 2] + x * w * s, M[1, 2] + y * h * s)
-
-
 # ════════════════════════════════════════════════════════════════════════
-#  Opening: CCTV street → the AI locks on → a 3D head turns to YOU → match → police lights
-# ════════════════════════════════════════════════════════════════════════
+#  Opening: a CCTV camera turns and looks at YOU → into its lens → a 3D head turns round → match → police lights
+CC = "cctv_wide" if WIDE else "cctv_tall"; LENS = __import__("json").load(open(os.path.join(A, "v", CC + ".json")))      # lens circle (x, y, r) in every frame
+
+
 def hook(img, t, a):
-    b, c = beat("hook", .30), beat("hook", .62); e = T(("end", "hook")); t1 = b - .25; HX, HYY, HS = (CX, 610, .80) if WIDE else (CX, 985, 1.18)      # t1: the picture turns into the head
-    if t < t1 + .30:
-        q = ramp(t, 0, t1 + .25); z = math.exp(lerp(math.log(1.04), math.log(5.2 if not WIDE else 4.2), q ** 2.6)); u = ease(ramp(t, .15, t1 + .1)); scr = street(img, t, z, lerp(.50, .402, u), lerp(.56, .725, u), ramp(t, t1 - .15, t1 + .28))
-        hk = 1 - ramp(t, t1 - .1, t1 + .15)
-        for i, (x0, y0, x1, y1) in enumerate(SEEN):
-            p, r = scr(x0, y0), scr(x1, y1); k = ramp(t, -.2 + i * .07, i * .07) * (1 if i == 0 else 1 - ramp(t, t1 - .45, t1 - .25)); box(img, *p, *r, CYAN_ if i else WHITE, k * hk, 6 if i else 8)
-        hud(img, t)
-    label(img, "CCTV CAMERA", CX, 985 if WIDE else 1585, t, -1, t1, WHITE)
-    k = ease(ramp(t, t1, t1 + .30))
+    b, c = beat("hook", .30), beat("hook", .62); e = T(("end", "hook")); t1 = b - .25; HX, HYY, HS = (CX, 610, .80) if WIDE else (CX, 985, 1.18); t2 = t1 + .12; RF = 1150 if WIDE else 1120      # t2: the lens fills the picture
+    f = min(max(t, 0) / t2, 1) * (len(LENS) - 1); i = min(int(f), len(LENS) - 2); lx, ly, lr = (lerp(u, v, f - i) for u, v in zip(LENS[i], LENS[i + 1])); g = ramp(t, t2, t2 + .30); lr *= (RF / lr) ** (g * (2 - g)) if g else 1
+    turn = keyed([(t1, 162.0), (b + .95, 9.0), (e + .4, -9.0)], t, lambda v: 1 - (1 - v) ** 2.4) if t < b + .95 else lerp(9.0, -9.0, smooth(ramp(t, b + .95, e + .9)))
+    sc = lerp(-.02, 1.02, ramp(t, t1 + .05, b + .95)); lock = ramp(t, b + .85, b + 1.05); po = smooth(ramp(t, c - .15, c + .35)); w1 = .5 + .5 * math.sin((t - c) * 5.2 - .6); w2 = 1 - w1; k = ease(ramp(t, t1 - .32, t1 + .02))
     if k > 0:
-        turn = keyed([(t1, 162.0), (b + .95, 9.0), (e + .4, -9.0)], t, lambda v: 1 - (1 - v) ** 2.4) if t < b + .95 else lerp(9.0, -9.0, smooth(ramp(t, b + .95, e + .9)))
-        sc = lerp(-.02, 1.02, ramp(t, t1 + .05, b + .95)); lock = ramp(t, b + .85, b + 1.05); po = smooth(ramp(t, c - .15, c + .35)); w1 = .5 + .5 * math.sin((t - c) * 5.2 - .6); w2 = 1 - w1
-        bg = _studio().copy()
+        bg = _studio().copy(); m = min(1, lr / RF); X, Y, s = lerp(lx, HX, g), lerp(ly, HYY, g), HS * m * (1 + .05 * ramp(t, t1, e + .5))
         if po > 0:                                             # police lights: slow, soft swings (no flicker)
             xx = np.linspace(0, 1, W)[None, :, None]; gl = (np.array([255, 30, 24.]) * w1 * np.clip(1 - xx * 1.7, 0, 1) + np.array([24, 70, 255.]) * w2 * np.clip(xx * 1.7 - .7, 0, 1)) * .42 * po; bg = cv2.add(bg, np.broadcast_to(gl, (H, W, 3)).astype(np.uint8))
-        f = put_head(bg, turn, HX, HYY, HS * (1 + .05 * ramp(t, t1, e + .5)), key=lerp(.95, .22, po), rim=lerp(1.0, .6, po), red=1.5 * po * w1, blue=1.7 * po * w2, wire=.42 * lock * (1 - .55 * po), wcol=RED_, scan=None) if sc >= 1 else put_head(bg, turn, HX, HYY, HS * (1 + .05 * ramp(t, t1, e + .5)), key=.95, rim=1.0, scan=sc)
-        paste(img, f, k, (140, 120), False); hud(img, t, tuple(int(lerp(u, v, lock)) for u, v in zip(CYAN_, RED_)), k)
-        g = lerp(1.35, 1.0, ease(ramp(t, b + .55, b + 1.0))); bw, bh = 330 * HS * g, 400 * HS * g; box(img, HX - bw, HYY - bh, HX + bw, HYY + bh * .82, tuple(int(lerp(u, v, lock)) for u, v in zip(CYAN_, RED_)), ramp(t, b + .45, b + .65), 10)
+        o = put_head(bg, turn, X, Y, s, key=lerp(.95, .22, po), rim=lerp(1.0, .6, po), red=1.5 * po * w1, blue=1.7 * po * w2, wire=.42 * lock * (1 - .55 * po), wcol=RED_) if sc >= 1 else put_head(bg, turn, X, Y, s, key=.95, rim=1.0, scan=sc)
+    if g < 1:                                                  # the camera, with the head inside its lens
+        v = vframe(CC, f / 30, True)
+        if g > 0: M = cv2.getRotationMatrix2D((lx, ly), 0, lr / LENS[-1][2]); v = cv2.warpAffine(v, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        if k > 0:
+            q = 4; mk_ = np.zeros((H // q, W // q), np.uint8); cv2.circle(mk_, (int(lx / q), int(ly / q)), int(lr * .97 / q), 255, -1, cv2.LINE_AA); mk_ = cv2.resize(cv2.GaussianBlur(mk_, (0, 0), max(1.0, lr * .05 / q)), (W, H)); al = cv2.merge([cv2.convertScaleAbs(mk_, alpha=k)] * 3)
+            glass = cv2.multiply(cv2.multiply(v, al, scale=1 / 255), np.full_like(v, 255), scale=.55 * (1 - g) / 255); o = cv2.add(cv2.add(cv2.multiply(v, 255 - al, scale=1 / 255), cv2.multiply(o, al, scale=1 / 255)), glass)
+        else: o = v
+    paste(img, o, 1.0, (150, 120), False)
+    col = tuple(int(lerp(u, v, lock)) for u, v in zip(CYAN_, RED_)); hk = ramp(t, t2 + .15, t2 + .4)
+    if hk > 0: hud(img, t, col, hk)
+    z = lerp(1.35, 1.0, ease(ramp(t, b + .55, b + 1.0))); bw, bh = 330 * HS * z, 400 * HS * z; box(img, HX - bw, HYY - bh, HX + bw, HYY + bh * .82, col, ramp(t, b + .45, b + .65), 10)
     head(img, "{c}AI{/} ne galti se…", t, -1, b - .1, y=150 if WIDE else 290, size=104)
     head(img, "AAPKO {r}CHOR{/} bol diya?!", t, b - .1, c, y=150 if WIDE else 290, size=92)
     head(img, "Kya {y}POLICE{/} pakad legi?", t, c, y=150 if WIDE else 290, size=92)
@@ -330,4 +322,4 @@ def one(name, fn, src=ILL):
     return scene(N[name], ("color",), [custom(0.0, f)], src)
 
 
-SCENES = sorted([one("hook", hook, "Dramatised · 3D illustration · Photo: Daniyal2404 (CC BY-SA 4.0)")], key=lambda s: s["line"])
+SCENES = sorted([one("hook", hook, "Dramatised · 3D illustration")], key=lambda s: s["line"])
