@@ -4,36 +4,26 @@ import math, os, sys
 import cv2
 import numpy as np
 A = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
-VPD = np.array([2207.0, 414.0])                       # vanishing point of the train photo, in cut-out pixels
-B = .000347                                           # turns the train a little more towards the camera (a homography, so lines stay straight)
+VPD = np.array([62.0, 208.0])                         # vanishing point of the train photo, in cut-out pixels
+FLOOR = 987.0                                         # how far the rails are below it at the nose
+LAMPS = ((662, 177), (693, 177), (724, 177), (755, 177))
+OUT = [(62, 206), (100, 192), (130, 183), (170, 171), (210, 159), (240, 147), (262, 134), (285, 118), (310, 106), (350, 98), (420, 92), (480, 92), (540, 96), (600, 102), (650, 109), (700, 123), (740, 135), (780, 151), (815, 170), (845, 194), (880, 230),
+       (910, 266), (930, 290), (960, 310), (1000, 335), (1050, 362), (1090, 382), (1120, 388), (1180, 408), (1250, 437), (1330, 468), (1400, 497), (1470, 527), (1530, 552), (1600, 590), (1660, 630), (1720, 672), (1780, 725), (1820, 770), (1845, 815),
+       (1855, 850), (1850, 890), (1822, 950), (1790, 1000), (1740, 1050), (1680, 1090), (1600, 1125), (1540, 1138), (1450, 1143), (1395, 1155), (1370, 1180), (1310, 1195), (1250, 1195), (1180, 1190), (1110, 1176), (1050, 1155), (990, 1124), (940, 1090),
+       (880, 1030), (835, 985), (790, 935), (740, 880), (700, 838), (650, 788), (560, 693), (490, 620), (420, 546), (350, 476), (265, 393), (200, 328), (140, 272), (100, 238), (62, 211)]
 
 
 def make_train(src):
-    im = cv2.imread(src)[600:1800, 300:]              # full-size photo, train part
-    im = cv2.resize(im, None, fx=.75, fy=.75, interpolation=cv2.INTER_AREA); h, w = im.shape[:2]
-    # the sign and its pole: copy the coach from a little further back, along the train's own perspective
-    k = .885; M = np.float32([[k, 0, (1 - k) * VPD[0]], [0, k, (1 - k) * VPD[1]]])
-    cl = cv2.warpAffine(im, M, (w, h), flags=cv2.INTER_CUBIC | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
-    m = np.zeros((h, w), np.uint8); cv2.rectangle(m, (1006, 443), (1112, 552), 255, -1); cv2.rectangle(m, (1050, 540), (1074, 800), 255, -1)
-    m = cv2.GaussianBlur(m, (0, 0), 2)[..., None] / 255.; im = (im * (1 - m) + cl * m).astype(np.uint8)
-    P = [(28, 578), (36, 556), (58, 540), (84, 534), (104, 512), (134, 488), (180, 462), (222, 436), (234, 402), (248, 350), (261, 300), (265, 245), (277, 192), (298, 152), (328, 122), (370, 97), (420, 82), (490, 73), (560, 70), (640, 72),
-         (720, 79), (800, 92), (860, 104), (910, 120), (950, 132), (1000, 140), (1055, 149), (1100, 157), (1200, 182), (1300, 206), (1400, 231), (1450, 243), (1560, 265), (1700, 298), (1800, 320), (1846, 332), (1846, 522), (1700, 565), (1500, 624),
-         (1300, 684), (1100, 742), (900, 800), (760, 842), (700, 858), (600, 862), (470, 856), (330, 852), (180, 828), (100, 822), (66, 790), (50, 720), (40, 650)]
-    a = np.zeros((h, w), np.uint8); cv2.fillPoly(a, [np.array(P, np.int32) * 16], 255, cv2.LINE_AA, 4); q = np.clip((cv2.GaussianBlur(a, (0, 0), 7).astype(np.float32) - 140) * 7 + 128, 0, 255).astype(np.uint8); q[:, 1500:] = a[:, 1500:]; a = cv2.GaussianBlur(cv2.erode(q, np.ones((3, 3), np.uint8)), (0, 0), .9)
-    # coaches repeat towards the vanishing point (each copy is the last coach, smaller)
-    W2 = 2210; out = np.zeros((h, W2, 4), np.uint8); c = np.dstack([im, a]); c[:, 1842:] = 0; seg = c.copy(); seg[:, :1652] = 0; cp = []; s = 1.0
-    for i in range(9):
-        s *= (VPD[0] - 1840) / (VPD[0] - 1652); M = np.float32([[s, 0, (1 - s) * VPD[0]], [0, s, (1 - s) * VPD[1]]]); cp.append(cv2.warpAffine(seg, M, (W2, h), flags=cv2.INTER_AREA))
-    for x in cp[::-1] + [np.pad(c, ((0, 0), (0, max(0, W2 - w)), (0, 0)))[:, :W2]]:
-        k = x[..., 3:] / 255.; out[..., :3] = (out[..., :3] * (1 - k) + x[..., :3] * k).astype(np.uint8); out[..., 3] = np.maximum(out[..., 3], x[..., 3])
-    # tunnel light: cooler and darker, falling off towards the tail
-    X = np.arange(W2) / W2; f = np.clip(1.02 - .75 * np.clip((X - .30) / .7, 0, 1) ** .8, .16, 1)[None, :, None]; Y = np.linspace(1.04, .74, h)[:, None, None]
-    lab = out[..., :3].astype(np.float32); lab = 255 * (lab / 255) ** 1.22; out[..., :3] = np.clip(lab * f * Y * np.array([1.04, 1.0, .93]), 0, 255).astype(np.uint8)
-    # homography: x' = x/(1+Bx), y' about the vanishing line
-    Hm = np.array([[1, 0, 0], [B * VPD[1], 1, 0], [B, 0, 1]], np.float64); w3 = int(W2 / (1 + B * W2)) + 1
-    o = out.copy(); o[..., :3] = (o[..., :3] * (o[..., 3:] / 255.)).astype(np.uint8); o = cv2.warpPerspective(o, Hm, (w3, h), flags=cv2.INTER_AREA)
-    cv2.imwrite(os.path.join(A, "train.png"), o)      # premultiplied
-    print(o.shape, "vp", VPD[0] / (1 + B * VPD[0]), VPD[1])
+    """E5 in Ueno's underground station: cut out, the red tail lamps switched to white headlights, darker towards the tail"""
+    im = cv2.imread(src)[500:2350, 550:3350]; im = cv2.resize(im, None, fx=.7, fy=.7, interpolation=cv2.INTER_AREA); h, w = im.shape[:2]
+    im = cv2.bilateralFilter(im, 5, 14, 3); a = np.zeros((h, w), np.uint8); cv2.fillPoly(a, [np.array(OUT, np.int32) * 16], 255, cv2.LINE_AA, 4)
+    q = np.clip((cv2.GaussianBlur(a, (0, 0), 5).astype(np.float32) - 136) * 7 + 128, 0, 255).astype(np.uint8); q[:, :330] = a[:, :330]; a = cv2.GaussianBlur(cv2.erode(q, np.ones((3, 3), np.uint8)), (0, 0), .8)
+    for x in (634, 784):                                          # red lamp → dark glass
+        b = im[163:194, x - 22:x + 22].astype(np.float32); g = b[..., :1] * .6; k = np.clip((b[..., 2:] - b[..., :1] - 25) / 40, 0, 1); im[163:194, x - 22:x + 22] = (b * (1 - k) + g * k).astype(np.uint8)
+    for x, y in LAMPS: cv2.ellipse(im, (x * 16, y * 16), (9 * 16, 5 * 16), 0, 0, 360, (250, 254, 255), -1, cv2.LINE_AA, 4)
+    X = np.arange(w)[None, :, None] / w; f = np.clip(.42 + 1.5 * X, .42, 1.0); f = np.where(X > .30, np.maximum(f, .87), f); o = im.astype(np.float32) * f * np.array([1.03, 1.0, .97])
+    o = np.clip(o * (a[..., None] / 255.), 0, 255).astype(np.uint8); cv2.imwrite(os.path.join(A, "train.png"), np.dstack([o, a]))
+    chk = (im * .35).astype(np.uint8); chk[a > 128] = im[a > 128]; cv2.imwrite("/tmp/w/cut.jpg", chk)
 
 
 def crop(src, w, h, cx=.5, cy=.5):
@@ -52,10 +42,11 @@ class Hook:
     def __init__(s, W, H, water, bed, M, R, ph, pcx=.5):
         """water = y of the water surface, bed = y of the creek bed, M/R = the tunnel mouth, ph = height of the bird photo"""
         s.W, s.H, s.R, s.M = W, H, R, np.array(M, float); s.water, s.bed = water, bed
-        s.VP = s.M + np.array([.88 * R, .06 * R]); s.T = 1.0
-        tr = cv2.imread(os.path.join(A, "train.png"), cv2.IMREAD_UNCHANGED); s.vt = np.array([VPD[0] / (1 + B * VPD[0]), VPD[1]]); s.k0 = .85 * R / 670
+        s.VP = s.M + np.array([-.86 * R, -.40 * R])
+        tr = cv2.imread(os.path.join(A, "train.png"), cv2.IMREAD_UNCHANGED); s.vt = VPD; s.k0 = .92 * R / FLOOR
+        th, tw = tr.shape[0] // 4, tr.shape[1] // 4; gx, gy = np.meshgrid(np.arange(tw, dtype=np.float32) * 4 - VPD[0], np.arange(th, dtype=np.float32) * 4 - VPD[1]); s.dep = np.log(np.maximum(np.maximum(gx / 1793, gy / FLOOR), .02))
         s.train = tr; s.plate = s.back(ph, pcx); s.tun, s.S, s.mask = s.tunnel()
-        s.small = cv2.resize(s.S, (W // 4, H // 4))
+        s.slab = int(s.VP[1] + .92 * R + 1); s.small = cv2.resize(s.S, (W // 4, H // 4))
 
     def back(s, ph, pcx):
         W, H, water, bed = s.W, s.H, s.water, s.bed; p = np.zeros((H, W, 3), np.uint8)
@@ -89,15 +80,15 @@ class Hook:
         t = cv2.remap(ph, (pv[0] + ux * S * Rp).astype(np.float32), (pv[1] + uy * S * Rp).astype(np.float32), cv2.INTER_AREA, borderMode=cv2.BORDER_REFLECT).astype(np.float32)
         t = 255 * (t / 255) ** .86 * np.array([.96, 1.0, 1.02])
         # floor slab with two tracks, in the same perspective
-        fy = 178 / 370 * s.R; z = fy / np.maximum(py, .5); fx = px * z; half = math.sqrt(s.R ** 2 - (fy - e[1]) ** 2); aw = np.maximum(z / s.R * .9, 1e-4)
+        fy = .92 * s.R; z = fy / np.maximum(py, .5); fx = px * z; half = math.sqrt(s.R ** 2 - (fy - e[1]) ** 2); aw = np.maximum(z / s.R * .9, 1e-4)
         def box(u, w): return np.clip((w - np.abs(u)) / aw + .5, 0, 1)
         on = box((fx - e[0]) / s.R, half / s.R) * (py > 1) * (py <= fy); sl = 1 / np.maximum(z, 1); fl = np.zeros((H, W, 3), np.float32) + np.array([88, 96, 98.]) * (.9 + .25 * noise(W, H, 40, 21))[..., None]
-        for c0 in (-1.20, -.52):
+        for c0 in (1.24, .50):
             u = fx / s.R - c0; fl *= (1 - .34 * box(u, .22))[..., None]
             for g in (-.125, .125): q = box(u - g, .011)[..., None]; fl = fl * (1 - q) + np.array([168, 178, 184.]) * q
         fl *= (.25 + .75 * sl)[..., None]; t = t * (1 - on[..., None]) + fl * on[..., None]
-        fc = np.clip(py - fy + .5, 0, 1)[..., None]; t = t * (1 - fc) + np.array([104, 112, 116.]) * (.85 + .3 * noise(W, H, 50, 22))[..., None] * fc
-        t *= (np.clip(.34 + .55 * S, .2, .9))[..., None]
+        fc = np.clip(py - fy + .5, 0, 1)[..., None]; t = t * (1 - fc) + np.array([84, 90, 94.]) * (.88 + .24 * noise(W, H, 50, 22))[..., None] * fc
+        t *= (np.clip(.26 + .40 * S, .16, .62))[..., None]
         r = np.hypot(XX - s.M[0], YY - s.M[1]); m = np.clip((s.R - r) + .5, 0, 1)
         # the concrete ring, cut face
         k = .062; ring = np.clip(s.R * (1 + k) - r + .5, 0, 1); ang = np.arctan2(YY - s.M[1], XX - s.M[0]); li = .80 - .22 * np.sin(ang + .5); con = np.array([176, 184, 186.]) * li[..., None] * (.9 + .2 * noise(W, H, 60, 8))[..., None]
@@ -113,9 +104,12 @@ class Hook:
         k = amp * (s.wm[y0:s.water].astype(np.float32) / 255); mx = np.clip(xx + k * np.sin(yy * .35 - t * 4.2 + xx * .012), 0, W - 1); my = np.minimum(yy + y0 + k * .6 * np.sin(yy * .22 + t * 3.1 + xx * .02), s.water - 3)
         p[y0:s.water] = cv2.remap(s.plate, mx.astype(np.float32), my.astype(np.float32), cv2.INTER_LINEAR)
         # headlights run along the wall just in front of the nose
-        S = s.small; L = np.clip(np.exp(-np.abs(np.log(np.maximum(S, 1e-3) / (z * 1.25))) * 1.5), 0, 1); L = cv2.resize(L, (W, H)); lit = cv2.addWeighted(s.tun, 1.0, cv2.multiply(s.tun, cv2.merge([cv2.convertScaleAbs(L, alpha=255)] * 3), scale=1 / 255), 1.05, 0)
-        k = s.k0 * z; Mx = np.float32([[k, 0, s.VP[0] - k * s.vt[0]], [0, k, s.VP[1] - k * s.vt[1]]]); tr = cv2.warpAffine(s.train, Mx, (W, H), flags=cv2.INTER_AREA if k < 1 else cv2.INTER_LINEAR); a = tr[..., 3]
-        sh = cv2.resize(cv2.GaussianBlur(cv2.resize(a, (W // 4, H // 4), interpolation=cv2.INTER_AREA), (0, 0), max(1.5, 7 * z)), (W, H)); sh = cv2.warpAffine(sh, np.float32([[1, 0, 10 * z], [0, 1, 26 * z]]), (W, H))
+        S = s.small; L = np.clip(np.exp(-np.abs(np.log(np.maximum(S, 1e-3) / (z * 1.25))) * 1.5), 0, 1); L = cv2.resize(L, (W, H)); lit = cv2.addWeighted(s.tun, 1.0, cv2.multiply(s.tun, cv2.merge([cv2.convertScaleAbs(L, alpha=255)] * 3), scale=1 / 255), .95, 0); lit[s.slab:] = s.tun[s.slab:]
+        k = s.k0 * z
+        # tunnel lamps slide along the body from the nose to the tail: this is what makes it feel fast
+        g = np.cos(s.dep * 7.5 + t * 9.0) * .5 + .5; g = cv2.resize((np.clip(.74 + .42 * g ** 2, 0, 1.2) * 200).astype(np.uint8), (s.train.shape[1], s.train.shape[0])); body = s.train.copy(); body[..., :3] = cv2.multiply(s.train[..., :3], cv2.merge([g] * 3), scale=1 / 200)
+        Mx = np.float32([[k, 0, s.VP[0] - k * s.vt[0]], [0, k, s.VP[1] - k * s.vt[1]]]); tr = cv2.warpAffine(body, Mx, (W, H), flags=cv2.INTER_AREA if k < 1 else cv2.INTER_LINEAR); a = tr[..., 3]
+        sh = cv2.resize(cv2.GaussianBlur(cv2.resize(a, (W // 4, H // 4), interpolation=cv2.INTER_AREA), (0, 0), max(1.5, 7 * z)), (W, H)); sh = cv2.warpAffine(sh, np.float32([[1, 0, -14 * z], [0, 1, 20 * z]]), (W, H))
         def dark(x): return cv2.multiply(x, cv2.merge([cv2.subtract(255, cv2.convertScaleAbs(sh, alpha=.72))] * 3), scale=1 / 255)
         lit = dark(lit); m = cv2.merge([s.mask] * 3); inv = cv2.bitwise_not(m)
         out = cv2.add(cv2.multiply(p if z < 1 else dark(p), inv, scale=1 / 255), cv2.multiply(lit, m, scale=1 / 255))
@@ -123,8 +117,8 @@ class Hook:
         out = cv2.add(cv2.multiply(out, cv2.merge([cv2.bitwise_not(ta)] * 3), scale=1 / 255), c)
         # glow of the real headlights (they are on in the photo)
         gl = np.zeros((H // 4, W // 4, 3), np.uint8)
-        for hx, hy in ((463, 216), (497, 217), (530, 219), (563, 221)):
-            q = np.array([hx, hy + B * VPD[1] * hx]) / (1 + B * hx); x, y = s.VP + (q - s.vt) * k; cv2.circle(gl, (int(x * 4), int(y * 4)), int(max(1.2, 13 * k / 4) * 16), (225, 246, 255), -1, cv2.LINE_AA, 4)
+        for hx, hy in LAMPS:
+            x, y = s.VP + (np.array([hx, hy]) - s.vt) * k; cv2.circle(gl, (int(x * 4), int(y * 4)), int(max(1.0, 9 * k / 4) * 16), (225, 246, 255), -1, cv2.LINE_AA, 4)
         g = cv2.addWeighted(cv2.GaussianBlur(gl, (0, 0), 5 * z + 1), 1.5, cv2.GaussianBlur(gl, (0, 0), 26 * z + 2), 5.0, 0); g = cv2.resize(cv2.add(g, gl), (W, H)); return cv2.add(out, g)
 
 

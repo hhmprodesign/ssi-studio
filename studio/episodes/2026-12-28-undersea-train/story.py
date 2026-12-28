@@ -129,7 +129,7 @@ A = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
 
 @lru_cache(1)
 def hk():
-    return Hook(1080, 1920, 800, 890, (540, 1335), 375, 840)
+    return Hook(1080, 1920, 800, 890, (500, 1350), 400, 840)
 
 
 def cam(img, a, z, cx, cy, sy=None):
@@ -141,12 +141,12 @@ def cam(img, a, z, cx, cy, sy=None):
 # ── scenes ──────────────────────────────────────────────────────────────
 def hook(img, t, a):
     b, c = beat("hook", .52), beat("hook", .74)
-    z = keyed([(0, math.log(.40)), (c + .1, math.log(1.30)), (c + 3, math.log(1.36))], t, lambda q: q); q = smooth(ramp(t, c - .35, c + 2.0))
+    z = keyed([(0, math.log(.42)), (c + .1, math.log(1.20)), (c + 3, math.log(1.24))], t, lambda q: q); q = smooth(ramp(t, c - .35, c + 2.0))
     cam(img, hk().frame(math.exp(z), t)[..., ::-1].copy(), 1.0 + .035 * ramp(t, 0, c) + .42 * q, lerp(CX, 560, q), lerp(1335, 545, q), lerp(1335, 760, q))
     head(img, "BULLET TRAIN", t, -1, b, y=243, size=88); head(img, "{y}SAMUNDAR ke NEECHE{/} se?!", t, -1, b, y=340, size=80)
     head(img, "{c}BRIDGE{/} kyun nahi?", t, b, c, y=250, size=112)
     head(img, "Badi wajah… ye {y}PAKSHI!{/}", t, c, y=250, size=100)
-    label(img, "Under construction", CX, 1622, t, .25, c - .05, (16, 28, 66), 36, WHITE)
+    label(img, "Under construction", 500, 1684, t, .25, c - .4, (16, 28, 66), 36, WHITE)
 
 
 def one(name, fn, src=ILL):
@@ -155,4 +155,4 @@ def one(name, fn, src=ILL):
     return scene(N[name], ("color",), [custom(0.0, f)], src)
 
 
-SCENES = sorted([one("hook", hook, "Photo illustration, not to scale · Photos: R. Kasambe, Sukhoi37, Draceane")], key=lambda s: s["line"])
+SCENES = sorted([one("hook", hook, "Photo illustration, not to scale · Photos: R. Kasambe, Gzzz, Draceane")], key=lambda s: s["line"])
