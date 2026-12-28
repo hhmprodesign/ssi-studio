@@ -11,6 +11,8 @@
 #   - Mangroves are still lost along the whole line (~32,000 by NHSRCL's count) → never say "no harm to nature".
 #   - Thane Creek: Ramsar site since 2022. Kolkata Metro under the Hooghly (2024) = underwater (river); this = first undersea rail tunnel.
 #   - First section Surat–Bilimora targeted Aug 2027; full line targeted end of 2029.
+#   - Kutch origin: Daily Pioneer 2019. Deepest point ~114 m below Parsik Hill (not under water). Lining joints: double EPDM gaskets.
+#   - 7 km at 320 kmph = 79 s (our calculation). Mangrove count 32,044 and 1:5 compensation: NHSRCL, reported 2018–2021.
 # Quiz (long): why are flamingos pink? → their food (carotenoids in algae / shrimp). Not hinted before.
 _L = [
  # shared / Reel
@@ -22,7 +24,7 @@ _L = [
  ("speed", 'एक ही टनल… दो ट्रैक… और स्पीड, तीन सौ बीस!'),
  ("ask_s", 'आप इसमें बैठोगे? कमेंट करो!'),
  # YouTube: opening
- ("tease", 'पर समुंदर के नीचे टनल खोदते कैसे हैं? और पानी अंदर क्यों नहीं आता? चलो, नीचे चलते हैं!'),
+ ("tease", 'पर समुंदर के नीचे टनल खोदते कैसे हैं? और पानी अंदर क्यों नहीं आता? चलो… नीचे जाकर देखते हैं।'),
  # 1 route
  ("route", 'ये है इंडिया की पहली बुलेट ट्रेन लाइन। मुंबई से अहमदाबाद, पांच सौ आठ किलोमीटर, और बारह स्टेशन।'),
  ("time", 'स्पीड तीन सौ बीस किलोमीटर पर आवर। यानी पूरा सफ़र, लगभग दो घंटे में!'),
@@ -30,21 +32,28 @@ _L = [
  # 2 why
  ("because", 'क्योंकि रास्ते में आती है, ठाणे क्रीक।'),
  ("ramsar", 'ये फ़्लेमिंगो सैंक्चुअरी है, और दो हज़ार बाईस से एक रामसर साइट भी।'),
+ ("kutch", 'यहां के ज़्यादातर फ़्लेमिंगो, गुजरात के कच्छ से उड़कर आते हैं!'),
  ("official", 'इसलिए बुलेट ट्रेन कंपनी ने कहा, पक्षियों और मैंग्रोव्स को डिस्टर्ब ना करने के लिए, ट्रैक टनल से जाएगा।'),
  ("total", 'टनल टोटल इक्कीस किलोमीटर की है, और उसमें से सात किलोमीटर, क्रीक के नीचे!'),
+ ("eighty", 'और तीन सौ बीस की स्पीड पर, ये सात किलोमीटर… सिर्फ़ अस्सी सेकंड में पार!'),
+ ("deep", 'पर सबसे गहरा पॉइंट, पानी के नीचे नहीं है। वो एक पहाड़ के नीचे है… एक सौ चौदह मीटर!'),
  # 3 machine
  ("shaft", 'अब मशीन देखो। पहले उनतालीस मीटर गहरा गड्ढा खोदा, और मशीन को पार्ट्स में नीचे उतारा।'),
  ("tbm", 'नाम है टनल बोरिंग मशीन। वज़न बत्तीस सौ टन, और लंबाई छियानवे मीटर!'),
  ("cutter", 'आगे का गोल कटर घूमता है, और ज़मीन को काटता जाता है। ये चार फ़्लोर की बिल्डिंग जितना ऊंचा है!'),
  ("slurry", 'और पानी? मशीन आगे एक खास कीचड़ भरती है, प्रेशर के साथ। वही कीचड़, पानी को बाहर रोकता है!'),
  ("wall", 'और पीछे पीछे, मशीन खुद कॉन्क्रीट की गोल दीवार भी लगाती जाती है!'),
+ ("seal", 'दीवार के हर जोड़ में रबर की डबल सील लगती है, ताकि पानी अंदर ना आए।'),
  ("tube", 'ज़्यादातर मेट्रो में दो अलग टनल होती हैं। पर यहां एक ही बड़ी टनल में, दोनों ट्रैक!'),
+ ("natm", 'और पांच किलोमीटर का हिस्सा, इस मशीन से नहीं बना। वो बना है, न्यू ऑस्ट्रियन टनलिंग मेथड से। नाम याद रखना!'),
  # 4 trap
  ("trap", 'अब एग्ज़ाम का ट्रैप! कोलकाता मेट्रो भी तो पानी के नीचे चलती है?'),
  ("hooghly", 'हां! पर वो हुगली नदी के नीचे है, यानी अंडरवॉटर। और ये इंडिया की पहली अंडरसी रेल टनल है!'),
  # 5 status
  ("status", 'काम कहां तक पहुंचा? पांच किलोमीटर का हिस्सा खुद चुका है, और दो मशीनें अभी खोद रही हैं।'),
  ("open", 'सबसे पहले सूरत से बिलिमोरा वाला हिस्सा खुलेगा। टारगेट है, अगस्त दो हज़ार सत्ताईस।'),
+ ("cost", 'पर एक सच ये भी है। पूरी लाइन में, लगभग बत्तीस हज़ार मैंग्रोव्स पर असर पड़ेगा।'),
+ ("plant", 'कंपनी का प्लान है, हर एक मैंग्रोव के बदले, पांच नए लगाने का।'),
  # ending
  ("quiz", 'एग्ज़ाम क्वेश्चन! फ़्लेमिंगो का पिंक रंग किस वजह से होता है? धूप, पानी, खाना, या उम्र?'),
  ("comment", 'कमेंट योर आन्सर!'),
@@ -61,7 +70,7 @@ EXAM_CARD = [
  ("India's first undersea rail tunnel", 'Thane Creek (~7 km of 21 km)'), ('Underwater metro', 'Kolkata, Hooghly river'),
  ('Thane Creek', 'Ramsar site since 2022'), ('First section (target)', 'Surat–Bilimora, Aug 2027'),
 ]
-_SEC = "tease above total tube hooghly open".split()          # longer breath at the end of a part
+_SEC = "tease above deep natm hooghly open plant".split()          # longer breath at the end of a part
 GAPS = {N[k]: (.7 if k in _SEC else .38) for k in N}
 GAPS.update({N["quiz"]: 5.6, N["answer"]: .5, N["card"]: 7.5, N["back"]: .4})
 GAPS_SHORT = {N[k]: v for k, v in dict(hook=.3, creek=.25, seven=.3, machine=.25, mud=.25, speed=.25).items()}
