@@ -1,6 +1,7 @@
 # Bullet train under Thane Creek — India's first undersea rail tunnel. Hook A + Reel script approved 28 Dec 2026.
 # Hook: "Bullet train ko samundar ke NEECHE se kyun bheja? Bridge kyun nahi banaya? Ek badi wajah… ye PAKSHI hai!"
-# Reel ≈ 28 s, no quiz. YouTube ≈ 3.5 min. Voice: parvati_excited (1.1x baked in after the run).
+# Reel ≈ 31 s, ends on an exam question: first underwater metro, under which river? Options on screen: Yamuna / Hooghly / Sabarmati / Godavari
+# → B Hooghly (Kolkata Metro). Never answered in the Reel; the YouTube video answers it. YouTube ≈ 3.5 min. Voice: parvati_excited (1.1x baked in after the run).
 # Facts (checked 28 Dec 2026):
 #   - NHSRCL "Project Highlights": corridor passes through Thane Creek, a protected sanctuary for flamingo and mangroves, so the track
 #     goes through an undersea tunnel. Say it as NHSRCL's reason. NOT "7 km under the sanctuary" (sanctuary = western bank).
@@ -22,7 +23,7 @@ _L = [
  ("machine", 'खोदने वाली मशीन? बत्तीस सौ टन! और मुंह, चार फ़्लोर की बिल्डिंग जितना!'),
  ("mud", 'ऊपर से पानी अंदर क्यों नहीं आता? मशीन के आगे कीचड़ का प्रेशर, उसे रोक देता है!'),
  ("speed", 'एक ही टनल… दो ट्रैक… और स्पीड, तीन सौ बीस!'),
- ("ask_s", 'आप इसमें बैठोगे? कमेंट करो!'),
+ ("ask_s", 'एग्ज़ाम क्वेश्चन! इंडिया की पहली अंडरवॉटर मेट्रो, किस नदी के नीचे चलती है? कमेंट योर आन्सर!'),
  # YouTube: opening
  ("tease", 'पर समुंदर के नीचे टनल खोदते कैसे हैं? और पानी अंदर क्यों नहीं आता? चलो… नीचे जाकर देखते हैं।'),
  # 1 route
@@ -74,6 +75,6 @@ _SEC = "tease above deep natm hooghly open plant".split()          # longer brea
 GAPS = {N[k]: (.7 if k in _SEC else .38) for k in N}
 GAPS.update({N["quiz"]: 5.6, N["answer"]: .5, N["card"]: 7.5, N["back"]: .4})
 GAPS_SHORT = {N[k]: v for k, v in dict(hook=.3, creek=.25, seven=.3, machine=.25, mud=.25, speed=.25).items()}
-_S = "hook creek seven machine mud speed ask_s".split()
-CUTS = {"short": [N[k] for k in _S], "long": [N["hook"]] + [i for k, i in N.items() if k not in _S]}
+_S = "hook creek seven machine mud ask_s".split()          # "speed" left out to make room for the question (28 Dec)
+CUTS = {"short": [N[k] for k in _S], "long": [N["hook"]] + [i for k, i in N.items() if k not in _S + ["speed"]]}
 TAIL_SHORT = 1.5          # no end card: the Reel loops
