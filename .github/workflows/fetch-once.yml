@@ -6,7 +6,7 @@ jobs:
     if: "!contains(github.event.head_commit.message, '[skip ci]')"
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    strategy: { fail-fast: false, max-parallel: 4, matrix: { k: [tr2, tun2, tbm2, mah2, vid2] } }
+    strategy: { fail-fast: false, max-parallel: 4, matrix: { k: [sea] } }
     steps:
       - uses: actions/checkout@v4
       - run: |

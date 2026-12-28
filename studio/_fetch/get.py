@@ -26,7 +26,8 @@ def dl(u,f):
             with urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=240) as r, open(f,"wb") as o: o.write(r.read()); return True
         except Exception as e: print(e,u,flush=True); time.sleep(12*(i+1))
 
-CAT={"tr2":["E5 Series Shinkansen","E5 series Shinkansen","JR East E5","E5 Series Shinkansen trains","E5 Series Shinkansen by JR East","H5 Series Shinkansen","N700S Series Shinkansen","Side views of Shinkansen trains","Shinkansen in motion","Shinkansen E5"],
+CAT={"sea":["Underwater sun rays","Sun rays underwater","Crepuscular rays underwater","Underwater light","Water surfaces from below","Water surface from below","Underwater views of the water surface","Snell's window","Sunlight underwater","Underwater photographs","Underwater photography"],
+"tr2":["E5 Series Shinkansen","E5 series Shinkansen","JR East E5","E5 Series Shinkansen trains","E5 Series Shinkansen by JR East","H5 Series Shinkansen","N700S Series Shinkansen","Side views of Shinkansen trains","Shinkansen in motion","Shinkansen E5"],
 "tun2":["Interiors of railway tunnels","Interior of railway tunnels","Seikan Tunnel","Shinkansen tunnels","Gotthard Base Tunnel","Railway tunnels under construction","Tunnels with segmental lining","Channel Tunnel"],
 "tbm2":["Tunnel boring machines","Tunnel boring machines by Herrenknecht","Herrenknecht","Cutterheads of tunnel boring machines","Mixshield","Tunnel boring machine cutter heads","Slurry shield tunnel boring machines"],
 "mah2":["Mumbai–Ahmedabad high-speed rail corridor","Mumbai-Ahmedabad high-speed rail corridor","Mumbai–Ahmedabad High Speed Rail Corridor","High-speed rail in India","National High Speed Rail Corporation"],
@@ -44,13 +45,19 @@ def info(ts):
         for p in d.get("query",{}).get("pages",{}).values():
             ii=(p.get("imageinfo") or [{}])[0]; m=ii.get("extmetadata",{}); lic=cl(m.get("LicenseShortName",{}).get("value"))
             if OK.match(lic) and not BAD.search(lic) and min(ii.get("width",0),ii.get("height",0))>=(700 if "vid" in k else 1000): yield p["title"],ii,{"title":p["title"],"license":lic,"artist":cl(m.get("Artist",{}).get("value"))[:120],"desc":cl(m.get("ImageDescription",{}).get("value"))[:200],"size":[ii.get("width"),ii.get("height")],"page":ii.get("descriptionurl")}
-k=sys.argv[1]; out=f"studio/_fetch/{k}"; os.makedirs(out,exist_ok=True); idx=[]; T=[]
+k=sys.argv[1]
+if k=='sea':
+    CAT['sea']=CAT['sea']
+    Q=['underwater sun rays sea surface','underwater sunlight beams ocean','sea surface seen from below underwater','underwater sunbeams blue water','snells window ocean']
+out=f"studio/_fetch/{k}"; os.makedirs(out,exist_ok=True); idx=[]; T=[]
 for c in CAT[k]:
     for t in cat(c):
         if t not in T: T.append(t)
+if k=='sea':
+    pre=[t for q in Q for t,_,_ in find(q,'bitmap')]; T=list(dict.fromkeys(pre+T))
 ex=(".webm",".ogv",".mpg") if k=="vid2" else (".jpg",".jpeg",".png"); T=[t for t in T if t.lower().endswith(ex)]; print(len(T),"files",flush=True); n=0
 for t,ii,inf in info(T[:400]):
-    if n>=(30 if k=="vid2" else 80): break
+    if n>=(60 if k=='sea' else 30 if k=="vid2" else 80): break
     if k=="vid2":
         if ii.get("size",0)>250e6 or not dl(ii["url"],out+"/x.src"): continue
         f=out+"/x.src"; dur=float(subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",f],capture_output=True,text=True).stdout.strip() or 0)
