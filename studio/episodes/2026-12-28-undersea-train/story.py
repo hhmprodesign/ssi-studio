@@ -142,19 +142,18 @@ def cam(img, a, z, cx, cy, sy=None):
 # ── scenes ──────────────────────────────────────────────────────────────
 @lru_cache(1)
 def dr():
-    return DR.Drone(W, H), DR.Flight(W, H)
+    return DR.Drone(W, H)
 
 
 def hook(img, t, a):
-    """one drone take: chase in front of the train → out of the tunnel, up through the creek → beside a flying flamingo"""
-    b, c = beat("hook", .52), beat("hook", .74); D, F = dr(); f0 = c - .10; sw = 1 - ramp(t, b - .1, b + .3)
-    def world():
-        q = smooth(ramp(t, b - .50, b + .60)); u = smooth(ramp(t, b + .30, c + .30)); vx = lerp(36, 156, q) + 16 * math.sin(t * 1.7) * sw; vy = lerp(575, 1330, smooth(ramp(t, b - .50, b + .45))) + 20 * math.sin(t * 2.3 + 1) * sw
-        sm = math.exp(lerp(math.log(7), 0, q)) if q > 0 else 60.0; sm = 60.0 if q < .02 else sm; zoom = lerp(1.0, 1.55, u); vy2 = lerp(vy, 2120, u); vx2 = lerp(vx, -90, u)
-        z = keyed([(0, .62), (.75, 1.42), (b - .1, 1.78)], t, lambda v: 1 - (1 - v) ** 2) if t < b - .1 else 1.78 + 4.2 * (t - b + .1) ** 1.5
-        return D.world(t, vx2, vy2, sm, min(z, 9), lerp(24 + 4 * math.sin(t * 1.3), 0, q), zoom)
-    k = smooth(ramp(t, f0 - .14, f0 + .36)); o = world() if k < 1 else None; n = F.frame(t - f0 + .14) if k > 0 else None
-    paste(img, (o if n is None else n if o is None else cv2.addWeighted(o, 1 - k, n, k, 0))[..., ::-1].copy(), 1.0, (110, 90), False)
+    """one drone take: chase in front of the train → out of the tunnel → up through the sea → out of the water to the flamingos"""
+    b, c = beat("hook", .52), beat("hook", .74); D = dr(); sw = 1 - ramp(t, b - .1, b + .3); PY = 950 + 240 + DR.DEEP
+    q = smooth(ramp(t, b - .55, b + .45)); sm = 60.0 if q < .02 else math.exp(lerp(math.log(7), 0, q)); vx = lerp(36, 156, q) + 16 * math.sin(t * 1.7) * sw; vy = lerp(575, 1420, smooth(ramp(t, b - .55, b + .38))) + 20 * math.sin(t * 2.3 + 1) * sw; zoom = 1.0
+    z = keyed([(0, .62), (.75, 1.42), (b - .1, 1.78)], t, lambda v: 1 - (1 - v) ** 2) if t < b - .1 else 1.78 + 4.2 * (t - b + .1) ** 1.5
+    if t > b + .2:                                               # the climb: the camera looks at height cy of the world
+        u = smooth(ramp(t, b + .2, c + .85)); e = smooth(ramp(t, c - .15, c + 1.25)); cy = lerp(PY - 460, 346, u); z1 = math.exp(lerp(0, math.log(2.15), e)); z2 = 960 / (cy + 330)          # z2 keeps the top of the birds' photo above the frame
+        zoom = (z1 ** 10 + z2 ** 10) ** .1 * (1 + .04 * ramp(t, c + .6, c + 2.6)); vy = 960 + zoom * (PY - cy); cx = lerp(540, 562, e); vx = 540 + zoom * (156 - cx) + (1 - ramp(t, b + .2, b + .45)) * (vx - 156)
+    paste(img, D.world(t, vx, vy, sm, min(z, 9), lerp(24 + 4 * math.sin(t * 1.3), 0, q), zoom)[..., ::-1].copy(), 1.0, (110, 90), False)
     head(img, "BULLET TRAIN", t, -1, b, y=243, size=88); head(img, "{y}SAMUNDAR ke NEECHE{/} se?!", t, -1, b, y=340, size=80)
     head(img, "{c}BRIDGE{/} kyun nahi?", t, b, c, y=290, size=112)
     head(img, "Badi wajah… ye {y}PAKSHI!{/}", t, c, y=290, size=100)
@@ -167,4 +166,4 @@ def one(name, fn, src=ILL):
     return scene(N[name], ("color",), [custom(0.0, f)], src)
 
 
-SCENES = sorted([one("hook", hook, "Photo illustration, not to scale · Photos: Gzzz, Draceane, R. Sharma, Santanujeetroy, R. Kasambe")], key=lambda s: s["line"])
+SCENES = sorted([one("hook", hook, "Photo illustration, not to scale · Photos: Gzzz, Draceane, R. Kasambe, US Navy (K. Melvin)")], key=lambda s: s["line"])
