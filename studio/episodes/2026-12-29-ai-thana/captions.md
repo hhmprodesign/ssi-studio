@@ -21,7 +21,7 @@ Save for revision 📌 Follow @thesmartstudyindia for daily UPSC/SSC/RRB/State P
 
 AI police station, Panjagutta Hyderabad, Telangana police, BNSS, polity GK, current affairs 2026
 
-📷 Adbh266 (CC BY-SA 3.0) | 3D illustration
+📷 Adbh266, Nandan23 (CC BY-SA 3.0) | 3D illustration
 
 #AIPoliceStation #CurrentAffairs #UPSCPrelims #SSCExam #Hyderabad
 ```
@@ -37,7 +37,7 @@ Exam question: Online FIR (e-FIR) ko kitne din mein sign karna hota hai?
 A) 1 din  B) 3 din  C) 7 din  D) 15 din
 Comment your answer! Poori kahani channel ke full video mein.
 
-Photo (Wikimedia Commons, cropped and colour-adjusted): Adbh266 (CC BY-SA 3.0). Other scenes: 3D illustration, dramatised.
+Photos (Wikimedia Commons, cropped and colour-adjusted): Adbh266, Nandan23 (CC BY-SA 3.0). Other scenes: 3D illustration, dramatised.
 Subscribe to The Smart Study India for daily GK and current affairs.
 ```
 
@@ -70,7 +70,7 @@ Exam question: Samvidhan mein police kis list mein aati hai?
 A) Union List  B) State List  C) Concurrent List  D) Inmein se koi nahi
 
 Sources: ANI, NewsMeter, Deccan Chronicle, Government of Maharashtra, ABC News, CBS News, BNSS 2023, Ministry of Home Affairs.
-Photos (Wikimedia Commons, cropped and colour-adjusted): Adbh266 (CC BY-SA 3.0); Lrgjr72, adbh266, Daniyal2404, iMahesh, Batthini Vinay Kumar Goud (CC BY-SA 4.0); Mohammad Anees Qamar (CC BY 4.0); Projjalm (CC0).
+Photos (Wikimedia Commons, cropped and colour-adjusted): Adbh266, Nandan23 (CC BY-SA 3.0); Lrgjr72, adbh266, Daniyal2404, iMahesh, Batthini Vinay Kumar Goud (CC BY-SA 4.0); Mohammad Anees Qamar (CC BY 4.0); Projjalm (CC0).
 The head, kiosk, control room, watches, handcuffs, papers and phone are 3D illustrations; the kiosk and phone screens are demo designs. The face scenes are dramatised and show no real person. Map: Natural Earth (India's official view of borders).
 
 Subscribe to The Smart Study India for daily GK and current affairs for UPSC, SSC, RRB and State PCS.

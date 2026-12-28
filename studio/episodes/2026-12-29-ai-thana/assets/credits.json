@@ -1,9 +1,58 @@
 [
- {"file": "station.jpg", "title": "Panjagutta Police Station.jpg", "artist": "Adbh266", "license": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:Panjagutta_Police_Station.jpg"},
- {"file": "detroit.jpg", "title": "Detroit Skyline (Nov2021).jpg", "artist": "Lrgjr72", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:Detroit_Skyline_(Nov2021).jpg"},
- {"file": "crowd.jpg", "title": "Busy workday in Dum Dum Junction railway station.jpg", "artist": "Projjalm", "license": "CC0", "page": "https://commons.wikimedia.org/wiki/File:Busy_workday_in_Dum_Dum_Junction_railway_station.jpg"},
- {"file": "night.jpg", "title": "Urban Landscape of Hi-Tech City, Hyderabad – Architecture and Nightlife in 2025.jpg", "artist": "Mohammad Anees Qamar", "license": "CC BY 4.0", "page": "https://commons.wikimedia.org/wiki/File:Urban_Landscape_of_Hi-Tech_City,_Hyderabad_%E2%80%93_Architecture_and_Nightlife_in_2025.jpg"},
- {"used": "screens of the 3D control room", "photos": ["A beauty of Hyderabad, the Charminar (Daniyal2404, CC BY-SA 4.0)", "Hyderabad Hi-Tech City Skyline at Night and Urban Landscape of Hi-Tech City (Mohammad Anees Qamar, CC BY 4.0)", "Long exposure of Durgam cheruvu road (iMahesh, CC BY-SA 4.0)", "Punjagutta Metro Station (Batthini Vinay Kumar Goud, CC BY-SA 4.0)", "Central crime station, Hyderabad (adbh266, CC BY-SA 4.0)", "Dum Dum Junction (Projjalm, CC0)"]},
- {"used": "3D head", "title": "Blender Studio Human Base Meshes", "license": "CC0"},
- {"used": "fonts", "title": "Noto Sans (Indic scripts, Arabic)", "license": "SIL OFL 1.1"}
+ {
+  "file": "people/police.png (thumbnails and Reel cover)",
+  "title": "A Traffic controller on part of Police Cobra Team.JPG",
+  "artist": "Nandan23",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:A_Traffic_controller_on_part_of_Police_Cobra_Team.JPG"
+ },
+ {
+  "file": "station.jpg",
+  "title": "Panjagutta Police Station.jpg",
+  "artist": "Adbh266",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Panjagutta_Police_Station.jpg"
+ },
+ {
+  "file": "detroit.jpg",
+  "title": "Detroit Skyline (Nov2021).jpg",
+  "artist": "Lrgjr72",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Detroit_Skyline_(Nov2021).jpg"
+ },
+ {
+  "file": "crowd.jpg",
+  "title": "Busy workday in Dum Dum Junction railway station.jpg",
+  "artist": "Projjalm",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Busy_workday_in_Dum_Dum_Junction_railway_station.jpg"
+ },
+ {
+  "file": "night.jpg",
+  "title": "Urban Landscape of Hi-Tech City, Hyderabad – Architecture and Nightlife in 2025.jpg",
+  "artist": "Mohammad Anees Qamar",
+  "license": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Urban_Landscape_of_Hi-Tech_City,_Hyderabad_%E2%80%93_Architecture_and_Nightlife_in_2025.jpg"
+ },
+ {
+  "used": "screens of the 3D control room",
+  "photos": [
+   "A beauty of Hyderabad, the Charminar (Daniyal2404, CC BY-SA 4.0)",
+   "Hyderabad Hi-Tech City Skyline at Night and Urban Landscape of Hi-Tech City (Mohammad Anees Qamar, CC BY 4.0)",
+   "Long exposure of Durgam cheruvu road (iMahesh, CC BY-SA 4.0)",
+   "Punjagutta Metro Station (Batthini Vinay Kumar Goud, CC BY-SA 4.0)",
+   "Central crime station, Hyderabad (adbh266, CC BY-SA 4.0)",
+   "Dum Dum Junction (Projjalm, CC0)"
+  ]
+ },
+ {
+  "used": "3D head",
+  "title": "Blender Studio Human Base Meshes",
+  "license": "CC0"
+ },
+ {
+  "used": "fonts",
+  "title": "Noto Sans (Indic scripts, Arabic)",
+  "license": "SIL OFL 1.1"
+ }
 ]
