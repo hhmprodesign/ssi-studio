@@ -1,0 +1,17 @@
+name: Fetch once
+on: { push: { branches: ["studio-train-photos"] } }
+permissions: { contents: write }
+jobs:
+  get:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy: { fail-fast: false, max-parallel: 4, matrix: { k: [fl, tr, tun, tbm, mah, kol, man, video] } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          which ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
+          python3 studio/_fetch/get.py ${{ matrix.k }}
+      - run: |
+          git config user.name bot; git config user.email bot@users.noreply.github.com; git add -f studio/_fetch; git commit -qm "fetch ${{ matrix.k }} [skip ci]"
+          for i in 1 2 3 4 5 6; do git pull -q --rebase && git push -q && break; sleep 6; done
