@@ -300,8 +300,8 @@ def hook(img, t, a):
             xx = np.linspace(0, 1, W)[None, :, None]; gl = (np.array([255, 30, 24.]) * w1 * np.clip(1 - xx * 1.7, 0, 1) + np.array([24, 70, 255.]) * w2 * np.clip(xx * 1.7 - .7, 0, 1)) * .42 * po; bg = cv2.add(bg, np.broadcast_to(gl, (H, W, 3)).astype(np.uint8))
         o = put_head(bg, turn, X, Y, s, key=lerp(.95, .22, po), rim=lerp(1.0, .6, po), red=1.5 * po * w1, blue=1.7 * po * w2, wire=.42 * lock * (1 - .55 * po), wcol=RED_) if sc >= 1 else put_head(bg, turn, X, Y, s, key=.95, rim=1.0, scan=sc)
     if g < 1:                                                  # the camera, with the head inside its lens
-        v = vframe(CC, f / 30, True)
-        if g > 0: M = cv2.getRotationMatrix2D((lx, ly), 0, lr / LENS[-1][2]); v = cv2.warpAffine(v, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        n = min(int(round(f)), len(LENS) - 1); x0, y0, r0 = LENS[n]; v = vframe(CC, n / 30 + 1e-4); z = lr / r0      # nearest frame, moved so its lens sits exactly where it should (no double image)
+        v = cv2.warpAffine(v, np.float32([[z, 0, lx - z * x0], [0, z, ly - z * y0]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
         if k > 0:
             q = 4; mk_ = np.zeros((H // q, W // q), np.uint8); cv2.circle(mk_, (int(lx / q), int(ly / q)), int(lr * .97 / q), 255, -1, cv2.LINE_AA); mk_ = cv2.resize(cv2.GaussianBlur(mk_, (0, 0), max(1.0, lr * .05 / q)), (W, H)); al = cv2.merge([cv2.convertScaleAbs(mk_, alpha=k)] * 3)
             glass = cv2.multiply(cv2.multiply(v, al, scale=1 / 255), np.full_like(v, 255), scale=.55 * (1 - g) / 255); o = cv2.add(cv2.add(cv2.multiply(v, 255 - al, scale=1 / 255), cv2.multiply(o, al, scale=1 / 255)), glass)
