@@ -25,23 +25,39 @@ def dl(u,f):
         try:
             with urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=240) as r, open(f,"wb") as o: o.write(r.read()); return True
         except Exception as e: print(e,u,flush=True); time.sleep(12*(i+1))
-k=sys.argv[1]; out=f"studio/_fetch/{k}"; os.makedirs(out,exist_ok=True); idx=[]; seen=set(); n=0
-if k!="video":
-    for q in P[k]:
-        c=0; time.sleep(3)
-        for t,ii,info in find(q,"bitmap"):
-            if t in seen or c>=9 or ii.get("mime") not in("image/jpeg","image/png") or min(ii.get("width",0),ii.get("height",0))<800: continue
-            seen.add(t); n+=1; c+=1; f=f"{k}_{n:02d}.jpg"
-            if dl(ii.get("thumburl") or ii["url"],f"{out}/{f}"): idx.append({"file":f,**info})
-            time.sleep(1.2)
-else:
-    for q in V:
-        c=0; time.sleep(3)
-        for t,ii,info in find(q,"video"):
-            if t in seen or c>=6 or min(ii.get("width",0),ii.get("height",0))<700 or ii.get("size",0)>300e6: continue
-            seen.add(t); f=f"{out}/{n:03d}.src"
-            if not dl(ii["url"],f): continue
-            dur=float(subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",f],capture_output=True,text=True).stdout.strip() or 0)
-            subprocess.run(["ffmpeg","-v","error","-y","-i",f,"-vf",f"fps={max(12/max(dur,1),.01)},scale=320:180:force_original_aspect_ratio=decrease,pad=320:180:(ow-iw)/2:(oh-ih)/2,tile=6x2","-frames:v","1",f"{out}/{n:03d}.jpg"])
-            os.remove(f); idx.append({"file":f"{n:03d}.jpg","dur":dur,"url":ii["url"],**info}); n+=1; c+=1; time.sleep(1)
+
+CAT={"tr2":["E5 Series Shinkansen","E5 series Shinkansen","JR East E5","E5 Series Shinkansen trains","E5 Series Shinkansen by JR East","H5 Series Shinkansen","N700S Series Shinkansen","Side views of Shinkansen trains","Shinkansen in motion","Shinkansen E5"],
+"tun2":["Interiors of railway tunnels","Interior of railway tunnels","Seikan Tunnel","Shinkansen tunnels","Gotthard Base Tunnel","Railway tunnels under construction","Tunnels with segmental lining","Channel Tunnel"],
+"tbm2":["Tunnel boring machines","Tunnel boring machines by Herrenknecht","Herrenknecht","Cutterheads of tunnel boring machines","Mixshield","Tunnel boring machine cutter heads","Slurry shield tunnel boring machines"],
+"mah2":["Mumbai–Ahmedabad high-speed rail corridor","Mumbai-Ahmedabad high-speed rail corridor","Mumbai–Ahmedabad High Speed Rail Corridor","High-speed rail in India","National High Speed Rail Corporation"],
+"vid2":["Videos of Shinkansen","Videos of E5 Series Shinkansen","Videos of high-speed trains","Videos of flamingos","Videos of Phoenicopteridae","Videos of Phoenicopterus roseus","Videos of Phoeniconaias minor","Videos of tunnel boring machines","Videos of trains in tunnels","Videos of Shinkansen trains"]}
+def cat(name,depth=1):
+    d=get({"action":"query","list":"categorymembers","cmtitle":"Category:"+name,"cmtype":"file|subcat","cmlimit":200}); time.sleep(1.5); out=[]; subs=[]
+    for m in d.get("query",{}).get("categorymembers",[]): (subs if m["title"].startswith("Category:") else out).append(m["title"])
+    print(name,len(out),len(subs),subs[:12],flush=True)
+    if depth:
+        for x in subs[:12]: out+=cat(x[9:],depth-1)[:25]
+    return out
+def info(ts):
+    for i in range(0,len(ts),40):
+        d=get({"action":"query","titles":"|".join(ts[i:i+40]),"prop":"imageinfo","iiprop":"url|size|extmetadata|mime","iiurlwidth":2400}); time.sleep(1.5)
+        for p in d.get("query",{}).get("pages",{}).values():
+            ii=(p.get("imageinfo") or [{}])[0]; m=ii.get("extmetadata",{}); lic=cl(m.get("LicenseShortName",{}).get("value"))
+            if OK.match(lic) and not BAD.search(lic) and min(ii.get("width",0),ii.get("height",0))>=(700 if "vid" in k else 1000): yield p["title"],ii,{"title":p["title"],"license":lic,"artist":cl(m.get("Artist",{}).get("value"))[:120],"desc":cl(m.get("ImageDescription",{}).get("value"))[:200],"size":[ii.get("width"),ii.get("height")],"page":ii.get("descriptionurl")}
+k=sys.argv[1]; out=f"studio/_fetch/{k}"; os.makedirs(out,exist_ok=True); idx=[]; T=[]
+for c in CAT[k]:
+    for t in cat(c):
+        if t not in T: T.append(t)
+ex=(".webm",".ogv",".mpg") if k=="vid2" else (".jpg",".jpeg",".png"); T=[t for t in T if t.lower().endswith(ex)]; print(len(T),"files",flush=True); n=0
+for t,ii,inf in info(T[:400]):
+    if n>=(30 if k=="vid2" else 80): break
+    if k=="vid2":
+        if ii.get("size",0)>250e6 or not dl(ii["url"],out+"/x.src"): continue
+        f=out+"/x.src"; dur=float(subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",f],capture_output=True,text=True).stdout.strip() or 0)
+        subprocess.run(["ffmpeg","-v","error","-y","-i",f,"-vf",f"fps={max(12/max(dur,1),.01)},scale=320:180:force_original_aspect_ratio=decrease,pad=320:180:(ow-iw)/2:(oh-ih)/2,tile=6x2","-frames:v","1",f"{out}/{n:03d}.jpg"]); os.remove(f); idx.append({"file":f"{n:03d}.jpg","dur":dur,"url":ii["url"],**inf})
+    else:
+        f=f"{k}_{n:02d}.jpg"
+        if not dl(ii.get("thumburl") or ii["url"],f"{out}/{f}"): continue
+        idx.append({"file":f,**inf})
+    n+=1; time.sleep(.9)
 json.dump(idx,open(f"studio/_fetch/{k}.json","w"),indent=1,ensure_ascii=False); print(len(idx))
