@@ -4,7 +4,7 @@ import argparse, json, math, os, random
 import bpy, bmesh
 from mathutils import Vector, Matrix
 from bpy_extras.object_utils import world_to_camera_view
-ap = argparse.ArgumentParser(); ap.add_argument("out"); ap.add_argument("--aspect", default="9x16"); ap.add_argument("--k", default="0/1"); ap.add_argument("--pct", type=int, default=100); ap.add_argument("--spp", type=int, default=96); ap.add_argument("--frames"); a = ap.parse_args(); os.makedirs(a.out, exist_ok=True); NF = 41; TALL = a.aspect == "9x16"
+ap = argparse.ArgumentParser(); ap.add_argument("out"); ap.add_argument("--aspect", default="9x16"); ap.add_argument("--k", default="0/1"); ap.add_argument("--pct", type=int, default=100); ap.add_argument("--spp", type=int, default=96); ap.add_argument("--frames"); ap.add_argument("--still", help="yaw,pitch: only the camera, turned that way, on a transparent background → OUT/still.png"); a = ap.parse_args(); os.makedirs(a.out, exist_ok=True); NF = 41; TALL = a.aspect == "9x16"
 random.seed(4); bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; col = sc.collection
 
 
@@ -111,6 +111,13 @@ for f in range(-1, NF + 1):
     cam.keyframe_insert("location", frame=f); cam.keyframe_insert("rotation_euler", frame=f); C.dof.keyframe_insert("focus_distance", frame=f)
 sc.render.engine = "CYCLES"; cy = sc.cycles; cy.device = "CPU"; cy.samples = a.spp; cy.use_adaptive_sampling = True; cy.adaptive_threshold = .02; cy.use_denoising = True; cy.max_bounces = 7; cy.transmission_bounces = 5; cy.caustics_reflective = cy.caustics_refractive = False; cy.sample_clamp_indirect = 4
 sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = .45; sc.render.resolution_x, sc.render.resolution_y = (1080, 1920) if TALL else (1920, 1080); sc.render.resolution_percentage = a.pct; sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"; sc.view_settings.exposure = .35; sc.render.image_settings.file_format = "JPEG"; sc.render.image_settings.quality = 95
+if a.still:
+    y_, p_ = map(float, a.still.split(","))
+    for o in list(bpy.data.objects):
+        if o.name.startswith(("bk", "Cube")): o.hide_render = True
+    for o in (rig, cam, C): o.animation_data_clear()
+    pole.hide_render = True; [setattr(o, "hide_render", True) for o in bpy.data.objects if o.name.startswith("Cylinder")]
+    rig.rotation_euler = (math.radians(p_), 0, math.radians(y_)); cam.location = (0, -5.2, -.9); cam.rotation_euler = (Vector((.12, 0, -.12)) - cam.location).to_track_quat("-Z", "Y").to_euler(); C.lens = 62; C.dof.use_dof = False; C.sensor_fit = "HORIZONTAL"; sc.render.use_motion_blur = False; sc.render.resolution_x = sc.render.resolution_y = 1400; sc.render.film_transparent = True; sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGBA"; sc.render.filepath = os.path.abspath(a.out + "/still.png"); bpy.ops.render.render(write_still=True); sys_exit = os._exit(0)
 J = []
 for f in range(NF):
     sc.frame_set(f); bpy.context.view_layer.update(); w = rig.matrix_world; c = world_to_camera_view(sc, cam, w @ Vector((0, -.54, 0))); e = world_to_camera_view(sc, cam, w @ Vector((0, -.54, .092))); X, Y = sc.render.resolution_x, sc.render.resolution_y; J.append([c.x * X, (1 - c.y) * Y, math.hypot((e.x - c.x) * X, (e.y - c.y) * Y)])
