@@ -14,6 +14,12 @@ class Off:
 st.sea = lambda: Off()
 if hasattr(st, "NF"):                                          # photo / footage stories: skip the pictures, keep the text
     st.fit = st.moon = lambda *a, **k: None; st.live = st._photo = st.vframe = lambda *a, **k: None; st.satellite = lambda *a, **k: None; st.framed = st.hero = lambda *a, **k: None; st.blur_bg = lambda: Image.new("RGBA", (W, H))
+if hasattr(st, "_bgd"):                                        # stories with a drone world: keep the still photos, skip the 3D
+    import importlib
+    st2 = build.load(ep + "/story.py", "story2"); st._photo = st2._photo; st._bgd = lambda n: blank
+    class World:
+        def world(self, *a, **k): return blank
+    st.dr = lambda: World()
 st.moon_disc = lambda f: Image.new("RGBA", (560, 560))
 lx, ly = mk.LOGO_POS[:2]; fixed = [("LOGO", lx - 45, ly - 45, lx + 45, ly + 45, 1)]
 inv = {v: k for k, v in sc.N.items()}; bad = {}; n = 0
@@ -24,7 +30,7 @@ for s in st.SCENES:
         continue
     j = next((x for x in S.CUT.lines[S.CUT.lines.index(i) + 1:] if x in own), None); t0 = S.CUT.start[i] - (.15 if own[0] != i else S.CUT.start[i]); t1 = (S.CUT.start[j] + .05) if j else S.CUT.dur
     src = [("SOURCE",) + ((W / 2 - 420, 1772, W / 2 + 420, 1808) if not st.WIDE else (20, H - 42, 1000, H - 8)) + (1,)] if s.get("src") else []
-    fn = getattr(st, {"spring": "spring_", "sky": "sky_", "floor": "floor_", "quiz": "quiz_bg"}.get(inv[i], inv[i]), None)
+    fn = getattr(st, {"spring": "spring_", "sky": "sky_", "floor": "floor_", "quiz": "quiz_bg", "open": "open_"}.get(inv[i], inv[i]), None)
     if fn is None:
         continue
     for t in np.arange(t0, t1, 1 / 15):
