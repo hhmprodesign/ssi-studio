@@ -53,7 +53,7 @@ def wall(side):
         r = K == k; f = (-Zc[r] - TOP[k]) / th[k]; ed = .35 * (np.exp(-f / .07) + np.exp(-(1 - f) / .05) * 1.6)       # worn edges, undercut bedding planes
         D[r] = prof[k] + off[c][None] + jo[None] + ed[:, None] + 2.4 * noise1(Yc, 11, s + 60 + k)[None] * .5; col[r] = rr.uniform(-1, 1) * .6 + (rr.rand(len(e)) * 2 - 1)[c][None] * .4
     D += b * (1.0 - .25 * (-Zc / CL))[:, None]; YY, ZZ = np.meshgrid(Yc, Zc); D += .55 * noise2(YY, ZZ, 5, s + 5, 5, .5)
-    foot = D[-1][None]; q = ((-Zt - CL) / (H + 1.5 - CL))[:, None]; YT, ZT = np.meshgrid(Yc, Zt); fan = 9 * noise1(Yc, 40, s + 7)[None]; tal = foot + 1 + (WR + 5 * noise1(Yc, 60, s + 8)[None] - foot - 1) * q ** .92 + fan * np.sin(q * 3.1) * .8 + 1.7 * noise2(YT, ZT * 2, 9, s + 9, 5) * sm(q * 6)
+    foot = D[-1][None]; q = ((-Zt - CL) / (H + 1.5 - CL))[:, None]; YT, ZT = np.meshgrid(Yc, Zt); fan = 9 * noise1(Yc, 40, s + 7)[None]; tal = foot + 1 + (WR + 5 * noise1(Yc, 60, s + 8)[None] - foot - 1) * q ** .92 + fan * np.sin(q * 3.1) * .8 + (2.6 * noise2(YT, ZT * 2, 9, s + 9, 6) + 1.1 * noise2(YT, ZT * 3, 2.4, s + 19, 4)) * sm(q * 6)
     Zb = np.broadcast_to(Zt[:, None], tal.shape) + 1.5 * noise2(YT, ZT * 3, 6, s + 12, 5) * sm(q * 5); rim = D[0][None]; YP, DP = np.meshgrid(Yc, Dp)
     zp = 2.2 * noise2(YP, DP, 60, s + 14, 6) * sm(DP / 25) + .5 * noise2(YP, DP, 6, s + 15, 4) * sm(DP / 3) + DP * .012 - .12 * np.exp(-DP)
     X = np.concatenate([rim + DP, D, tal]); Z = np.concatenate([zp, np.broadcast_to(Zc[:, None], D.shape), Zb]).astype(np.float32); kind = np.concatenate([np.zeros(len(Dp)), np.ones(len(Zc)), np.full(nt, 2)])
@@ -72,7 +72,7 @@ def make(side):
     if side > 0: f = f[:, ::-1]
     me.vertices.add(n * m); me.vertices.foreach_set("co", co); me.loops.add(f.size); me.loops.foreach_set("vertex_index", f.ravel().astype(np.int32)); me.polygons.add(len(f)); me.polygons.foreach_set("loop_start", np.arange(0, f.size, 4, dtype=np.int32)); me.update(calc_edges=True)
     YY, ZZ = np.meshgrid(Yc, np.zeros(n)); k = kind[:, None]; big = noise2(YY, Z, 30, 900 + side, 4, .6); streak = np.clip(noise2(YY, Z, 3.2, 910 + side, 4, 9) * 1.6 - .1, 0, 1) * (k == 1)
-    a = np.zeros((n, m, 4), np.float32); a[..., 0] = np.clip(.5 + .42 * lay + .28 * big, 0, 1); a[..., 1] = streak; a[..., 2] = np.where(k == 0, .72, np.where(k == 1, .22, .62)) + .4 * noise2(YY, X + Z, 14, 920 + side, 5); a[..., 3] = 1
+    a = np.zeros((n, m, 4), np.float32); a[..., 0] = np.clip(.5 + .42 * lay + .28 * big, 0, 1); a[..., 1] = streak; a[..., 2] = np.where(k == 0, 1.0, np.where(k == 1, .30, .66)) + np.where(k == 0, .0, .45) * noise2(YY, X + Z, 14, 920 + side, 5); a[..., 3] = 1
     at = me.attributes.new("info", "FLOAT_COLOR", "POINT"); at.data.foreach_set("color", np.clip(a, 0, 1).ravel()); o = bpy.data.objects.new(me.name, me); bpy.context.scene.collection.objects.link(o); me.polygons.foreach_set("use_smooth", np.zeros(len(f), bool)); return o
 
 
@@ -86,8 +86,8 @@ HAZE = (.86, .60, .42)
 def rock_mat():
     m = bpy.data.materials.new("rock"); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; B = N["Principled BSDF"]; B.inputs["Roughness"].default_value = .88; B.inputs["Specular IOR Level"].default_value = .25
     at = link(N, L, "ShaderNodeAttribute", attribute_name="info"); sp = N.new("ShaderNodeSeparateColor"); L.new(at.outputs["Color"], sp.inputs[0]); tc = N.new("ShaderNodeTexCoord")
-    rp = N.new("ShaderNodeValToRGB"); E = rp.color_ramp.elements; E[0].position = 0; E[0].color = (.20, .072, .036, 1); E[1].position = 1; E[1].color = (.62, .39, .23, 1)
-    for p, c in ((.3, (.36, .145, .066)), (.55, (.50, .235, .115)), (.78, (.56, .30, .165))): e = E.new(p); e.color = (*c, 1)
+    rp = N.new("ShaderNodeValToRGB"); E = rp.color_ramp.elements; E[0].position = 0; E[0].color = (.135, .058, .034, 1); E[1].position = 1; E[1].color = (.50, .345, .215, 1)
+    for p, c in ((.3, (.255, .118, .062)), (.55, (.375, .195, .105)), (.78, (.44, .265, .155))): e = E.new(p); e.color = (*c, 1)
     L.new(sp.outputs[0], rp.inputs[0]); col = rp.outputs[0]
 
     def mix(a, b, f, mode="MIX"):
@@ -108,8 +108,8 @@ def rock_mat():
     col = mix(col, (.045, .030, .026), sp.outputs[1], "MIX")
     # flat places: dry soil and grass
     g = N.new("ShaderNodeNewGeometry"); sz = N.new("ShaderNodeSeparateXYZ"); L.new(g.outputs["True Normal"], sz.inputs[0]); mr = N.new("ShaderNodeMapRange"); mr.inputs["From Min"].default_value = .55; mr.inputs["From Max"].default_value = .86; L.new(sz.outputs[2], mr.inputs[0]); mu = link(N, L, "ShaderNodeMath", operation="MULTIPLY"); L.new(mr.outputs[0], mu.inputs[0]); L.new(sp.outputs[2], mu.inputs[1]); mm = N.new("ShaderNodeMapRange"); mm.inputs["From Min"].default_value = .30; mm.inputs["From Max"].default_value = .62; L.new(mu.outputs[0], mm.inputs[0])
-    nz = N.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = .11; nz.inputs["Detail"].default_value = 9; L.new(tc.outputs["Object"], nz.inputs["Vector"]); gr = N.new("ShaderNodeValToRGB"); q = gr.color_ramp.elements; q[0].position = .36; q[0].color = (.085, .088, .028, 1); q[1].position = .66; q[1].color = (.30, .185, .095, 1); L.new(nz.outputs[0], gr.inputs[0]); gc = gr.outputs[0]
-    if not A.plain: t = tex(SOIL, .12, ("Diffuse",)); gc = mix(gc, gray(t[0], mean(SOIL)), .9, "MULTIPLY")
+    nz = N.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = .11; nz.inputs["Detail"].default_value = 9; L.new(tc.outputs["Object"], nz.inputs["Vector"]); gr = N.new("ShaderNodeValToRGB"); q = gr.color_ramp.elements; q[0].position = .36; q[0].color = (.052, .066, .018, 1); q[1].position = .70; q[1].color = (.205, .135, .068, 1); L.new(nz.outputs[0], gr.inputs[0]); gc = gr.outputs[0]
+    if not A.plain: t = tex(SOIL, .045, ("Diffuse",)); gc = mix(gc, gray(t[0], mean(SOIL)), .55, "MULTIPLY")
     col = mix(col, gc, mm.outputs[0]); L.new(col, B.inputs["Base Color"])
     n2 = N.new("ShaderNodeTexNoise"); n2.inputs["Scale"].default_value = 1.3; n2.inputs["Detail"].default_value = 10; n2.inputs["Roughness"].default_value = .68; L.new(tc.outputs["Object"], n2.inputs["Vector"]); bp = N.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = .55; bp.inputs["Distance"].default_value = .35; L.new(n2.outputs[0], bp.inputs["Height"])
     if nrm: L.new(nrm, bp.inputs["Normal"])
@@ -131,12 +131,15 @@ def water():
 
 
 ROCK, SOIL = os.environ.get("CN_ROCK", "rock_face"), "aerial_grass_rock"; SKY = os.environ.get("CN_SKY", "kloofendal_48d_partly_cloudy_puresky"); ROT = float(os.environ.get("CN_ROT", "0"))
-SUN = Vector((-.62, .60, .36)) if A.shot == "open" else Vector((-.55, -.35, .62))
+SUN = Vector(eval(os.environ.get("CN_SUN", "(-.62, .60, .36)" if A.shot == "open" else "(-.70, .25, .42)")))
 bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene; t0 = time.time(); OB = {s: make(s) for s in (-1, 1)}; M = rock_mat(); [o.data.materials.append(M) for o in OB.values()]; WA = water(); print("terrain", sum(len(o.data.vertices) for o in OB.values()), round(time.time() - t0), "s", flush=True)
 if A.plain:
     w = bpy.data.worlds.new("w"); S.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.75, .62, .55, 1); sl = bpy.data.lights.new("s", "SUN"); sl.energy = 4; sl.angle = .02; sl.color = (1, .78, .55); so = bpy.data.objects.new("s", sl); S.collection.objects.link(so); so.rotation_euler = (-SUN).to_track_quat("-Z", "Y").to_euler()
 else:
-    RK.HDRI = SKY; so = RK.hdri_world(1.0, ROT, tuple(SUN), 4.2); so.data.color = (1, .80, .60)
+    RK.HDRI = SKY; so = RK.hdri_world(1.0, ROT, tuple(SUN), 5.0); so.data.color = (1, .80, .60)
+
+
+N_SCRUB = 26000
 
 
 def scatter():
@@ -144,20 +147,21 @@ def scatter():
     P = []; Q = []
     for s in (-1, 1):
         X, Z = W2[s]; n, m = X.shape; np_ = len(Dp); nc = len(Zc); base = xc(Yc)
-        for _ in range(int(5200)):
+        for _ in range(N_SCRUB):
             r = rnd.random()
-            if r < .52: i = rnd.randrange(0, np_ - 3); 
-            elif r < .60: i = np_ + nc - 1
+            if r < .60: i = rnd.randrange(0, np_ - 3)
+            elif r < .63: i = np_ + nc - 1
             else: i = np_ + nc + rnd.randrange(2, nt - 12)
-            j = int(m * rnd.random() ** 1.25)
+            j = int(m * rnd.random() ** 1.1)
             if j >= m: continue
-            if abs(noise1(np.array([Yc[j] + 3 * i]), 37, 77 + s)[0]) < .10: continue
-            (P if rnd.random() < (.93 if r < .52 else .72) else Q).append((float(base[j] + s * X[i, j]), float(Yc[j]), float(Z[i, j]) - .15))
+            if abs(noise1(np.array([Yc[j] + 3 * i]), 37, 77 + s)[0]) < .09: continue
+            (P if rnd.random() < (.985 if r < .60 else .84) else Q).append((float(base[j] + s * X[i, j]), float(Yc[j]), float(Z[i, j]) - .15))
     return P, Q
 
 
-if not A.plain and A.shot != "carve":
+if not A.plain:
     P, Q = scatter(); src = []; rk = []
+    if A.shot == "carve": P = [p for p in P if p[2] > -4]; Q = [p for p in Q if p[2] > -4]
     for n in ("searsia_burchellii", "searsia_lucida", "shrub_02", "shrub_03"):
         try: src += RK.import_set(n)
         except Exception as e: print("no", n, e, flush=True)
@@ -167,7 +171,7 @@ if not A.plain and A.shot != "carve":
     def norm(L, size):
         for o in L: k = size / max(o.dimensions); o.data.transform(__import__("mathutils").Matrix.Scale(k, 4)); o.data.update()
     norm(src, 2.6); norm(rk, 2.2); print("plants", len(src), "rocks", len(rk), len(P), len(Q), flush=True)
-    if src: RK.instancer(src, P, rnd, .5, 1.7, "scrub")
+    if src: RK.instancer(src, P, rnd, .5, 1.9, "scrub")
     if rk: RK.instancer(rk, Q, rnd, .4, 1.9, "blocks")
     for m in {s.material for o in src + rk for s in o.material_slots if s.material}: haze(m)
 # ── camera ────────────────────────────────────────────────────────────────
