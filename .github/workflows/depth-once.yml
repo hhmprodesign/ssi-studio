@@ -1,0 +1,21 @@
+name: Depth once
+on: { push: { branches: ["studio-thana-photos"] } }
+permissions: { contents: write }
+jobs:
+  go:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy: { fail-fast: false, matrix: { k: [depth, fetch] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "studio/_fetch/gand\nstudio/_fetch/fort\nstudio/_fetch/riv\nstudio/_fetch/get.py\nstudio/_fetch/depth.py", sparse-checkout-cone-mode: false }
+      - if: matrix.k == 'depth'
+        run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu; pip install -q transformers pillow numpy
+          python studio/_fetch/depth.py fort_21 fort_06 fort_05 fort_04 fort_00 fort_10 fort_11 fort_24 fort_14 fort_20 fort_22 gand_13 gand_04 gand_11 gand_33 gand_43 gand_09 gand_18 gand_24 gand_10 gand_02 riv_04 riv_07 riv_37 riv_26 riv_29 riv_53 riv_42 riv_48
+      - if: matrix.k == 'fetch'
+        run: python3 studio/_fetch/get.py riv2
+      - run: |
+          git config user.name bot; git config user.email bot@users.noreply.github.com; git add -f --sparse studio/_fetch; git commit -qm "${{ matrix.k }} [skip ci]"
+          for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase && git push -q && break; sleep 6; done
