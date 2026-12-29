@@ -1,6 +1,6 @@
 name: Canyon once
 on: { push: { branches: ["studio-gandikota-smooth"], paths: ["studio/_cn/jobs.json"] } }
-permissions: { contents: write }
+permissions: { contents: write, actions: read }
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -26,6 +26,18 @@ jobs:
           python studio/episodes/2026-12-30-gandikota/blender_canyon.py ${{ matrix.j.args }} --out out/${{ matrix.j.dir }} 2>&1 | grep -v "^Fra\|Saved\|^$\|INFO"
       - uses: actions/upload-artifact@v4
         with: { name: "p-${{ matrix.j.id }}", path: out/, compression-level: 0, retention-days: 2 }
+  early:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: studio/_cn }
+      - uses: actions/download-artifact@v4
+        with: { run-id: "52556730742", github-token: "${{ github.token }}", pattern: "p-*", merge-multiple: true, path: out/ }
+      - run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg >/dev/null; cd out
+          for d in *; do case $d in t_*) z=1080:1920;; *) z=1920:1080;; esac; echo $d $(ls $d | wc -l)
+          ffmpeg -v error -y -framerate 30 -pattern_type glob -i "$d/f*.jpg" -vf "scale=$z:flags=lanczos,unsharp=5:5:0.7:5:5:0" -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p ../studio/_cn/$d.mp4; done | tee ../studio/_cn/early.txt
+          cd ..; git config user.name bot; git config user.email bot@users.noreply.github.com; git add -f studio/_cn; git commit -qm "canyon early clips [skip ci]"; for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 5; done
   join:
     needs: go
     runs-on: ubuntu-latest
@@ -38,4 +50,4 @@ jobs:
           sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg >/dev/null; cd out
           for d in *; do case $d in t_*) z=1080:1920;; *) z=1920:1080;; esac; echo $d $(ls $d | wc -l)
           ffmpeg -v error -y -framerate 30 -pattern_type glob -i "$d/f*.jpg" -vf "scale=$z:flags=lanczos,unsharp=5:5:0.7:5:5:0" -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p ../studio/_cn/$d.mp4; done | tee ../studio/_cn/count.txt
-          cd ..; git config user.name bot; git config user.email bot@users.noreply.github.com; git add -f studio/_cn; git commit -qm "canyon clips [skip ci]"; git push -q
+          cd ..; git config user.name bot; git config user.email bot@users.noreply.github.com; git add -f studio/_cn; git commit -qm "canyon clips [skip ci]"; for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 5; done
