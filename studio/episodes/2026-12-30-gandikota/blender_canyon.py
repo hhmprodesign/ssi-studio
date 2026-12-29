@@ -1,17 +1,17 @@
 """A river canyon in real 3D (Blender / Cycles): layered, jointed quartzite walls, talus, river, scrub, sunset sky.
 A 3D view "like Gandikota", not a survey of it. Scanned textures, plants and skies: Poly Haven (CC0), through studio/realkit.py (GitHub runners only).
-usage: blender_canyon.py --shot open|river|carve|high --aspect 9:16|16:9 --frames 0,40,80 | --part k/n  [--step 2] [--pct 60] [--samples 48] [--det 1.0] [--out DIR] [--plain]"""
+usage: blender_canyon.py --shot open|river|carve|high --aspect 9:16|16:9 --frames 0,40,80 | --part k/n  [--len frames] [--step 1] [--pct 60] [--samples 48] [--det 1.0] [--out DIR] [--plain]"""
 import os, sys, math, argparse, random, time
 import numpy as np, cv2, bpy
 from mathutils import Vector
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "..", ".."))
 import realkit as RK
-ap = argparse.ArgumentParser(); [ap.add_argument("--" + k, default=v, type=t) for k, v, t in (("shot", "open", str), ("aspect", "9:16", str), ("frames", "", str), ("part", "", str), ("step", 2, int), ("pct", 60, int), ("samples", 48, int), ("det", 1.0, float), ("out", "/tmp/canyon", str))]; ap.add_argument("--plain", action="store_true"); A = ap.parse_args()
-LEN = {"open": 200, "river": 240, "carve": 210, "high": 240}[A.shot]; TALL = A.aspect == "9:16"; R = np.random.RandomState(11); rnd = random.Random(5)
+ap = argparse.ArgumentParser(); [ap.add_argument("--" + k, default=v, type=t) for k, v, t in (("shot", "open", str), ("aspect", "9:16", str), ("frames", "", str), ("part", "", str), ("step", 1, int), ("len", 0, int), ("pct", 60, int), ("samples", 48, int), ("det", 1.0, float), ("out", "/tmp/canyon", str))]; ap.add_argument("--plain", action="store_true"); A = ap.parse_args()
+LEN = A.len or {"open": 200, "river": 240, "carve": 210, "high": 240}[A.shot]; TALL = A.aspect == "9:16"; R = np.random.RandomState(11); rnd = random.Random(5)
 H = 92.0; WATER = -H + 3; WR = 34.0
 lerp = lambda a, b, q: a + (b - a) * q
 sm = lambda x: np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1))
-ez = lambda q: q * q * (3 - 2 * q)
+ez = lambda q: .55 * q + .45 * q * q * (3 - 2 * q)          # almost even, only soft at the ends
 
 
 def noise1(x, lam, seed):
@@ -121,11 +121,19 @@ def haze(m, d0=200, d1=3200, top=.55):
     N, L = m.node_tree.nodes, m.node_tree.links; out = next(n for n in N if n.type == "OUTPUT_MATERIAL"); s = out.inputs[0].links[0].from_socket; cd = N.new("ShaderNodeCameraData"); mr = N.new("ShaderNodeMapRange"); mr.interpolation_type = "SMOOTHERSTEP" if False else "LINEAR"; mr.inputs["From Min"].default_value = d0; mr.inputs["From Max"].default_value = d1; mr.inputs["To Max"].default_value = 1; L.new(cd.outputs["View Distance"], mr.inputs[0]); pw = link(N, L, "ShaderNodeMath", operation="POWER"); L.new(mr.outputs[0], pw.inputs[0]); pw.inputs[1].default_value = .75; mu = link(N, L, "ShaderNodeMath", operation="MULTIPLY"); L.new(pw.outputs[0], mu.inputs[0]); mu.inputs[1].default_value = top; lp = N.new("ShaderNodeLightPath"); m2 = link(N, L, "ShaderNodeMath", operation="MULTIPLY"); L.new(mu.outputs[0], m2.inputs[0]); L.new(lp.outputs["Is Camera Ray"], m2.inputs[1]); em = N.new("ShaderNodeEmission"); em.inputs[0].default_value = (*HAZE, 1); em.inputs[1].default_value = .5; mx = N.new("ShaderNodeMixShader"); L.new(m2.outputs[0], mx.inputs[0]); L.new(s, mx.inputs[1]); L.new(em.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], out.inputs[0])
 
 
+def LINEAR(idb):
+    """every key of this block: straight, even motion"""
+    act = idb.animation_data.action; curves = getattr(act, "fcurves", None)
+    if curves is None: curves = [c for l in act.layers for st in l.strips for b in st.channelbags for c in b.fcurves]
+    for c in curves:
+        for k in c.keyframe_points: k.interpolation = "LINEAR"
+
+
 def water():
     me = bpy.data.meshes.new("water"); me.from_pydata([(-2500, -900, 0), (2500, -900, 0), (2500, 3500, 0), (-2500, 3500, 0)], [], [(0, 1, 2, 3)]); o = bpy.data.objects.new("water", me); bpy.context.scene.collection.objects.link(o); m = bpy.data.materials.new("water"); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; B = N["Principled BSDF"]; B.inputs["Base Color"].default_value = (.030, .040, .018, 1); B.inputs["Roughness"].default_value = .06; B.inputs["IOR"].default_value = 1.33
     tc = N.new("ShaderNodeTexCoord"); h = []
     for sc, st, sp in ((.9, 1.0, 1.1), (.22, 1.0, .5), (.03, .6, .1)):
-        mp = N.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (1, .55, 1); L.new(tc.outputs["Object"], mp.inputs[0]); n = N.new("ShaderNodeTexNoise"); n.noise_dimensions = "4D"; n.inputs["Scale"].default_value = sc; n.inputs["Detail"].default_value = 4; L.new(mp.outputs[0], n.inputs["Vector"]); w = n.inputs["W"]; w.default_value = 0; w.keyframe_insert("default_value", frame=0); w.default_value = sp * LEN / 30; w.keyframe_insert("default_value", frame=LEN); h.append((n, st))
+        mp = N.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (1, .55, 1); L.new(tc.outputs["Object"], mp.inputs[0]); n = N.new("ShaderNodeTexNoise"); n.noise_dimensions = "4D"; n.inputs["Scale"].default_value = sc; n.inputs["Detail"].default_value = 4; L.new(mp.outputs[0], n.inputs["Vector"]); w = n.inputs["W"]; w.default_value = 0; w.keyframe_insert("default_value", frame=0); w.default_value = sp * LEN / 30; w.keyframe_insert("default_value", frame=LEN); LINEAR(m.node_tree); h.append((n, st))
     ad = link(N, L, "ShaderNodeMath", operation="ADD"); L.new(h[0][0].outputs[0], ad.inputs[0]); L.new(h[1][0].outputs[0], ad.inputs[1]); bp = N.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = .16; bp.inputs["Distance"].default_value = .5; L.new(ad.outputs[0], bp.inputs["Height"]); L.new(bp.outputs[0], B.inputs["Normal"])
     me.materials.append(m); haze(m); return o
 
@@ -146,11 +154,11 @@ else:
 def pose(f):
     q = f / (LEN - 1); river = lambda y, d=0: Vector((float(xc(np.array(y))) + d, y, 0))
     if A.shot == "open":                                       # up over the edge, then out above the river
-        e = q ** 1.0; y = lerp(-22, 108, e); a = river(y, lerp(-70, -22, ez(q))); a.z = lerp(11, 36, ez(min(1, q * 1.2))); b = river(y + 190, lerp(18, 4, q)); b.z = lerp(-30, -52, q); return a, b
+        e = q ** 1.0; y = lerp(-22, 108, e); a = river(y, lerp(-70, -22, ez(q))); a.z = lerp(11, 36, ez(q)); b = river(y + 190, lerp(18, 4, q)); b.z = lerp(-30, -52, q); return a, b
     if A.shot == "river":                                      # low through the gorge
         y = lerp(60, 330, q); a = river(y, 6 * math.sin(q * 3)); a.z = WATER + lerp(9, 24, ez(q)); b = river(y + 120, 0); b.z = WATER + lerp(26, 30, q); return a, b
     if A.shot == "high":                                       # back and up: the whole bend
-        e = ez(q) * .85 + q * .15; y = lerp(250, 95, e); a = river(y, lerp(4, -30, e)); a.z = lerp(4, 82, e); b = river(y + lerp(150, 230, e), 0); b.z = lerp(-34, -40, e); return a, b
+        e = q; y = lerp(250, 95, e); a = river(y, lerp(4, -30, e)); a.z = lerp(4, 82, e); b = river(y + lerp(150, 230, e), 0); b.z = lerp(-34, -40, e); return a, b
     a = Vector((lerp(-60, 60, ez(q)), lerp(-175, -150, q), lerp(105, 96, q))); b = river(150); b.z = lerp(-8, -42, ez(q)); return a, b
 
 
@@ -219,10 +227,15 @@ def cut(f):
     WA.location.z = -p * H + lerp(1.2, 3, p)
 
 
-S.render.engine = "CYCLES"; Y = S.cycles; Y.samples = A.samples; Y.use_denoising = True; Y.max_bounces = 5; Y.transparent_max_bounces = 12; Y.use_adaptive_sampling = True; Y.adaptive_threshold = .03; S.render.use_persistent_data = A.shot != "carve"
+S.render.engine = "CYCLES"; Y = S.cycles; Y.samples = A.samples; Y.use_denoising = True; Y.max_bounces = 4; Y.transparent_max_bounces = 12; Y.use_adaptive_sampling = True; Y.adaptive_threshold = .04; S.render.use_persistent_data = A.shot != "carve"
 S.render.resolution_x, S.render.resolution_y = (1080, 1920) if TALL else (1920, 1080); S.render.resolution_percentage = A.pct; S.view_settings.view_transform = "AgX"; S.view_settings.look = "AgX - Medium High Contrast"; S.view_settings.exposure = float(os.environ.get("CN_EXP", "0.2")); S.render.image_settings.file_format = "JPEG"; S.render.image_settings.quality = 96; WA.location.z = WATER
 if A.frames: F = [int(x) for x in A.frames.split(",")]
-else: k, n = map(int, A.part.split("/")); F = list(range(0, LEN + A.step, A.step)); F = [min(f, LEN - 1) for f in F][k::n]
-os.makedirs(A.out, exist_ok=True)
+else: k, n = map(int, A.part.split("/")); F = list(range(0, LEN, A.step))[k::n]
+os.makedirs(A.out, exist_ok=True); C.rotation_mode = "QUATERNION"; pq = None
+for f in range(-1, LEN + 1):
+    a, b = pose(f); q = (b - a).to_track_quat("-Z", "Y")
+    if pq: q.make_compatible(pq)
+    pq = q; C.location = a; C.rotation_quaternion = q; C.keyframe_insert("location", frame=f); C.keyframe_insert("rotation_quaternion", frame=f)
+LINEAR(C); S.render.use_motion_blur = True; S.render.motion_blur_shutter = .4
 for f in F:
-    t0 = time.time(); S.frame_set(f); a, b = pose(f); C.location = a; C.rotation_euler = (b - a).to_track_quat("-Z", "Y").to_euler(); cut(f); S.render.filepath = os.path.join(A.out, "f%04d.jpg" % f); bpy.ops.render.render(write_still=True); print("frame", f, round(time.time() - t0), "s", flush=True)
+    t0 = time.time(); S.frame_set(f); cut(f); S.render.filepath = os.path.join(A.out, "f%04d.jpg" % f); bpy.ops.render.render(write_still=True); print("frame", f, round(time.time() - t0), "s", flush=True)

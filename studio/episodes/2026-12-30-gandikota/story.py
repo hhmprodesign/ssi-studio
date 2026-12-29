@@ -217,7 +217,7 @@ def fly(img, name, q, a, b, k=1.0, band=(150, 110), sat=1.10, water=0.0, t=0.0, 
     x, y = x + cx, y + cy
     if water: g = cv2.remap(d, x * dw / w, y * dh / h, cv2.INTER_LINEAR); x = x + water * np.sin(y * .05 + t * 2.2) * (g < .5)
     n = (W // 4 * 4 + 4, H // 4 * 4 + 4); mx, my = cv2.resize(x, None, fx=4, fy=4, interpolation=cv2.INTER_LINEAR), cv2.resize(y, None, fx=4, fy=4, interpolation=cv2.INTER_LINEAR)
-    M = np.float32([[1, 0, -1.5], [0, 1, -1.5]]); o = cv2.remap(src, mx[:H + 3, :W + 3], my[:H + 3, :W + 3], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT); o = cv2.warpAffine(o, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    M = np.float32([[1, 0, -1.5], [0, 1, -1.5]]); o = cv2.remap(src, mx[:H + 3, :W + 3], my[:H + 3, :W + 3], cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT); o = cv2.warpAffine(o, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     if raw: return o
     if lift != 1: o = cv2.LUT(o, np.clip((np.arange(256) / 255.0) ** lift * 255, 0, 255).astype(np.uint8))
     g = cv2.cvtColor(cv2.cvtColor(o, cv2.COLOR_RGB2GRAY), cv2.COLOR_GRAY2RGB); o = cv2.addWeighted(o, sat, g, 1 - sat, 0); paste(img, o, k, band, False)
@@ -282,9 +282,9 @@ _extract()
 def _vn(shot): return len(glob.glob(os.path.join(CACHE, V3 + "_" + shot, "*.jpg")))
 
 
-def vid(img, shot, q, k=1.0, band=(150, 110)):
-    """the 3D shot at share q (0–1)"""
-    n = _vn(shot); f = min(n, 1 + int(round(min(max(q, 0), 1) * (n - 1)))); a = cv2.imread(os.path.join(CACHE, V3 + "_" + shot, "%04d.jpg" % f))[..., ::-1]; paste(img, cv2.LUT(a, LIFT3), k, band, False)
+def vid(img, shot, t, t0, band=(150, 110)):
+    """the 3D shot, exactly one rendered picture per video frame (no skipped or repeated pictures); t0 = when it starts"""
+    f = min(max(1 + int(round(t * 30)) - int(round(t0 * 30)), 1), _vn(shot)); a = cv2.imread(os.path.join(CACHE, V3 + "_" + shot, "%04d.jpg" % f))[..., ::-1]; paste(img, cv2.LUT(a, LIFT3), 1.0, band, False)
 
 
 LIFT3 = np.clip((np.arange(256) / 255.0) ** .86 * 262, 0, 255).astype(np.uint8)
@@ -292,7 +292,7 @@ LIFT3 = np.clip((np.arange(256) / 255.0) ** .86 * 262, 0, 255).astype(np.uint8)
 
 def hook(img, t, a):
     b = beat("hook", .56); u = T("hook2"); c = beat("hook2", .60); end = T(("end", "hook2")) + .4
-    vid(img, "open", t / (end + .1)); head(img, "India ka apna", t, -1, b, size=76 if WIDE else 84, y=110 if WIDE else 300); head(img, "{y}GRAND CANYON!", t, -1, b, size=128 if WIDE else 118, y=236 if WIDE else 430); head(img, "Par ise banaya {y}KISNE?", t, b, u - .05, size=112 if WIDE else 96, y=150 if WIDE else 330); k = ramp(t, u + .02, u + .16)
+    vid(img, "open", t, 0); head(img, "India ka apna", t, -1, b, size=76 if WIDE else 84, y=110 if WIDE else 300); head(img, "{y}GRAND CANYON!", t, -1, b, size=128 if WIDE else 118, y=236 if WIDE else 430); head(img, "Par ise banaya {y}KISNE?", t, b, u - .05, size=112 if WIDE else 96, y=150 if WIDE else 330); k = ramp(t, u + .02, u + .16)
     if u <= t: sc = lerp(1.7, 1.0, ease(k)); tput(img, stamp(92 if WIDE else 88).rotate(4, Image.BICUBIC, expand=True), CX, 250 if WIDE else 420, k * (1 - ramp(t, end, end + .1)), sc, "stamp", 1.0)
     sub(img, "Kya aap jawab jaante hain?", t, c, y=930 if WIDE else 1500, bg=YELLOW, size=54 if WIDE else 58)
 
@@ -368,7 +368,7 @@ def digit(n):
 # ── shared scenes ───────────────────────────────────────────────────────
 def ask(img, t, a):
     e = T(("end", "ask")); nx = T("clue") if "clue" in CUTN() else T("tease"); q = ramp(t, a - .3, nx + .4)
-    vid(img, "river", q, band=(170, 150)); L = lambda f: lerp(a, e, f)
+    vid(img, "river", t, a - .5, band=(170, 150)); L = lambda f: lerp(a, e, f)
     head(img, "Kis {y}NADI{/} ne banaya?", t, a, None, size=110 if WIDE else 100)
     for i, f in enumerate((.50, .63, .75, .87)): k = ramp(t, L(f), L(f) + .2); x, y = opt_xy(i); tput(img, optpill(i), x, y, k, pop(t, L(f), .28, .03), "opt%d" % i, 1.0)
     if nx - e > 1.8:                                            # 3-2-1
@@ -404,7 +404,7 @@ def place(img, t, a):
 
 def carve(img, t, a):
     b, c = beat("carve", .30), beat("carve", .62); e = T(("end", "carve")) + .4
-    if "clue" in CN: vid(img, "carve", ramp(t, a - .2, e - .7), band=(170, 130))      # Reel: the river cuts the canyon in 3D
+    if "clue" in CN: vid(img, "carve", t, a - .5, band=(170, 130))      # Reel: the river cuts the canyon in 3D
     else: shots(img, t, [(a - .3, lambda: fly(img, "blue", ramp(t, a - .3, c + .4), (.45, .5, 1.10, -.03, .02, .0) if WIDE else (.62, .5, 1.10, -.04, .01, .0), (.52, .48, 1.16, .02, -.03, .20) if WIDE else (.58, .5, 1.16, .03, -.02, .18), sat=.72, water=1.0, t=t)), (c - .2, lambda: fly(img, "layers", ramp(t, c - .3, e), (.42, .42, 1.10, -.03, .01, .0) if WIDE else (.36, .45, 1.10, -.03, .01, .0), (.50, .46, 1.20, .03, -.02, .16) if WIDE else (.44, .46, 1.18, .03, -.02, .16), band=(170, 130)))], .5)
     head(img, "{y}PENNAR{/} ne pahad kaata!", t, a, b, size=86 if not WIDE else None); head(img, "{y}LAKHON SAAL{/} tak…", t, b, c); head(img, "itni {r}MAZBOOT{/} chattan ko!", t, c, None, size=86 if not WIDE else None); label(img, "Chattan: QUARTZITE", CX, 900 if WIDE else 1500, t, c + .2, None, WHITE, 46 if WIDE else 54)
 
@@ -426,7 +426,7 @@ def options_card():
 
 
 def ask_s(img, t, a):
-    c = beat("ask_s", .76); vid(img, "high", ramp(t, a - .3, S.CUT.dur), band=(170, 150)); head(img, "Ab {y}AAPKI{/} baari!", t, a, None, size=104); q = ease(ramp(t, a + .35, a + .85))
+    c = beat("ask_s", .76); vid(img, "high", t, a - .5, band=(170, 150)); head(img, "Ab {y}AAPKI{/} baari!", t, a, None, size=104); q = ease(ramp(t, a + .35, a + .85))
     if q > 0: tput(img, options_card(), CX, 860 + (1 - q) * 160, q, 1, "options")
     sub(img, "Comment your answer!", t, c, y=1400, bg=YELLOW, size=58)
 
@@ -472,7 +472,7 @@ def dry(img, t, a):
 
 
 def how(img, t, a):
-    b, c = beat("how", .36), beat("how", .56); e = T(("end", "how")) + .5; shots(img, t, [(a - .3, lambda: fly(img, "gorge", ramp(t, a - .3, c + .4), (.40, .45, 1.14, .03, .0, .0), (.46, .45, 1.14, -.03, -.01, .10), water=.8, t=t)), (c - .1, lambda: vid(img, "carve", ramp(t, c - .1, e - .6)))], .6)
+    b, c = beat("how", .36), beat("how", .56); e = T(("end", "how")) + .5; shots(img, t, [(a - .3, lambda: fly(img, "gorge", ramp(t, a - .3, c + .4), (.40, .45, 1.14, .03, .0, .0), (.46, .45, 1.14, -.03, -.01, .10), water=.8, t=t)), (c - .1, lambda: vid(img, "carve", t, c - .2))], .6)
     head(img, "Itna bada PAHAD {r}KAISE{/} kaata?", t, a, b); head(img, "Jawab: {y}SAMAY!", t, b, c, size=120); head(img, "{y}LAKHON SAAL{/} ki ghisaai", t, c)
     for i, w in enumerate(("Paani", "Ret", "Patthar")): label(img, w, CX + (i - 1) * 300, 900, t, c + .1 + i * .35, None, ((40, 140, 255), YELLOW, WHITE)[i], 46, (WHITE, NAVY, NAVY)[i])
 
@@ -507,7 +507,7 @@ def card(img, t, a):
 
 
 def back(img, t, a):
-    e = T(("end", "back")) + .5; b = beat("back", .30); vid(img, "high", ramp(t, a - .3, e)); head(img, "Toh batao…", t, a, b); head(img, "Agla kaunsa {y}UPSC{/} sawaal?", t, b); sub(img, "UPSC ne poocha! #1", t, b + .3)
+    e = T(("end", "back")) + .5; b = beat("back", .30); vid(img, "high", t, a - .5); head(img, "Toh batao…", t, a, b); head(img, "Agla kaunsa {y}UPSC{/} sawaal?", t, b); sub(img, "UPSC ne poocha! #1", t, b + .3)
 
 
 def one(name, fn, src=ILL):
