@@ -1,0 +1,155 @@
+/home/runner/work/ssi-studio/ssi-studio/studio/episodes/2026-12-30-gandikota/blender_canyon.py:87: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m = bpy.data.materials.new("rock"); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; B = N["Principled BSDF"]; B.inputs["Roughness"].default_value = .88; B.inputs["Specular IOR Level"].default_value = .25
+polyhaven: textures rock_face
+polyhaven: textures aerial_grass_rock
+/home/runner/work/ssi-studio/ssi-studio/studio/episodes/2026-12-30-gandikota/blender_canyon.py:125: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  me = bpy.data.meshes.new("water"); me.from_pydata([(-2500, -900, 0), (2500, -900, 0), (2500, 3500, 0), (-2500, 3500, 0)], [], [(0, 1, 2, 3)]); o = bpy.data.objects.new("water", me); bpy.context.scene.collection.objects.link(o); m = bpy.data.materials.new("water"); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; B = N["Principled BSDF"]; B.inputs["Base Color"].default_value = (.030, .040, .018, 1); B.inputs["Roughness"].default_value = .06; B.inputs["IOR"].default_value = 1.33
+terrain 1850850 5 s
+polyhaven: hdris kloofendal_48d_partly_cloudy_puresky
+polyhaven: models searsia_burchellii
+12:47:56 | INFO: Data are loaded, start creating Blender stuff
+12:47:56 | INFO: Blender create Mesh node Cube.014
+12:47:56 | INFO: Blender create Mesh node Cube.015
+12:47:57 | INFO: Blender create Mesh node Cube.016
+12:47:57 | INFO: glTF import finished in 0.61s
+polyhaven: models searsia_lucida
+12:47:57 | INFO: Data are loaded, start creating Blender stuff
+12:47:57 | INFO: Blender create Mesh node Cube.070
+12:47:57 | INFO: Blender create Mesh node Cube.071
+12:47:57 | INFO: Blender create Mesh node Cube.068
+12:47:57 | INFO: Blender create Mesh node Cube.069
+12:47:57 | INFO: Blender create Mesh node Cube.064
+12:47:57 | INFO: Blender create Mesh node Cube.065
+12:47:57 | INFO: Blender create Mesh node Cube.067
+12:47:57 | INFO: glTF import finished in 0.35s
+polyhaven: models shrub_02
+12:47:57 | INFO: Data are loaded, start creating Blender stuff
+12:47:57 | INFO: Blender create Mesh node Plane.024
+12:47:57 | INFO: Blender create Mesh node Plane.029
+12:47:57 | INFO: Blender create Mesh node Plane.041
+12:47:57 | INFO: Blender create Mesh node Plane.036
+12:47:57 | INFO: glTF import finished in 0.03s
+polyhaven: models shrub_03
+12:47:58 | INFO: Data are loaded, start creating Blender stuff
+12:47:58 | INFO: Blender create Mesh node Plane.002
+12:47:58 | INFO: Blender create Mesh node Plane.054
+12:47:58 | INFO: Blender create Mesh node Plane.128
+12:47:58 | INFO: Blender create Mesh node Plane.090
+12:47:58 | INFO: glTF import finished in 0.01s
+polyhaven: models namaqualand_boulder_02
+12:47:58 | INFO: Data are loaded, start creating Blender stuff
+12:47:58 | INFO: Blender create Mesh node boulder_02_5m
+12:47:58 | INFO: glTF import finished in 0.09s
+polyhaven: models namaqualand_boulder_03
+12:47:58 | INFO: Data are loaded, start creating Blender stuff
+12:47:58 | INFO: Blender create Mesh node realCap_Model_2
+12:47:58 | INFO: glTF import finished in 0.06s
+polyhaven: models namaqualand_boulder_05
+12:47:58 | INFO: Data are loaded, start creating Blender stuff
+12:47:58 | INFO: Blender create Mesh node Boulder
+12:47:59 | INFO: glTF import finished in 0.08s
+polyhaven: models boulder_01
+12:47:59 | INFO: Data are loaded, start creating Blender stuff
+12:47:59 | INFO: Blender create Mesh node rock_PROXY_5m.002
+12:47:59 | INFO: glTF import finished in 0.08s
+searsia_burchellii_large_LOD0 0.173 [4.2, 5.0, 3.2]
+searsia_burchellii_medium_LOD0 0.173 [3.6, 2.6, 2.6]
+searsia_burchellii_small_LOD0 0.173 [1.7, 2.3, 1.9]
+searsia_lucida_a_LOD0 0.234 [1.8, 2.0, 2.3]
+searsia_lucida_b_LOD0 0.234 [1.5, 1.5, 2.0]
+searsia_lucida_c_LOD0 0.234 [1.5, 1.2, 1.7]
+searsia_lucida_d_LOD0 0.234 [1.1, 1.0, 1.4]
+searsia_lucida_e_LOD0 0.234 [1.0, 0.7, 1.0]
+searsia_lucida_f_LOD0 0.234 [0.7, 0.5, 0.7]
+searsia_lucida_g_LOD0 0.234 [0.4, 0.3, 0.8]
+shrub_02_a 0.37 [1.6, 1.3, 1.7]
+shrub_02_b 0.37 [1.4, 1.4, 1.2]
+shrub_02_c 0.37 [2.2, 1.5, 1.2]
+shrub_02_d 0.37 [1.3, 1.0, 1.2]
+shrub_03_a 0.457 [0.2, 0.2, 0.4]
+shrub_03_b 0.457 [0.2, 0.1, 0.4]
+shrub_03_c 0.457 [0.1, 0.1, 0.3]
+shrub_03_d 0.457 [0.1, 0.1, 0.3]
+plants 18 rocks 4 68315 4629
+02:45.218  render           | Saved: 'studio/_cn/full/t_high/f0000.jpg'
+frame 0 70 s
+03:42.996  render           | Saved: 'studio/_cn/full/t_high/f0006.jpg'
+frame 6 58 s
+04:41.626  render           | Saved: 'studio/_cn/full/t_high/f0012.jpg'
+frame 12 59 s
+05:40.789  render           | Saved: 'studio/_cn/full/t_high/f0018.jpg'
+frame 18 59 s
+06:39.801  render           | Saved: 'studio/_cn/full/t_high/f0024.jpg'
+frame 24 59 s
+07:39.433  render           | Saved: 'studio/_cn/full/t_high/f0030.jpg'
+frame 30 60 s
+08:38.860  render           | Saved: 'studio/_cn/full/t_high/f0036.jpg'
+frame 36 59 s
+09:36.113  render           | Saved: 'studio/_cn/full/t_high/f0042.jpg'
+frame 42 57 s
+10:32.331  render           | Saved: 'studio/_cn/full/t_high/f0048.jpg'
+frame 48 56 s
+11:29.548  render           | Saved: 'studio/_cn/full/t_high/f0054.jpg'
+frame 54 57 s
+12:26.164  render           | Saved: 'studio/_cn/full/t_high/f0060.jpg'
+frame 60 57 s
+13:25.546  render           | Saved: 'studio/_cn/full/t_high/f0066.jpg'
+frame 66 59 s
+14:24.104  render           | Saved: 'studio/_cn/full/t_high/f0072.jpg'
+frame 72 59 s
+15:22.606  render           | Saved: 'studio/_cn/full/t_high/f0078.jpg'
+frame 78 59 s
+16:22.099  render           | Saved: 'studio/_cn/full/t_high/f0084.jpg'
+frame 84 59 s
+17:21.060  render           | Saved: 'studio/_cn/full/t_high/f0090.jpg'
+frame 90 59 s
+18:20.811  render           | Saved: 'studio/_cn/full/t_high/f0096.jpg'
+frame 96 60 s
+19:20.713  render           | Saved: 'studio/_cn/full/t_high/f0102.jpg'
+frame 102 60 s
+20:21.323  render           | Saved: 'studio/_cn/full/t_high/f0108.jpg'
+frame 108 61 s
+21:22.210  render           | Saved: 'studio/_cn/full/t_high/f0114.jpg'
+frame 114 61 s
+22:23.660  render           | Saved: 'studio/_cn/full/t_high/f0120.jpg'
+frame 120 61 s
+23:26.366  render           | Saved: 'studio/_cn/full/t_high/f0126.jpg'
+frame 126 63 s
+24:31.180  render           | Saved: 'studio/_cn/full/t_high/f0132.jpg'
+frame 132 65 s
+25:36.207  render           | Saved: 'studio/_cn/full/t_high/f0138.jpg'
+frame 138 65 s
+26:39.760  render           | Saved: 'studio/_cn/full/t_high/f0144.jpg'
+frame 144 64 s
+27:44.390  render           | Saved: 'studio/_cn/full/t_high/f0150.jpg'
+frame 150 65 s
+28:49.344  render           | Saved: 'studio/_cn/full/t_high/f0156.jpg'
+frame 156 65 s
+29:55.823  render           | Saved: 'studio/_cn/full/t_high/f0162.jpg'
+frame 162 66 s
+31:03.607  render           | Saved: 'studio/_cn/full/t_high/f0168.jpg'
+frame 168 68 s
+32:10.815  render           | Saved: 'studio/_cn/full/t_high/f0174.jpg'
+frame 174 67 s
+33:17.199  render           | Saved: 'studio/_cn/full/t_high/f0180.jpg'
+frame 180 66 s
+34:22.956  render           | Saved: 'studio/_cn/full/t_high/f0186.jpg'
+frame 186 66 s
+35:31.226  render           | Saved: 'studio/_cn/full/t_high/f0192.jpg'
+frame 192 68 s
+36:40.618  render           | Saved: 'studio/_cn/full/t_high/f0198.jpg'
+frame 198 69 s
+37:49.813  render           | Saved: 'studio/_cn/full/t_high/f0204.jpg'
+frame 204 69 s
+38:59.928  render           | Saved: 'studio/_cn/full/t_high/f0210.jpg'
+frame 210 70 s
+40:09.565  render           | Saved: 'studio/_cn/full/t_high/f0216.jpg'
+frame 216 70 s
+41:18.906  render           | Saved: 'studio/_cn/full/t_high/f0222.jpg'
+frame 222 69 s
+42:28.026  render           | Saved: 'studio/_cn/full/t_high/f0228.jpg'
+frame 228 69 s
+43:37.710  render           | Saved: 'studio/_cn/full/t_high/f0234.jpg'
+frame 234 70 s
+44:46.843  render           | Saved: 'studio/_cn/full/t_high/f0239.jpg'
+frame 239 69 s
