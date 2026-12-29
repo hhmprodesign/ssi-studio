@@ -13,7 +13,7 @@ jobs:
   go:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 170
+    timeout-minutes: 240
     strategy: { fail-fast: false, matrix: { j: "${{ fromJSON(needs.plan.outputs.m) }}" } }
     steps:
       - uses: actions/checkout@v4
