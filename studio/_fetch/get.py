@@ -28,7 +28,10 @@ Q={"crowd":["Charminar crowd street Hyderabad","Laad Bazaar Hyderabad crowd","Hy
 Q["thief"]=["hooded man silhouette","hooded man dark","hoodie hacker mask","burglar","balaclava","masked man portrait","ski mask man","robber mask","thief costume","anonymous hooded figure night","man in black hoodie","burglar crowbar window"]
 Q["cop"]=["Indian police officer","India police uniform back","police constable India","Mumbai police officer","Kolkata police officer","Delhi police personnel","Telangana police officer","police officer from behind","Indian police cap","police lathi India","IPS officer uniform","police barricade India"]
 Q["cam2"]=["bullet CCTV camera","CCTV camera wall","outdoor security camera closeup","CCTV camera blue sky","surveillance camera isolated","CCTV India"]
-C={"thief":["Balaclavas","Burglary","Hoodies","Ski masks"],"cop":["Police officers of India","Police of India","Police uniforms of India","Kolkata Police"],"cam2":["Bullet cameras","Closed-circuit television cameras","Security cameras"],"crowd":["Laad Bazaar","Streets in Hyderabad, India","Charminar in the 2020s","People of Hyderabad, India"],"panj":["Panjagutta","Punjagutta","Hyderabad City Police","Telangana Police","Telangana Integrated Command and Control Centre"],"cctv":["Surveillance cameras","CCTV cameras in India","Video surveillance control rooms","CCTV control rooms"],"detr":["Detroit Police Department","Shinola","Police automobiles of Detroit"],"law":["First Information Report","Handcuffs","MARVEL"],"bheed":["Crowds in India","Khairatabad Ganesh"]}
+Q["gand"]=["Gandikota gorge","Gandikota canyon","Gandikota Penna river","Gandikota sunrise","Gandikota view point","Grand Canyon of India","Pennar river gorge"]
+Q["fort"]=["Gandikota fort","Gandikota fort wall","Gandikota Jamia Masjid","Gandikota Madhavaraya temple","Gandikota Charminar","Gandikota granary","Gandikota aerial"]
+Q["riv"]=["Penna river Andhra","Pennar river dry","Hampi Tungabhadra river","Talakaveri","Nandi Hills sunrise Karnataka","Nizam Sagar dam","Manjira river","Mylavaram reservoir Kadapa","Penna river Nellore","quartzite cliff Cuddapah"]
+C={"gand":["Gandikota","Gandikota Gorge","Penna River"],"fort":["Gandikota Fort","Jamia Masjid, Gandikota","Madhavaraya Temple, Gandikota"],"riv":["Penna River","Nandi Hills","Talakaveri","Tungabhadra River in Hampi"],"thief":["Balaclavas","Burglary","Hoodies","Ski masks"],"cop":["Police officers of India","Police of India","Police uniforms of India","Kolkata Police"],"cam2":["Bullet cameras","Closed-circuit television cameras","Security cameras"],"crowd":["Laad Bazaar","Streets in Hyderabad, India","Charminar in the 2020s","People of Hyderabad, India"],"panj":["Panjagutta","Punjagutta","Hyderabad City Police","Telangana Police","Telangana Integrated Command and Control Centre"],"cctv":["Surveillance cameras","CCTV cameras in India","Video surveillance control rooms","CCTV control rooms"],"detr":["Detroit Police Department","Shinola","Police automobiles of Detroit"],"law":["First Information Report","Handcuffs","MARVEL"],"bheed":["Crowds in India","Khairatabad Ganesh"]}
 VQ=["Hyderabad traffic","Hyderabad Charminar","Hyderabad street","Charminar","CCTV footage","surveillance camera","Detroit downtown","Detroit police","crowd India","crowd walking street","people walking time lapse","police lights","police car Detroit","Hyderabad drone","India street walking","Hyderabad metro"]
 def cat(name,depth=1):
     d=get({"action":"query","list":"categorymembers","cmtitle":"Category:"+name,"cmtype":"file|subcat","cmlimit":200}); time.sleep(1.5); out=[]; subs=[]
@@ -80,7 +83,7 @@ else:
     for q in Q[k]:
         m=0
         for x in find(q,"bitmap"):
-            if m>=(9 if k not in ('thief','cop') else 7): break
+            if m>=(14 if k not in ('thief','cop','riv') else 7): break
             m+=add(*x)
         time.sleep(1)
     for c in C[k]:
