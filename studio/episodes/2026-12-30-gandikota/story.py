@@ -1,6 +1,6 @@
 """UPSC ne poocha #1: Gandikota canyon and the Pennar river. Voice parvati_excited at normal speed. 29 Dec 2026.
-Real photos (assets/credits.json) that move like a drone shot: every photo has a depth picture (assets/depth), see fly(). Every text goes through tput() → check_text.py."""
-import math, os
+3D canyon shots (blender_canyon.py → assets/v) and real photos (assets/credits.json) that move like a drone shot: every photo has a depth picture (assets/depth), see fly(). Every text goes through tput() → check_text.py."""
+import glob, math, os, subprocess
 from functools import lru_cache
 import cv2
 import numpy as np
@@ -14,7 +14,7 @@ HIGHLIGHT, BORDERS = {}, []
 ZOOMS = [(48.0, 116.0, -20.0, 54.0), (72.6, 84.6, 9.5, 20.6)]
 NO_END_CARD = ("short",)
 SOFT_CUTS, TEXT_K = True, 1.0         # calm fades between scenes (feedback 28 Dec: pictures changed too fast)
-END_CREDIT = "UPSC · CWC · ASI · Photos: Wikimedia Commons (credits in the description)"
+END_CREDIT = "UPSC · CWC · ASI · Photos: Wikimedia Commons · 3D: Blender, Poly Haven (credits in the description)"
 ILL = "Photos: Wikimedia Commons"
 MAPSRC = "Map: Natural Earth (India's official view)"
 CX = W / 2
@@ -223,17 +223,6 @@ def fly(img, name, q, a, b, k=1.0, band=(150, 110), sat=1.10, water=0.0, t=0.0, 
     g = cv2.cvtColor(cv2.cvtColor(o, cv2.COLOR_RGB2GRAY), cv2.COLOR_GRAY2RGB); o = cv2.addWeighted(o, sat, g, 1 - sat, 0); paste(img, o, k, band, False)
 
 
-@lru_cache(2)
-def _front(name):
-    m = cv2.imread(os.path.join(A, name + "_front.png"), 0); a = _photo(name, 2800); return np.dstack([a, cv2.resize(m, (a.shape[1], a.shape[0]), interpolation=cv2.INTER_AREA)])
-
-
-def fly2(img, name, q, a, b, k=1.0, band=(150, 110), sat=1.10, water=0.0, t=0.0, lift=1.0):
-    """fly() with the nearest things on their own layer, so nothing stretches when the camera passes them"""
-    o = fly(None, name + "_back", q, a, b, water=water, t=t, raw=True); f = fly(None, name, q, a, b, dep=name + "_frontd", raw=True, src=_front(name)); m = cv2.merge([f[..., 3]] * 3); o = cv2.add(cv2.multiply(o, 255 - m, scale=1 / 255), cv2.multiply(f[..., :3], m, scale=1 / 255))
-    o = cv2.LUT(o, np.clip((np.arange(256) / 255.0) ** lift * 255, 0, 255).astype(np.uint8)); g = cv2.cvtColor(cv2.cvtColor(o, cv2.COLOR_RGB2GRAY), cv2.COLOR_GRAY2RGB); paste(img, cv2.addWeighted(o, sat, g, 1 - sat, 0), k, band, False)
-
-
 RED_, GREEN_, CYAN_ = (255, 58, 48), (60, 205, 120), (70, 215, 255)
 
 
@@ -275,22 +264,35 @@ def stamp(size, year="2022"):
     d.rounded_rectangle((20, 20, 20 + w, 20 + h), size // 3, fill=(255, 252, 246), outline=(200, 24, 30), width=max(6, size // 11)); d.rounded_rectangle((20 + size * .2, 20 + size * .2, 20 + w - size * .2, 20 + h - size * .2), size // 4, outline=(200, 24, 30), width=max(2, size // 30)); d.text((20 + w / 2, 20 + h * .36), a, font=f1, fill=(200, 24, 30), anchor="mm"); d.text((20 + w / 2, 20 + h * .73), b, font=f2, fill=NAVY, anchor="mm"); return s
 
 
-def usa(img, t, t0, cutt, until):
-    """'Grand Canyon, USA?' gets crossed out"""
-    k = fade(t, t0, until, .16); sp = pill_sprite("GRAND CANYON, USA?", 54 if WIDE else 58, WHITE, NAVY); X, Y = CX, 330 if WIDE else 560; tput(img, sp, X, Y, k, pop(t, t0, .3, .08), "usa", 1.0); q = ease(ramp(t, cutt, cutt + .16)); w = sp.width / 2 - 10
-    if q > 0 and k > .02: stroke(img, [(X - w, Y + 26), (X - w + 2 * w * q, Y + 26 - 52 * q)], RED_, 17, k)
+# ── 3D shots (blender_canyon.py → assets/v) ─────────────────────────────
+CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "frames"); V3 = "w" if WIDE else "t"
+
+
+def _extract():
+    for f in sorted(glob.glob(os.path.join(A, "v", V3 + "_*.mp4"))):
+        d = os.path.join(CACHE, os.path.basename(f)[:-4])
+        if os.path.exists(d + "/ok"): continue
+        os.makedirs(d, exist_ok=True); subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f, "-q:v", "2", d + "/%04d.jpg"], check=True); open(d + "/ok", "w").close()
+
+
+_extract()
+
+
+@lru_cache(8)
+def _vn(shot): return len(glob.glob(os.path.join(CACHE, V3 + "_" + shot, "*.jpg")))
+
+
+def vid(img, shot, q, k=1.0, band=(150, 110)):
+    """the 3D shot at share q (0–1)"""
+    n = _vn(shot); f = min(n, 1 + int(round(min(max(q, 0), 1) * (n - 1)))); a = cv2.imread(os.path.join(CACHE, V3 + "_" + shot, "%04d.jpg" % f))[..., ::-1]; paste(img, cv2.LUT(a, LIFT3), k, band, False)
+
+
+LIFT3 = np.clip((np.arange(256) / 255.0) ** .86 * 262, 0, 255).astype(np.uint8)
 
 
 def hook(img, t, a):
-    b = beat("hook", .52); e = T(("end", "hook")); u = T("hook2"); c = beat("hook2", .60); end = T(("end", "hook2")) + .4
-    # 1 · a drone lifts off behind the rocks and flies out over the canyon
-    def one_():
-        q = ramp(t, 0, u + .5); q = lerp(q, ease(q), .35); fly2(img, "canyon", q, (.50, .62, 1.12, -.010, -.004, .02) if WIDE else (.52, .5, 1.10, -.02, -.003, .02), (.56, .44, 1.32, .012, -.085, .34) if WIDE else (.60, .5, 1.36, .012, -.080, .36), lift=.86, water=1.2, t=t)
-    def two(): q = ramp(t, u - .2, end); fly(img, "sunrise", q, (.40, .5, 1.22, -.035, .02, -.02) if WIDE else (.50, .5, 1.16, -.040, .01, 0), (.52, .46, 1.08, .030, -.01, .16) if WIDE else (.56, .5, 1.06, .030, -.01, .15), lift=.92, water=1.0, t=t)
-    shots(img, t, [(0, one_), (u - .12, two)], .34)
-    head(img, "Ye {r}AMERICA{/} nahi hai…", t, -1, b, size=100 if WIDE else 96); usa(img, t, .22, b - .42, b + .02)
-    head(img, "Ye {y}INDIA{/} hai!", t, b, u - .05, size=150 if WIDE else 146, y=190 if WIDE else 330)
-    k = ramp(t, u + .02, u + .16)
+    b = beat("hook", .56); u = T("hook2"); c = beat("hook2", .60); end = T(("end", "hook2")) + .4
+    vid(img, "open", t / (end + .1)); head(img, "India ka apna", t, -1, b, size=76 if WIDE else 84, y=110 if WIDE else 300); head(img, "{y}GRAND CANYON!", t, -1, b, size=128 if WIDE else 118, y=236 if WIDE else 430); head(img, "Par ise banaya {y}KISNE?", t, b, u - .05, size=112 if WIDE else 96, y=150 if WIDE else 330); k = ramp(t, u + .02, u + .16)
     if u <= t: sc = lerp(1.7, 1.0, ease(k)); tput(img, stamp(92 if WIDE else 88).rotate(4, Image.BICUBIC, expand=True), CX, 250 if WIDE else 420, k * (1 - ramp(t, end, end + .1)), sc, "stamp", 1.0)
     sub(img, "Kya aap jawab jaante hain?", t, c, y=930 if WIDE else 1500, bg=YELLOW, size=54 if WIDE else 58)
 
@@ -366,7 +368,7 @@ def digit(n):
 # ── shared scenes ───────────────────────────────────────────────────────
 def ask(img, t, a):
     e = T(("end", "ask")); nx = T("clue") if "clue" in CUTN() else T("tease"); q = ramp(t, a - .3, nx + .4)
-    fly(img, "pillar", q, (.62, .5, 1.10, -.05, .0, .02) if WIDE else (.62, .5, 1.12, -.045, .0, .0), (.58, .5, 1.12, .05, -.01, .10) if WIDE else (.64, .5, 1.12, .045, -.01, .10), water=1.0, t=t, band=(170, 150)); L = lambda f: lerp(a, e, f)
+    vid(img, "river", q, band=(170, 150)); L = lambda f: lerp(a, e, f)
     head(img, "Kis {y}NADI{/} ne banaya?", t, a, None, size=110 if WIDE else 100)
     for i, f in enumerate((.50, .63, .75, .87)): k = ramp(t, L(f), L(f) + .2); x, y = opt_xy(i); tput(img, optpill(i), x, y, k, pop(t, L(f), .28, .03), "opt%d" % i, 1.0)
     if nx - e > 1.8:                                            # 3-2-1
@@ -402,7 +404,8 @@ def place(img, t, a):
 
 def carve(img, t, a):
     b, c = beat("carve", .30), beat("carve", .62); e = T(("end", "carve")) + .4
-    shots(img, t, [(a - .3, lambda: fly(img, "blue", ramp(t, a - .3, c + .4), (.45, .5, 1.10, -.03, .02, .0) if WIDE else (.62, .5, 1.10, -.04, .01, .0), (.52, .48, 1.16, .02, -.03, .20) if WIDE else (.58, .5, 1.16, .03, -.02, .18), sat=.72, water=1.0, t=t)), (c - .2, lambda: fly(img, "layers", ramp(t, c - .3, e), (.42, .42, 1.10, -.03, .01, .0) if WIDE else (.36, .45, 1.10, -.03, .01, .0), (.50, .46, 1.20, .03, -.02, .16) if WIDE else (.44, .46, 1.18, .03, -.02, .16), band=(170, 130)))], .5)
+    if "clue" in CN: vid(img, "carve", ramp(t, a - .2, e - .7), band=(170, 130))      # Reel: the river cuts the canyon in 3D
+    else: shots(img, t, [(a - .3, lambda: fly(img, "blue", ramp(t, a - .3, c + .4), (.45, .5, 1.10, -.03, .02, .0) if WIDE else (.62, .5, 1.10, -.04, .01, .0), (.52, .48, 1.16, .02, -.03, .20) if WIDE else (.58, .5, 1.16, .03, -.02, .18), sat=.72, water=1.0, t=t)), (c - .2, lambda: fly(img, "layers", ramp(t, c - .3, e), (.42, .42, 1.10, -.03, .01, .0) if WIDE else (.36, .45, 1.10, -.03, .01, .0), (.50, .46, 1.20, .03, -.02, .16) if WIDE else (.44, .46, 1.18, .03, -.02, .16), band=(170, 130)))], .5)
     head(img, "{y}PENNAR{/} ne pahad kaata!", t, a, b, size=86 if not WIDE else None); head(img, "{y}LAKHON SAAL{/} tak…", t, b, c); head(img, "itni {r}MAZBOOT{/} chattan ko!", t, c, None, size=86 if not WIDE else None); label(img, "Chattan: QUARTZITE", CX, 900 if WIDE else 1500, t, c + .2, None, WHITE, 46 if WIDE else 54)
 
 
@@ -423,7 +426,7 @@ def options_card():
 
 
 def ask_s(img, t, a):
-    c = beat("ask_s", .76); fly(img, "sunrise", ramp(t, a - .3, S.CUT.dur), (.50, .5, 1.10, .03, .0, .0), (.46, .5, 1.12, -.03, -.01, .08), lift=.92, water=1.0, t=t, band=(170, 150)); head(img, "Ab {y}AAPKI{/} baari!", t, a, None, size=104); q = ease(ramp(t, a + .35, a + .85))
+    c = beat("ask_s", .76); vid(img, "high", ramp(t, a - .3, S.CUT.dur), band=(170, 150)); head(img, "Ab {y}AAPKI{/} baari!", t, a, None, size=104); q = ease(ramp(t, a + .35, a + .85))
     if q > 0: tput(img, options_card(), CX, 860 + (1 - q) * 160, q, 1, "options")
     sub(img, "Comment your answer!", t, c, y=1400, bg=YELLOW, size=58)
 
@@ -469,7 +472,7 @@ def dry(img, t, a):
 
 
 def how(img, t, a):
-    b, c = beat("how", .36), beat("how", .56); e = T(("end", "how")) + .5; shots(img, t, [(a - .3, lambda: fly(img, "gorge", ramp(t, a - .3, c + .4), (.40, .45, 1.14, .03, .0, .0), (.46, .45, 1.14, -.03, -.01, .10), water=.8, t=t)), (c - .1, lambda: fly(img, "layers", ramp(t, c - .2, e), (.40, .40, 1.16, -.03, .01, .0), (.48, .46, 1.22, .03, -.02, .16)))], .6)
+    b, c = beat("how", .36), beat("how", .56); e = T(("end", "how")) + .5; shots(img, t, [(a - .3, lambda: fly(img, "gorge", ramp(t, a - .3, c + .4), (.40, .45, 1.14, .03, .0, .0), (.46, .45, 1.14, -.03, -.01, .10), water=.8, t=t)), (c - .1, lambda: vid(img, "carve", ramp(t, c - .1, e - .6)))], .6)
     head(img, "Itna bada PAHAD {r}KAISE{/} kaata?", t, a, b); head(img, "Jawab: {y}SAMAY!", t, b, c, size=120); head(img, "{y}LAKHON SAAL{/} ki ghisaai", t, c)
     for i, w in enumerate(("Paani", "Ret", "Patthar")): label(img, w, CX + (i - 1) * 300, 900, t, c + .1 + i * .35, None, ((40, 140, 255), YELLOW, WHITE)[i], 46, (WHITE, NAVY, NAVY)[i])
 
@@ -504,7 +507,7 @@ def card(img, t, a):
 
 
 def back(img, t, a):
-    e = T(("end", "back")) + .5; b = beat("back", .30); fly2(img, "canyon", ramp(t, a - .3, e), (.50, .62, 1.12, -.010, -.004, .02), (.54, .5, 1.20, .010, -.05, .20), lift=.86, water=1.2, t=t); head(img, "Toh batao…", t, a, b); head(img, "Agla kaunsa {y}UPSC{/} sawaal?", t, b); sub(img, "UPSC ne poocha! #1", t, b + .3)
+    e = T(("end", "back")) + .5; b = beat("back", .30); vid(img, "high", ramp(t, a - .3, e)); head(img, "Toh batao…", t, a, b); head(img, "Agla kaunsa {y}UPSC{/} sawaal?", t, b); sub(img, "UPSC ne poocha! #1", t, b + .3)
 
 
 def one(name, fn, src=ILL):
@@ -514,11 +517,11 @@ def one(name, fn, src=ILL):
 
 Q = ("Pennar nadi", "kahan se nikalti hai?", ("Nandi Hills", "Brahmagiri", "Balaghat Range", "Mahabaleshwar"), 0)
 CN = [k for k in N if N[k] in S.CUT.lines]
-P4, P3 = " (CC BY-SA 4.0)", " (CC BY-SA 3.0)"; Ph = "Photo: "
+P4, P3 = " (CC BY-SA 4.0)", " (CC BY-SA 3.0)"; Ph = "Photo: "; D3 = "3D view (Blender) · assets: Poly Haven, CC0"
 SCENES = sorted([
-    one("hook", hook, "Photos: Kartik Kumar S, Azim Khan Ronnie" + P4), one("ask", ask, Ph + "MeherMukteswar" + P4), one("clue", clue, MAPSRC), one("ans", ans, Ph + "Azim Khan Ronnie" + P4), one("place", place, Ph + "Abhijithhopz" + P4 + " · " + MAPSRC), one("carve", carve, "Photos: Eyeofshahvali" + P4 + ", Harish Aluru" + P3), one("name", name, "Photos: Shyamal L., Obulreddytavva" + P4), one("ask_s", ask_s, Ph + "Azim Khan Ronnie" + P4),
-    one("tease", tease, MAPSRC), one("kav", kav, "Source: CWC · Photo: Keshavsp" + P4 + " · " + MAPSRC), one("manj", manj, "Photo: Batthini Vinay Kumar Goud" + P4 + " · " + MAPSRC), one("tung", tung, "Photo: Vyacheslav Argenberg (CC BY 4.0) · " + MAPSRC), one("penn", penn, "Source: CWC · Photo: Yasmeen syeda" + P4 + " · " + MAPSRC), one("dry", dry, Ph + "TejaYantrapalli (CC BY 4.0)"), one("how", how, "Photos: Abhijithhopz" + P4 + ", Harish Aluru" + P3), one("trap", trap, "Source: Precambrian Research · Photo: MeherMukteswar" + P4), one("fort", fort, "Source: ASI · Photo: Obulreddytavva" + P4), one("inside", inside, "Source: ASI · Photos: Dhirendra Singh S, Praveenchaks, Venkygrams" + P4), one("money", money, "Source: NewsMeter, 11 Oct 2026 · Photo: Eyeofshahvali" + P4),
+    one("hook", hook, D3), one("ask", ask, D3), one("clue", clue, MAPSRC), one("ans", ans, Ph + "Azim Khan Ronnie" + P4), one("place", place, Ph + "Abhijithhopz" + P4 + " · " + MAPSRC), one("carve", carve, D3 if "clue" in CN else "Photos: Eyeofshahvali" + P4 + ", Harish Aluru" + P3), one("name", name, "Photos: Shyamal L., Obulreddytavva" + P4), one("ask_s", ask_s, D3),
+    one("tease", tease, MAPSRC), one("kav", kav, "Source: CWC · Photo: Keshavsp" + P4 + " · " + MAPSRC), one("manj", manj, "Photo: Batthini Vinay Kumar Goud" + P4 + " · " + MAPSRC), one("tung", tung, "Photo: Vyacheslav Argenberg (CC BY 4.0), cropped · " + MAPSRC), one("penn", penn, "Source: CWC · Photo: Yasmeen syeda" + P4 + " · " + MAPSRC), one("dry", dry, Ph + "TejaYantrapalli (CC BY 4.0)"), one("how", how, Ph + "Abhijithhopz" + P4 + " · " + D3), one("trap", trap, "Source: Precambrian Research · Photo: MeherMukteswar" + P4), one("fort", fort, "Source: ASI · Photo: Obulreddytavva" + P4), one("inside", inside, "Source: ASI · Photos: Dhirendra Singh S, Praveenchaks, Venkygrams" + P4), one("money", money, "Source: NewsMeter, 11 Oct 2026 · Photo: Eyeofshahvali" + P4),
     scene(N["quiz"], ("color",), [custom(0.0, lambda img, t, k, a: quiz_bg(img, t, T("quiz"))), quiz(N["quiz"], *Q, reveal=N["answer"], answer_text="NANDI HILLS!")], Ph + "Azim Khan Ronnie" + P4),
-    one("card", card, None), one("back", back, Ph + "Kartik Kumar S" + P4),
+    one("card", card, None), one("back", back, D3),
     scene(999, "map", cam=[(0.0, INDIA_V)]),                  # never shown: makes build.py prepare the map levels
 ], key=lambda s: s["line"])

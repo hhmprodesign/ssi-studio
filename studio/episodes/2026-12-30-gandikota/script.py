@@ -1,5 +1,5 @@
 # UPSC ne poocha! #1: Gandikota canyon (UPSC Prelims 2022: which river created it? Cauvery / Manjira / Pennar / Tungabhadra). Topic, hook and Reel script approved 29 Dec 2026.
-# Hook: "Ye America nahi, INDIA hai! UPSC ne poocha ye sawaal… kya aap jaante hain?"
+# Hook (option 6, 29 Dec): "India ka apna Grand Canyon! Par ise banaya kisne? UPSC mein poocha gaya ye sawaal, kya aap jaante hain?"
 # Reel ≈ 42 s: gives the UPSC answer in the middle, ends on a NEW question: where does the Pennar rise? A Nandi Hills · B Brahmagiri · C Balaghat Range · D Mahabaleshwar → A.
 # Never answered in the Reel or its caption; the YouTube video explains it. Voice: parvati_excited at normal speed (option 2, 29 Dec 2026; the 1.1x version made Pennar sound like "Pinnar"). Clearest of 4 takes per line, checked with speech recognition.
 # Facts (checked 29 Dec 2026):
@@ -14,7 +14,7 @@
 #   - SASCI (Special Assistance to States for Capital Investment): Rs 77.91 crore for Gandikota (NewsMeter, 11 Oct 2026).
 _L = [
  # shared / Reel
- ("hook", 'ये अमेरिका नहीं है, ये इंडिया है!'),
+ ("hook", 'इंडिया का, अपना ग्रैंड कैनियन! पर, इसे बनाया किसने?'),
  ("hook2", 'यूपीएससी में पूछा गया ये सवाल, क्या आप जानते हैं?'),
  ("ask", 'इस कैनियन को किस नदी ने बनाया? कावेरी, मंजीरा, पेन्नार, या तुंगभद्रा?'),
  ("clue", 'मंजीरा नदी, गोदावरी में मिलती है। और तुंगभद्रा नदी, कृष्णा में मिलती है!'),

@@ -4,7 +4,8 @@
   "title": "File:Gandikota Canyon.jpg",
   "artist": "Kartik Kumar S",
   "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Gandikota_Canyon.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Gandikota_Canyon.jpg",
+  "changes": "sitting man painted out"
  },
  {
   "file": "sunrise.jpg",
@@ -102,7 +103,8 @@
   "title": "File:Hampi landscape from Matanga Hill, Hampi, India.jpg",
   "artist": "Vyacheslav Argenberg",
   "license": "CC BY 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Hampi_landscape_from_Matanga_Hill,_Hampi,_India.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Hampi_landscape_from_Matanga_Hill,_Hampi,_India.jpg",
+  "changes": "cropped (no person)"
  },
  {
   "file": "nizam.jpg",
@@ -122,5 +124,10 @@
   "used": "depth pictures for the camera moves",
   "title": "Depth Anything V2 Small",
   "license": "Apache 2.0"
+ },
+ {
+  "used": "3D canyon shots (blender_canyon.py)",
+  "title": "Poly Haven sky, rock and ground textures, plants, boulders",
+  "license": "CC0"
  }
 ]

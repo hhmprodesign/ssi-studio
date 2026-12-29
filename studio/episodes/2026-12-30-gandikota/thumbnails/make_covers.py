@@ -1,4 +1,4 @@
-"""Covers from real photos. A: sunset canyon (Kartik Kumar S), B: blue gorge (Eyeofshahvali). usage: make_covers.py wide|tall"""
+"""Covers from real photos. A: sunset canyon (Kartik Kumar S, the sitting man painted out), B: blue gorge (Eyeofshahvali). usage: make_covers.py wide|tall"""
 import os, sys
 MODE = sys.argv[1]; os.environ["STUDIO_ASPECT"] = "16:9" if MODE == "wide" else "9:16"
 HERE = os.path.dirname(os.path.abspath(__file__)); EP = os.path.abspath(os.path.join(HERE, "..")); sys.path[:0] = [os.path.join(EP, "..", ".."), EP]
@@ -21,7 +21,7 @@ def tag(img, t, x, y, size, mid=False):
 
 save = lambda im, n: im.convert("RGB").save(os.path.join(HERE, n), quality=94)
 if MODE == "tall":
-    img = pic("canyon", 1080, 1920, .56, .5, 1.0, 1.2, .74, (.42, .30)); d = ImageDraw.Draw(img); lg = mk.logo_small(); img.alpha_composite(lg, (540 - lg.width // 2, 110)); tag(img, "UPSC NE POOCHA!", 540, 262, 62, True); text(d, (540, 385), "Ye INDIA", 150, WHT, 22, "ma"); text(d, (540, 555), "hai?!", 170, YEL, 24, "ma"); save(img, "cover_vertical.jpg")
+    img = pic("canyon", 1080, 1920, .56, .5, 1.0, 1.2, .74, (.42, .30)); d = ImageDraw.Draw(img); lg = mk.logo_small(); img.alpha_composite(lg, (540 - lg.width // 2, 110)); tag(img, "UPSC NE POOCHA!", 540, 262, 62, True); text(d, (540, 380), "INDIA KA", 118, WHT, 19, "ma"); text(d, (540, 512), "GRAND", 156, YEL, 24, "ma"); text(d, (540, 676), "CANYON!", 156, YEL, 24, "ma"); save(img, "cover_vertical.jpg")
 else:
-    img = pic("canyon", 1280, 720, .54, .52, 1.06, 1.2, .72, (.55, 0)); d = ImageDraw.Draw(img); tag(img, "UPSC NE POOCHA!", 40, 36, 46); text(d, (40, 122), "Ye INDIA", 128, WHT, 18); text(d, (40, 258), "hai?!", 140, YEL, 19); logo(img); save(img, "thumb_A.jpg")
+    img = pic("canyon", 1280, 720, .54, .52, 1.06, 1.2, .72, (.55, 0)); d = ImageDraw.Draw(img); tag(img, "UPSC NE POOCHA!", 40, 36, 46); text(d, (40, 122), "INDIA KA", 112, WHT, 17); text(d, (40, 244), "GRAND", 128, YEL, 18); text(d, (40, 378), "CANYON!", 128, YEL, 18); logo(img); save(img, "thumb_A.jpg")
     img = pic("blue", 1280, 720, .5, .56, 1.04, 1.05, .9, (.5, 0)); d = ImageDraw.Draw(img); tag(img, "UPSC 2022", 40, 36, 46); text(d, (40, 122), "KIS NADI", 128, WHT, 18); text(d, (40, 262), "NE KAATA?", 128, YEL, 18); logo(img); save(img, "thumb_B.jpg")
