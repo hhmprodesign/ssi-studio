@@ -1,5 +1,5 @@
 name: Canyon once
-on: { push: { branches: ["studio-gandikota-takes"], paths: ["studio/_cn/jobs.json"] } }
+on: { push: { branches: ["studio-gandikota-smooth"], paths: ["studio/_cn/jobs.json"] } }
 permissions: { contents: write }
 jobs:
   plan:
