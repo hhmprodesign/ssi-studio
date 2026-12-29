@@ -1,2 +1,0 @@
-t_open 12
-t_river 12
