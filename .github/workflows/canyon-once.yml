@@ -1,0 +1,30 @@
+name: Canyon once
+on: { push: { branches: ["studio-gandikota-takes"], paths: ["studio/_cn/jobs.json"] } }
+permissions: { contents: write }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { m: "${{ steps.p.outputs.m }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: studio/_cn }
+      - id: p
+        run: echo "m=$(tr -d '\n' < studio/_cn/jobs.json)" >> $GITHUB_OUTPUT
+  go:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    strategy: { fail-fast: false, matrix: { j: "${{ fromJSON(needs.plan.outputs.m) }}" } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "studio/realkit.py\nstudio/_cn\nstudio/episodes/2026-12-30-gandikota/blender_canyon.py", sparse-checkout-cone-mode: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -q bpy opencv-python-headless numpy; sudo apt-get install -y -qq libegl1 libxkbcommon0 >/dev/null || true
+      - run: |
+          nproc; ${{ matrix.j.pre || 'true' }}
+          env ${{ matrix.j.env || 'X=1' }} python studio/episodes/2026-12-30-gandikota/blender_canyon.py ${{ matrix.j.args }} --out studio/_cn/${{ matrix.j.dir }} 2>&1 | grep -v "^Fra\|^Saved\|^$" | tee studio/_cn/log_${{ matrix.j.id }}.txt
+      - if: always()
+        run: |
+          git config user.name bot; git config user.email bot@users.noreply.github.com; git add -f --sparse studio/_cn; git commit -qm "canyon ${{ matrix.j.id }} [skip ci]"
+          for i in 1 2 3 4 5 6 7 8 9; do git pull -q --rebase && git push -q && break; sleep $((RANDOM % 12 + 3)); done
