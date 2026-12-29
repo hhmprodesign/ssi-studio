@@ -1,0 +1,60 @@
+# UPSC ne poocha! #1: Gandikota canyon (UPSC Prelims 2022: which river created it? Cauvery / Manjira / Pennar / Tungabhadra). Topic, hook and Reel script approved 29 Dec 2026.
+# Hook: "Ye America nahi, INDIA hai! UPSC ne poocha ye sawaal… kya aap jaante hain?"
+# Reel ≈ 42 s: gives the UPSC answer in the middle, ends on a NEW question: where does the Pennar rise? A Nandi Hills · B Brahmagiri · C Balaghat Range · D Mahabaleshwar → A.
+# Never answered in the Reel or its caption; the YouTube video explains it. Voice: parvati_excited (1.1x baked in after the run).
+# Facts (checked 29 Dec 2026):
+#   - UPSC Prelims 2022 GS-1 question and answer Pennar (Vajiram, PMF IAS, Testbook, Civilsdaily).
+#   - Pennar rises in the Chenna Kesava hills of the Nandi ranges, Karnataka; ~597 km; Bay of Bengal. Cauvery: Talakaveri, Brahmagiri range (Central Water Commission).
+#   - Manjira: Balaghat range, Maharashtra → Godavari. Tungabhadra: Tunga + Bhadra → Krishna; Hampi on its bank (IISc, Wikipedia).
+#   - Rock = Gandikota QUARTZITE, Cuddapah Supergroup (Precambrian Research review; J. Earth Syst. Sci. 2018). Many coaching sites wrongly say granite.
+#   - Depth: numbers differ a lot; Kadapa district site: hill about 100 m high → never say "300 m deep".
+#   - Gandi = gorge, Kota = fort (Telugu); ~8 km of walls; Madhavaraya and Ranganatha temples, Jamia Masjid, granary, a mini Charminar (ASI page on Vikaspedia).
+#   - Founding date and founder disputed (12th / 13th century) → not said. UNESCO: only proposed → never call it a World Heritage Site.
+#   - Pennar basin in a rain shadow; torrent after rain, thin stream in the dry season (Vajiram / Britannica text).
+#   - SASCI (Special Assistance to States for Capital Investment): Rs 77.91 crore for Gandikota (NewsMeter, 11 Oct 2026).
+_L = [
+ # shared / Reel
+ ("hook", 'ये अमेरिका नहीं, इंडिया है! यू पी एस सी ने पूछा ये सवाल… क्या आप जानते हैं?'),
+ ("ask", 'इस कैनियन को किस नदी ने बनाया? कावेरी, मंजीरा, पेन्नार, या तुंगभद्रा?'),
+ ("clue", 'मंजीरा, गोदावरी में मिलती है। तुंगभद्रा, कृष्णा में, और हम्पी इसी के किनारे है!'),
+ ("ans", 'सही जवाब है… पेन्नार!'),
+ ("place", 'ये है गंडिकोटा, आंध्र प्रदेश। इंडिया का ग्रैंड कैनियन!'),
+ ("carve", 'पेन्नार ने लाखों साल तक, सख्त क्वार्टज़ाइट चट्टान को काटा!'),
+ ("name", 'तेलुगु में गंडी मतलब गॉर्ज, और कोटा मतलब किला। और खाई के किनारे, सच में किला है!'),
+ ("ask_s", 'एग्ज़ाम क्वेश्चन! पेन्नार नदी कहां से निकलती है? कमेंट योर आन्सर!'),
+ # YouTube
+ ("tease", 'जवाब सोच लो! पहले इन चारों नदियों को मैप पर पहचानते हैं। एक भी मिस मत करना!'),
+ ("kav", 'पहली, कावेरी। ये निकलती है कर्नाटक के तलकावेरी से, ब्रह्मगिरि की पहाड़ियों में।'),
+ ("manj", 'दूसरी, मंजीरा। महाराष्ट्र की बालाघाट रेंज से निकलकर, ये गोदावरी में मिल जाती है।'),
+ ("tung", 'तीसरी, तुंगभद्रा। तुंगा और भद्रा, दो नदियां मिलकर इसे बनाती हैं। हम्पी इसी के किनारे है, और ये कृष्णा में मिलती है।'),
+ ("penn", 'और चौथी, पेन्नार। कर्नाटक की नंदी हिल्स से निकलकर, लगभग छह सौ किलोमीटर चलती है, और सीधे बंगाल की खाड़ी में गिरती है!'),
+ ("dry", 'पर कमाल देखो! ये नदी रेन शैडो इलाके में बहती है। बारिश में तेज़ धार, और गर्मी में पतली सी लकीर!'),
+ ("how", 'फिर इसने पहाड़ कैसे काट दिया? जवाब है, टाइम! पानी, रेत और पत्थर, लाखों साल तक चट्टान को घिसते रहे।'),
+ ("trap", 'अब एग्ज़ाम का ट्रैप! कई वेबसाइट इस चट्टान को ग्रेनाइट बताती हैं। पर जियोलॉजी की रिसर्च कहती है, ये क्वार्टज़ाइट है!'),
+ ("fort", 'और ये किला? इसकी दीवार, लगभग आठ किलोमीटर लंबी है!'),
+ ("inside", 'अंदर दो मंदिर हैं, एक मस्जिद है, और एक मिनी चारमीनार भी!'),
+ ("money", 'करंट अफ़ेयर्स! सास्की स्कीम से, गंडिकोटा के टूरिज़्म पर, लगभग अठहत्तर करोड़ रुपए लग रहे हैं।'),
+ ("quiz", 'एग्ज़ाम क्वेश्चन! पेन्नार नदी कहां से निकलती है? नंदी हिल्स, ब्रह्मगिरि, बालाघाट रेंज, या महाबलेश्वर?'),
+ ("comment", 'कमेंट योर आन्सर!'),
+ ("answer", 'सही जवाब, नंदी हिल्स, कर्नाटक!'),
+ ("card", 'टेक अ स्क्रीनशॉट, फ़ॉर एग्ज़ाम पॉइंटर्स!'),
+ ("back", 'तो बताओ… यू पी एस सी का अगला कौन सा सवाल समझना है?'),
+ ("sub", 'सब्सक्राइब, द स्मार्ट स्टडी इंडिया!'),
+]
+N = {k: i for i, (k, _) in enumerate(_L, 1)}          # line name → number
+PARLER = [t for _, t in _L]
+LINES = [(k, t) for k, t in _L]
+EXAM_CARD = [
+ ('Gandikota canyon', 'Pennar river, Andhra Pradesh'), ('Pennar rises in', 'Nandi Hills, Karnataka'),
+ ('Manjira joins', 'Godavari'), ('Tungabhadra joins', 'Krishna (Hampi on its bank)'),
+ ('Cauvery rises at', 'Talakaveri, Brahmagiri range'), ('Rock of the canyon', 'Quartzite, not granite'),
+]
+_R = "hook ask clue ans place carve name ask_s".split()
+_LONG = "hook ask tease kav manj tung penn ans place dry how carve trap name fort inside money quiz comment answer card back sub".split()
+_SEC = "tease penn ans carve inside money".split()    # longer breath at the end of a part
+GAPS = {N[k]: (.7 if k in _SEC else .38) for k in N}
+GAPS.update({N["ask"]: 1.2, N["quiz"]: 5.6, N["answer"]: .5, N["card"]: 7.5, N["back"]: .4})
+GAPS_SHORT = {N[k]: .25 for k in _R}
+GAPS_SHORT[N["ask"]] = 3.0                            # 3-2-1 countdown
+CUTS = {"short": [N[k] for k in _R], "long": [N[k] for k in _LONG]}
+TAIL_SHORT = 1.5          # no end card: the Reel loops
