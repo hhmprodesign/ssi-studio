@@ -1,13 +1,13 @@
 """A river canyon in real 3D (Blender / Cycles): layered, jointed quartzite walls, talus, river, scrub, sunset sky.
 A 3D view "like Gandikota", not a survey of it. Scanned textures, plants and skies: Poly Haven (CC0), through studio/realkit.py (GitHub runners only).
-usage: blender_canyon.py --shot open|river|carve --aspect 9:16|16:9 --frames 0,40,80 | --part k/n  [--step 2] [--pct 60] [--samples 48] [--det 1.0] [--out DIR] [--plain]"""
+usage: blender_canyon.py --shot open|river|carve|high --aspect 9:16|16:9 --frames 0,40,80 | --part k/n  [--step 2] [--pct 60] [--samples 48] [--det 1.0] [--out DIR] [--plain]"""
 import os, sys, math, argparse, random, time
 import numpy as np, cv2, bpy
 from mathutils import Vector
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "..", ".."))
 import realkit as RK
 ap = argparse.ArgumentParser(); [ap.add_argument("--" + k, default=v, type=t) for k, v, t in (("shot", "open", str), ("aspect", "9:16", str), ("frames", "", str), ("part", "", str), ("step", 2, int), ("pct", 60, int), ("samples", 48, int), ("det", 1.0, float), ("out", "/tmp/canyon", str))]; ap.add_argument("--plain", action="store_true"); A = ap.parse_args()
-LEN = {"open": 180, "river": 270, "carve": 210}[A.shot]; TALL = A.aspect == "9:16"; R = np.random.RandomState(11); rnd = random.Random(5)
+LEN = {"open": 200, "river": 240, "carve": 210, "high": 240}[A.shot]; TALL = A.aspect == "9:16"; R = np.random.RandomState(11); rnd = random.Random(5)
 H = 92.0; WATER = -H + 3; WR = 34.0
 lerp = lambda a, b, q: a + (b - a) * q
 sm = lambda x: np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1))
@@ -39,7 +39,7 @@ TOP = np.concatenate([[0], np.cumsum(th)]); CL = TOP[-1]                 # cliff
 _z = [];
 for k in range(len(th)): n = max(3, int(th[k] / .32 * A.det)); _z += [(-(TOP[k] + th[k] * (i + .02) / n), k) for i in range(n)] + [(-(TOP[k + 1] - .015), k)]
 Zc = np.array([a for a, _ in _z]); K = np.array([b for _, b in _z]); nt = int(110 * A.det); Zt = -np.linspace(CL, H + 1.5, nt)
-Dp = np.concatenate([[.15, .5], np.cumsum(np.linspace(.4, 9, int(110 * A.det)) / A.det)])[::-1]    # plateau: distance behind the rim
+Dp = np.concatenate([[.15, .5], np.cumsum(np.linspace(.4, 9, int(110 * A.det)) / A.det)]); Dp = np.concatenate([Dp, Dp[-1] + np.cumsum(np.geomspace(12, 900, 26))])[::-1]    # plateau: distance behind the rim
 
 
 def wall(side):
@@ -55,7 +55,7 @@ def wall(side):
     D += b * (1.0 - .25 * (-Zc / CL))[:, None]; YY, ZZ = np.meshgrid(Yc, Zc); D += .55 * noise2(YY, ZZ, 5, s + 5, 5, .5)
     foot = D[-1][None]; q = ((-Zt - CL) / (H + 1.5 - CL))[:, None]; YT, ZT = np.meshgrid(Yc, Zt); fan = 9 * noise1(Yc, 40, s + 7)[None]; tal = foot + 1 + (WR + 5 * noise1(Yc, 60, s + 8)[None] - foot - 1) * q ** .92 + fan * np.sin(q * 3.1) * .8 + (2.6 * noise2(YT, ZT * 2, 9, s + 9, 6) + 1.1 * noise2(YT, ZT * 3, 2.4, s + 19, 4)) * sm(q * 6)
     Zb = np.broadcast_to(Zt[:, None], tal.shape) + 1.5 * noise2(YT, ZT * 3, 6, s + 12, 5) * sm(q * 5); rim = D[0][None]; YP, DP = np.meshgrid(Yc, Dp)
-    zp = 2.2 * noise2(YP, DP, 60, s + 14, 6) * sm(DP / 25) + .5 * noise2(YP, DP, 6, s + 15, 4) * sm(DP / 3) + DP * .012 - .12 * np.exp(-DP)
+    zp = 2.2 * noise2(YP, DP, 60, s + 14, 6) * sm(DP / 25) + .5 * noise2(YP, DP, 6, s + 15, 4) * sm(DP / 3) + np.minimum(DP, 500) * .012 + 34 * np.clip(noise2(YP, DP, 900, s + 16, 4), 0, 1) * sm((DP - 700) / 1800) - .12 * np.exp(-DP)
     X = np.concatenate([rim + DP, D, tal]); Z = np.concatenate([zp, np.broadcast_to(Zc[:, None], D.shape), Zb]).astype(np.float32); kind = np.concatenate([np.zeros(len(Dp)), np.ones(len(Zc)), np.full(nt, 2)])
     lay = np.concatenate([np.zeros_like(zp), col, .3 * noise2(YT, ZT, 12, s + 20, 4)]); return X.astype(np.float32), Z, kind, lay.astype(np.float32)
 
@@ -63,7 +63,7 @@ def wall(side):
 def eroded(X, Z, p):
     """the same wall when the river has cut only a share p of the depth"""
     if p >= .999: return X, Z
-    h = p * H; dz = np.maximum(-Z, 0); s = sm((h - dz) / (.62 * H)) ** .8; s = s + (1 - s) * p ** 4; x = WR * .62 + (X - WR * .62) * s; i = len(Dp); x[:i] = x[i][None] + (X[:i] - X[i][None]); return x, np.where(dz > h + 1, -h - 1, Z)
+    h = p * H; dz = np.maximum(-Z, 0); s = sm((h - dz) / (.34 * H)) ** .8; s = s + (1 - s) * p ** 4; x = WR * .62 + (X - WR * .62) * s; i = len(Dp); x[:i] = x[i][None] + (X[:i] - X[i][None]); return x, np.where(dz > h + 1, -h - 1, Z)
 
 
 W2 = {}
@@ -82,7 +82,7 @@ def place(side, X, Z): co = np.empty(X.shape + (3,), np.float32); co[..., 0] = x
 def link(N, L, t, **kw): n = N.new(t); [setattr(n, k, v) for k, v in kw.items()]; return n
 
 
-HAZE = (.86, .60, .42)
+HAZE = (.66, .70, .76)
 def rock_mat():
     m = bpy.data.materials.new("rock"); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; B = N["Principled BSDF"]; B.inputs["Roughness"].default_value = .88; B.inputs["Specular IOR Level"].default_value = .25
     at = link(N, L, "ShaderNodeAttribute", attribute_name="info"); sp = N.new("ShaderNodeSeparateColor"); L.new(at.outputs["Color"], sp.inputs[0]); tc = N.new("ShaderNodeTexCoord")
@@ -130,13 +130,28 @@ def water():
     me.materials.append(m); haze(m); return o
 
 
+def far_land():
+    n = 90; x = np.linspace(-9000, 9000, n); y = Y1 - 25 + np.concatenate([[0], np.geomspace(20, 9000, n - 1)]); X, Y = np.meshgrid(x, y); Z = 5 + 60 * np.clip(noise2(X, Y, 1500, 5, 5), 0, 1) * sm((Y - Y1 - 200) / 2500); i = np.arange(n * n).reshape(n, n); f = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4); me = bpy.data.meshes.new("far"); me.from_pydata(np.stack([X, Y, Z], -1).reshape(-1, 3).tolist(), [], f.tolist()); at = me.attributes.new("info", "FLOAT_COLOR", "POINT"); at.data.foreach_set("color", np.tile(np.float32([.5, 0, 1, 1]), n * n)); me.materials.append(M); o = bpy.data.objects.new("far", me); S.collection.objects.link(o)
+
+
 ROCK, SOIL = os.environ.get("CN_ROCK", "rock_face"), "aerial_grass_rock"; SKY = os.environ.get("CN_SKY", "kloofendal_48d_partly_cloudy_puresky"); ROT = float(os.environ.get("CN_ROT", "0"))
 SUN = Vector(eval(os.environ.get("CN_SUN", "(-.62, .60, .36)" if A.shot == "open" else "(-.70, .25, .42)")))
-bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene; t0 = time.time(); OB = {s: make(s) for s in (-1, 1)}; M = rock_mat(); [o.data.materials.append(M) for o in OB.values()]; WA = water(); print("terrain", sum(len(o.data.vertices) for o in OB.values()), round(time.time() - t0), "s", flush=True)
+bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene; t0 = time.time(); OB = {s: make(s) for s in (-1, 1)}; M = rock_mat(); [o.data.materials.append(M) for o in OB.values()]; WA = water(); far_land(); print("terrain", sum(len(o.data.vertices) for o in OB.values()), round(time.time() - t0), "s", flush=True)
 if A.plain:
     w = bpy.data.worlds.new("w"); S.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.75, .62, .55, 1); sl = bpy.data.lights.new("s", "SUN"); sl.energy = 4; sl.angle = .02; sl.color = (1, .78, .55); so = bpy.data.objects.new("s", sl); S.collection.objects.link(so); so.rotation_euler = (-SUN).to_track_quat("-Z", "Y").to_euler()
 else:
     RK.HDRI = SKY; so = RK.hdri_world(1.0, ROT, tuple(SUN), 5.0); so.data.color = (1, .80, .60)
+
+
+def pose(f):
+    q = f / (LEN - 1); river = lambda y, d=0: Vector((float(xc(np.array(y))) + d, y, 0))
+    if A.shot == "open":                                       # up over the edge, then out above the river
+        e = q ** 1.0; y = lerp(-60, 95, e); a = river(y, lerp(-88, -26, ez(q))); a.z = lerp(7, 34, ez(min(1, q * 1.25))); b = river(y + 190, lerp(18, 4, q)); b.z = lerp(-30, -52, q); return a, b
+    if A.shot == "river":                                      # low through the gorge
+        y = lerp(60, 330, q); a = river(y, 6 * math.sin(q * 3)); a.z = WATER + lerp(9, 24, ez(q)); b = river(y + 120, 0); b.z = WATER + lerp(26, 30, q); return a, b
+    if A.shot == "high":                                       # back and up: the whole bend
+        e = ez(q) * .85 + q * .15; y = lerp(250, 95, e); a = river(y, lerp(4, -30, e)); a.z = lerp(4, 82, e); b = river(y + lerp(150, 230, e), 0); b.z = lerp(-34, -40, e); return a, b
+    a = Vector((lerp(-60, 60, ez(q)), lerp(-175, -150, q), lerp(105, 96, q))); b = river(150); b.z = lerp(-8, -42, ez(q)); return a, b
 
 
 N_SCRUB = 26000
@@ -161,7 +176,12 @@ def scatter():
 
 if not A.plain:
     P, Q = scatter(); src = []; rk = []
-    if A.shot == "carve": P = [p for p in P if p[2] > -4]; Q = [p for p in Q if p[2] > -4]
+    if A.shot == "carve":
+        P = []; Q = []; X0 = {s: W2[s][0][len(Dp)] for s in W2}
+        for _ in range(24000):
+            s = rnd.choice((-1, 1)); y = Y0 + (Y1 - Y0) * rnd.random() ** 1.3; d = WR * .62 + 420 * rnd.random() ** 1.25; j = int(np.searchsorted(Yc, y))
+            if j >= len(Yc) or abs(noise1(np.array([y + 3 * d]), 37, 77 + s)[0]) < .09: continue
+            P.append((float(xc(np.array(y))) + s * d, y, -.1, s, d, float(X0[s][j])))
     for n in ("searsia_burchellii", "searsia_lucida", "shrub_02", "shrub_03"):
         try: src += RK.import_set(n)
         except Exception as e: print("no", n, e, flush=True)
@@ -171,26 +191,20 @@ if not A.plain:
     def norm(L, size):
         for o in L: k = size / max(o.dimensions); o.data.transform(__import__("mathutils").Matrix.Scale(k, 4)); o.data.update()
     norm(src, 2.6); norm(rk, 2.2); print("plants", len(src), "rocks", len(rk), len(P), len(Q), flush=True)
-    if src: RK.instancer(src, P, rnd, .5, 1.9, "scrub")
+    if A.shot != "carve": path = [pose(f)[0] for f in range(0, LEN, 6)]; P = [p for p in P if min((Vector(p) - c).length for c in path) > 7]
+    CS = list(RK.instancer(src, [p[:3] for p in P], rnd, .5, 1.9, "scrub").objects); CP = np.array([p[3:] for p in P]) if A.shot == "carve" else None
     if rk: RK.instancer(rk, Q, rnd, .4, 1.9, "blocks")
     for m in {s.material for o in src + rk for s in o.material_slots if s.material}: haze(m)
 # ── camera ────────────────────────────────────────────────────────────────
 cam = bpy.data.cameras.new("c"); C = bpy.data.objects.new("c", cam); S.collection.objects.link(C); S.camera = C; cam.sensor_fit = "VERTICAL"; cam.sensor_height = 24; cam.lens = (24 if TALL else 24); cam.clip_end = 6000
 
 
-def pose(f):
-    q = f / (LEN - 1); river = lambda y, d=0: Vector((float(xc(np.array(y))) + d, y, 0))
-    if A.shot == "open":                                       # up over the edge, then out above the river
-        e = q ** 1.0; y = lerp(-60, 95, e); a = river(y, lerp(-88, -26, ez(q))); a.z = lerp(7, 34, ez(min(1, q * 1.25))); b = river(y + 190, lerp(18, 4, q)); b.z = lerp(-30, -52, q); return a, b
-    if A.shot == "river":                                      # low through the gorge
-        y = lerp(60, 330, q); a = river(y, 6 * math.sin(q * 3)); a.z = WATER + lerp(9, 24, ez(q)); b = river(y + 120, 0); b.z = WATER + lerp(26, 30, q); return a, b
-    a = Vector((lerp(-60, 60, ez(q)), lerp(-175, -150, q), lerp(105, 96, q))); b = river(150); b.z = lerp(-8, -42, ez(q)); return a, b
-
-
 def cut(f):
     if A.shot != "carve": return
     q = f / (LEN - 1); p = lerp(.05, 1, ez(min(1, max(0, (q - .06) / .80)))); 
     for s, o in OB.items(): X, Z = W2[s]; x, zz = eroded(X, Z, p); o.data.vertices.foreach_set("co", place(s, x, zz)); o.data.update()
+    s = float(sm(p * H / (.34 * H))) ** .8; s = s + (1 - s) * p ** 4; rim = WR * .62 + (CP[:, 2] - WR * .62) * s
+    if len(CS): [setattr(o, "hide_render", bool(d < e + 1.5)) for o, d, e in zip(CS, CP[:, 1], rim)]
     WA.location.z = -p * H + lerp(1.2, 3, p)
 
 
