@@ -108,7 +108,7 @@ def rock_mat():
     col = mix(col, (.045, .030, .026), sp.outputs[1], "MIX")
     # flat places: dry soil and grass
     g = N.new("ShaderNodeNewGeometry"); sz = N.new("ShaderNodeSeparateXYZ"); L.new(g.outputs["True Normal"], sz.inputs[0]); mr = N.new("ShaderNodeMapRange"); mr.inputs["From Min"].default_value = .55; mr.inputs["From Max"].default_value = .86; L.new(sz.outputs[2], mr.inputs[0]); mu = link(N, L, "ShaderNodeMath", operation="MULTIPLY"); L.new(mr.outputs[0], mu.inputs[0]); L.new(sp.outputs[2], mu.inputs[1]); mm = N.new("ShaderNodeMapRange"); mm.inputs["From Min"].default_value = .30; mm.inputs["From Max"].default_value = .62; L.new(mu.outputs[0], mm.inputs[0])
-    nz = N.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = .11; nz.inputs["Detail"].default_value = 9; L.new(tc.outputs["Object"], nz.inputs["Vector"]); gr = N.new("ShaderNodeValToRGB"); q = gr.color_ramp.elements; q[0].position = .36; q[0].color = (.052, .066, .018, 1); q[1].position = .70; q[1].color = (.205, .135, .068, 1); L.new(nz.outputs[0], gr.inputs[0]); gc = gr.outputs[0]
+    nz = N.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = .11; nz.inputs["Detail"].default_value = 9; L.new(tc.outputs["Object"], nz.inputs["Vector"]); gr = N.new("ShaderNodeValToRGB"); q = gr.color_ramp.elements; q[0].position = .36; q[0].color = (.036, .050, .015, 1); q[1].position = .70; q[1].color = (.190, .105, .052, 1); L.new(nz.outputs[0], gr.inputs[0]); gc = gr.outputs[0]
     if not A.plain: t = tex(SOIL, .045, ("Diffuse",)); gc = mix(gc, gray(t[0], mean(SOIL)), .55, "MULTIPLY")
     col = mix(col, gc, mm.outputs[0]); L.new(col, B.inputs["Base Color"])
     n2 = N.new("ShaderNodeTexNoise"); n2.inputs["Scale"].default_value = 1.3; n2.inputs["Detail"].default_value = 10; n2.inputs["Roughness"].default_value = .68; L.new(tc.outputs["Object"], n2.inputs["Vector"]); bp = N.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = .55; bp.inputs["Distance"].default_value = .35; L.new(n2.outputs[0], bp.inputs["Height"])
@@ -131,7 +131,7 @@ def water():
 
 
 def far_land():
-    n = 90; x = np.linspace(-9000, 9000, n); y = Y1 - 25 + np.concatenate([[0], np.geomspace(20, 9000, n - 1)]); X, Y = np.meshgrid(x, y); Z = 5 + 60 * np.clip(noise2(X, Y, 1500, 5, 5), 0, 1) * sm((Y - Y1 - 200) / 2500); i = np.arange(n * n).reshape(n, n); f = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4); me = bpy.data.meshes.new("far"); me.from_pydata(np.stack([X, Y, Z], -1).reshape(-1, 3).tolist(), [], f.tolist()); at = me.attributes.new("info", "FLOAT_COLOR", "POINT"); at.data.foreach_set("color", np.tile(np.float32([.5, 0, 1, 1]), n * n)); me.materials.append(M); o = bpy.data.objects.new("far", me); S.collection.objects.link(o)
+    n = 90; x = np.linspace(-9000, 9000, n); y = Y1 - 25 + np.concatenate([[0], np.geomspace(20, 9000, n - 1)]); X, Y = np.meshgrid(x, y); Z = -4 + 10 * sm((Y - Y1 + 25) / 160) + 60 * np.clip(noise2(X, Y, 1500, 5, 5), 0, 1) * sm((Y - Y1 - 200) / 2500); i = np.arange(n * n).reshape(n, n); f = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4); me = bpy.data.meshes.new("far"); me.from_pydata(np.stack([X, Y, Z], -1).reshape(-1, 3).tolist(), [], f.tolist()); at = me.attributes.new("info", "FLOAT_COLOR", "POINT"); at.data.foreach_set("color", np.tile(np.float32([.5, 0, 1, 1]), n * n)); me.materials.append(M); o = bpy.data.objects.new("far", me); S.collection.objects.link(o)
 
 
 ROCK, SOIL = os.environ.get("CN_ROCK", "rock_face"), "aerial_grass_rock"; SKY = os.environ.get("CN_SKY", "kloofendal_48d_partly_cloudy_puresky"); ROT = float(os.environ.get("CN_ROT", "0"))
@@ -146,7 +146,7 @@ else:
 def pose(f):
     q = f / (LEN - 1); river = lambda y, d=0: Vector((float(xc(np.array(y))) + d, y, 0))
     if A.shot == "open":                                       # up over the edge, then out above the river
-        e = q ** 1.0; y = lerp(-60, 95, e); a = river(y, lerp(-88, -26, ez(q))); a.z = lerp(7, 34, ez(min(1, q * 1.25))); b = river(y + 190, lerp(18, 4, q)); b.z = lerp(-30, -52, q); return a, b
+        e = q ** 1.0; y = lerp(-22, 108, e); a = river(y, lerp(-70, -22, ez(q))); a.z = lerp(11, 36, ez(min(1, q * 1.2))); b = river(y + 190, lerp(18, 4, q)); b.z = lerp(-30, -52, q); return a, b
     if A.shot == "river":                                      # low through the gorge
         y = lerp(60, 330, q); a = river(y, 6 * math.sin(q * 3)); a.z = WATER + lerp(9, 24, ez(q)); b = river(y + 120, 0); b.z = WATER + lerp(26, 30, q); return a, b
     if A.shot == "high":                                       # back and up: the whole bend
@@ -154,7 +154,10 @@ def pose(f):
     a = Vector((lerp(-60, 60, ez(q)), lerp(-175, -150, q), lerp(105, 96, q))); b = river(150); b.z = lerp(-8, -42, ez(q)); return a, b
 
 
-N_SCRUB = 26000
+N_SCRUB, DARK = 40000, .16
+
+
+IP = int(np.argmax(Dp < 520))
 
 
 def scatter():
@@ -164,13 +167,13 @@ def scatter():
         X, Z = W2[s]; n, m = X.shape; np_ = len(Dp); nc = len(Zc); base = xc(Yc)
         for _ in range(N_SCRUB):
             r = rnd.random()
-            if r < .60: i = rnd.randrange(0, np_ - 3)
-            elif r < .63: i = np_ + nc - 1
+            if r < .66: i = rnd.randrange(IP, np_ - 3)
+            elif r < .69: i = np_ + nc - 1
             else: i = np_ + nc + rnd.randrange(2, nt - 12)
             j = int(m * rnd.random() ** 1.1)
             if j >= m: continue
             if abs(noise1(np.array([Yc[j] + 3 * i]), 37, 77 + s)[0]) < .09: continue
-            (P if rnd.random() < (.985 if r < .60 else .84) else Q).append((float(base[j] + s * X[i, j]), float(Yc[j]), float(Z[i, j]) - .15))
+            (P if rnd.random() < (.985 if r < .66 else .84) else Q).append((float(base[j] + s * X[i, j]), float(Yc[j]), float(Z[i, j]) - .15))
     return P, Q
 
 
@@ -178,7 +181,7 @@ if not A.plain:
     P, Q = scatter(); src = []; rk = []
     if A.shot == "carve":
         P = []; Q = []; X0 = {s: W2[s][0][len(Dp)] for s in W2}
-        for _ in range(24000):
+        for _ in range(40000):
             s = rnd.choice((-1, 1)); y = Y0 + (Y1 - Y0) * rnd.random() ** 1.3; d = WR * .62 + 420 * rnd.random() ** 1.25; j = int(np.searchsorted(Yc, y))
             if j >= len(Yc) or abs(noise1(np.array([y + 3 * d]), 37, 77 + s)[0]) < .09: continue
             P.append((float(xc(np.array(y))) + s * d, y, -.1, s, d, float(X0[s][j])))
@@ -190,8 +193,15 @@ if not A.plain:
         except Exception as e: print("no", n, e, flush=True)
     def norm(L, size):
         for o in L: k = size / max(o.dimensions); o.data.transform(__import__("mathutils").Matrix.Scale(k, 4)); o.data.update()
-    norm(src, 2.6); norm(rk, 2.2); print("plants", len(src), "rocks", len(rk), len(P), len(Q), flush=True)
-    if A.shot != "carve": path = [pose(f)[0] for f in range(0, LEN, 6)]; P = [p for p in P if min((Vector(p) - c).length for c in path) > 7]
+    def lum(o):                                                # a plant whose leaf picture is nearly black is left out
+        v = []
+        for sl in o.material_slots:
+            for n in sl.material.node_tree.nodes:
+                if n.type == "TEX_IMAGE" and n.image and n.image.colorspace_settings.name == "sRGB": a = np.array(n.image.pixels[:]).reshape(-1, 4)[::97]; a = a[a[:, 3] > .5]; v.append(float(a[:, :3].max(1).mean()) if len(a) else 0)
+        return max(v) if v else 0
+    for o in src: print(o.name, round(lum(o), 3), [round(x, 1) for x in o.dimensions], flush=True)
+    src = [o for o in src if lum(o) > DARK]; norm(src, 2.6); norm(rk, 2.2); print("plants", len(src), "rocks", len(rk), len(P), len(Q), flush=True)
+    if A.shot != "carve": path = [pose(f)[0] for f in range(0, LEN, 6)]; P = [p for p in P if min((Vector(p) - c).length for c in path) > 17]
     CS = list(RK.instancer(src, [p[:3] for p in P], rnd, .5, 1.9, "scrub").objects); CP = np.array([p[3:] for p in P]) if A.shot == "carve" else None
     if rk: RK.instancer(rk, Q, rnd, .4, 1.9, "blocks")
     for m in {s.material for o in src + rk for s in o.material_slots if s.material}: haze(m)
@@ -203,13 +213,14 @@ def cut(f):
     if A.shot != "carve": return
     q = f / (LEN - 1); p = lerp(.05, 1, ez(min(1, max(0, (q - .06) / .80)))); 
     for s, o in OB.items(): X, Z = W2[s]; x, zz = eroded(X, Z, p); o.data.vertices.foreach_set("co", place(s, x, zz)); o.data.update()
+    if A.plain: WA.location.z = -p * H + 2; return
     s = float(sm(p * H / (.34 * H))) ** .8; s = s + (1 - s) * p ** 4; rim = WR * .62 + (CP[:, 2] - WR * .62) * s
-    if len(CS): [setattr(o, "hide_render", bool(d < e + 1.5)) for o, d, e in zip(CS, CP[:, 1], rim)]
+    if "CS" in globals() and len(CS): [setattr(o, "hide_render", bool(d < e + 1.5)) for o, d, e in zip(CS, CP[:, 1], rim)]
     WA.location.z = -p * H + lerp(1.2, 3, p)
 
 
 S.render.engine = "CYCLES"; Y = S.cycles; Y.samples = A.samples; Y.use_denoising = True; Y.max_bounces = 5; Y.transparent_max_bounces = 12; Y.use_adaptive_sampling = True; Y.adaptive_threshold = .03; S.render.use_persistent_data = A.shot != "carve"
-S.render.resolution_x, S.render.resolution_y = (1080, 1920) if TALL else (1920, 1080); S.render.resolution_percentage = A.pct; S.view_settings.view_transform = "AgX"; S.view_settings.look = "AgX - Medium High Contrast"; S.view_settings.exposure = float(os.environ.get("CN_EXP", "0.35")); S.render.image_settings.file_format = "JPEG"; S.render.image_settings.quality = 96; WA.location.z = WATER
+S.render.resolution_x, S.render.resolution_y = (1080, 1920) if TALL else (1920, 1080); S.render.resolution_percentage = A.pct; S.view_settings.view_transform = "AgX"; S.view_settings.look = "AgX - Medium High Contrast"; S.view_settings.exposure = float(os.environ.get("CN_EXP", "0.2")); S.render.image_settings.file_format = "JPEG"; S.render.image_settings.quality = 96; WA.location.z = WATER
 if A.frames: F = [int(x) for x in A.frames.split(",")]
 else: k, n = map(int, A.part.split("/")); F = list(range(0, LEN + A.step, A.step)); F = [min(f, LEN - 1) for f in F][k::n]
 os.makedirs(A.out, exist_ok=True)
