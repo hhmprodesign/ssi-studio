@@ -210,7 +210,7 @@ QX, QY = np.meshgrid((np.arange(0, W // 4 + 1, dtype=np.float32) * 4 - W / 2), (
 
 def fly(img, name, q, a, b, k=1.0, band=(150, 110), sat=1.10, water=0.0, t=0.0, lift=1.0, dep=None, raw=False, src=None):
     """real photo, real parallax: the camera moves from pose a to pose b. pose = (fx, fy, zoom, tx, ty, tz): the point of the photo in the middle, zoom, and how far the camera has gone right / down / forward"""
-    src = _photo(name, 2800) if src is None else src; d = _dep(dep or name); h, w = src.shape[:2]; dh, dw = d.shape; fx, fy, z, tx, ty, tz = (lerp(u, v, q) for u, v in zip(a, b)); s = max(W / w, H / h) * z
+    src = _photo(name, 2800) if src is None else src; d = _dep(dep or name); h, w = src.shape[:2]; dh, dw = d.shape; fx, fy, z, tx, ty, tz = (lerp(u, v, q) for u, v in zip(a, b)); tz = lerp(a[5], b[5], 1 - (1 - q) ** 1.35); s = max(W / w, H / h) * z
     vw, vh = W / s, H / s; cx, cy = min(max(fx * w, vw / 2), w - vw / 2), min(max(fy * h, vh / 2), h - vh / 2); u, v = QX / s, QY / s; x, y = u, v; R = w
     for _ in range(7):                                         # which photo point lands on this screen point?
         g = cv2.remap(d, (x + cx) * dw / w, (y + cy) * dh / h, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); x, y = u * (1 - tz * g) + tx * R * g, v * (1 - tz * g) + ty * R * g
@@ -397,7 +397,7 @@ def ans(img, t, a):
 def place(img, t, a):
     b = beat("place", .50); e = T(("end", "place")) + .4
     def m():
-        scr, cam, lv = mapv(img, t, [(a - .3, INDIA_V), (b - .15, V2(78.6, 15.1, 6.4, 4.4, 80))]); ap(img, cam, lv, fade(t, a)); river(img, scr, PEN, ease(ramp(t, a + .3, b)), C_PEN, 12); x, y = at(scr, *GKT); pin(img, x, y, t, a + .5, RED_, 17); label(img, "GANDIKOTA", x, y - 76, t, a + .6, b - .1, YELLOW, 50 if not WIDE else 44)
+        scr, cam, lv = mapv(img, t, [(a - .45, INDIA_V), (b + .25, V2(78.6, 15.1, 7.2, 4.9, 80))]); ap(img, cam, lv, fade(t, a)); river(img, scr, PEN, ease(ramp(t, a + .3, b)), C_PEN, 12); x, y = at(scr, *GKT); pin(img, x, y, t, a + .5, RED_, 17); label(img, "GANDIKOTA", x, y - 76, t, a + .6, b - .1, YELLOW, 50 if not WIDE else 44)
     shots(img, t, [(a - .3, m), (b - .2, lambda: fly(img, "gorge", ramp(t, b - .3, e), (.62, .5, 1.06, -.05, .0, .0) if WIDE else (.60, .5, 1.08, -.05, .0, .0), (.58, .5, 1.12, .04, -.02, .14), water=.8, t=t))], .5)
     head(img, "Andhra Pradesh ka {y}GANDIKOTA", t, a, b - .05, size=80 if not WIDE else None); head(img, "India ka {y}GRAND CANYON!", t, b, None, size=92 if not WIDE else 104)
 
