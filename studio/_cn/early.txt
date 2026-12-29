@@ -1,0 +1,7 @@
+t_carve 164
+t_high 242
+t_open 234
+t_river 268
+w_high 145
+w_open 243
+w_river 220
