@@ -208,9 +208,9 @@ def _dep(name):
 QX, QY = np.meshgrid((np.arange(0, W // 4 + 1, dtype=np.float32) * 4 - W / 2), (np.arange(0, H // 4 + 1, dtype=np.float32) * 4 - H / 2))
 
 
-def fly(img, name, q, a, b, k=1.0, band=(150, 110), sat=1.10, water=0.0, t=0.0, lift=1.0):
+def fly(img, name, q, a, b, k=1.0, band=(150, 110), sat=1.10, water=0.0, t=0.0, lift=1.0, dep=None, raw=False, src=None):
     """real photo, real parallax: the camera moves from pose a to pose b. pose = (fx, fy, zoom, tx, ty, tz): the point of the photo in the middle, zoom, and how far the camera has gone right / down / forward"""
-    src = _photo(name, 2800); d = _dep(name); h, w = src.shape[:2]; dh, dw = d.shape; fx, fy, z, tx, ty, tz = (lerp(u, v, q) for u, v in zip(a, b)); s = max(W / w, H / h) * z
+    src = _photo(name, 2800) if src is None else src; d = _dep(dep or name); h, w = src.shape[:2]; dh, dw = d.shape; fx, fy, z, tx, ty, tz = (lerp(u, v, q) for u, v in zip(a, b)); s = max(W / w, H / h) * z
     vw, vh = W / s, H / s; cx, cy = min(max(fx * w, vw / 2), w - vw / 2), min(max(fy * h, vh / 2), h - vh / 2); u, v = QX / s, QY / s; x, y = u, v; R = w
     for _ in range(7):                                         # which photo point lands on this screen point?
         g = cv2.remap(d, (x + cx) * dw / w, (y + cy) * dh / h, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); x, y = u * (1 - tz * g) + tx * R * g, v * (1 - tz * g) + ty * R * g
@@ -218,8 +218,20 @@ def fly(img, name, q, a, b, k=1.0, band=(150, 110), sat=1.10, water=0.0, t=0.0, 
     if water: g = cv2.remap(d, x * dw / w, y * dh / h, cv2.INTER_LINEAR); x = x + water * np.sin(y * .05 + t * 2.2) * (g < .5)
     n = (W // 4 * 4 + 4, H // 4 * 4 + 4); mx, my = cv2.resize(x, None, fx=4, fy=4, interpolation=cv2.INTER_LINEAR), cv2.resize(y, None, fx=4, fy=4, interpolation=cv2.INTER_LINEAR)
     M = np.float32([[1, 0, -1.5], [0, 1, -1.5]]); o = cv2.remap(src, mx[:H + 3, :W + 3], my[:H + 3, :W + 3], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT); o = cv2.warpAffine(o, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    if raw: return o
     if lift != 1: o = cv2.LUT(o, np.clip((np.arange(256) / 255.0) ** lift * 255, 0, 255).astype(np.uint8))
     g = cv2.cvtColor(cv2.cvtColor(o, cv2.COLOR_RGB2GRAY), cv2.COLOR_GRAY2RGB); o = cv2.addWeighted(o, sat, g, 1 - sat, 0); paste(img, o, k, band, False)
+
+
+@lru_cache(2)
+def _front(name):
+    m = cv2.imread(os.path.join(A, name + "_front.png"), 0); a = _photo(name, 2800); return np.dstack([a, cv2.resize(m, (a.shape[1], a.shape[0]), interpolation=cv2.INTER_AREA)])
+
+
+def fly2(img, name, q, a, b, k=1.0, band=(150, 110), sat=1.10, water=0.0, t=0.0, lift=1.0):
+    """fly() with the nearest things on their own layer, so nothing stretches when the camera passes them"""
+    o = fly(None, name + "_back", q, a, b, water=water, t=t, raw=True); f = fly(None, name, q, a, b, dep=name + "_frontd", raw=True, src=_front(name)); m = cv2.merge([f[..., 3]] * 3); o = cv2.add(cv2.multiply(o, 255 - m, scale=1 / 255), cv2.multiply(f[..., :3], m, scale=1 / 255))
+    o = cv2.LUT(o, np.clip((np.arange(256) / 255.0) ** lift * 255, 0, 255).astype(np.uint8)); g = cv2.cvtColor(cv2.cvtColor(o, cv2.COLOR_RGB2GRAY), cv2.COLOR_GRAY2RGB); paste(img, cv2.addWeighted(o, sat, g, 1 - sat, 0), k, band, False)
 
 
 RED_, GREEN_, CYAN_ = (255, 58, 48), (60, 205, 120), (70, 215, 255)
@@ -273,7 +285,7 @@ def hook(img, t, a):
     b = beat("hook", .52); e = T(("end", "hook")); u = T("hook2"); c = beat("hook2", .60); end = T(("end", "hook2")) + .4
     # 1 · a drone lifts off behind the rocks and flies out over the canyon
     def one_():
-        q = ramp(t, 0, u + .5); q = lerp(q, ease(q), .35); fly(img, "canyon", q, (.50, .62, 1.12, -.010, -.004, .02) if WIDE else (.52, .5, 1.10, -.02, -.003, .02), (.56, .44, 1.32, .012, -.085, .34) if WIDE else (.60, .5, 1.36, .012, -.080, .36), lift=.86, water=1.2, t=t)
+        q = ramp(t, 0, u + .5); q = lerp(q, ease(q), .35); fly2(img, "canyon", q, (.50, .62, 1.12, -.010, -.004, .02) if WIDE else (.52, .5, 1.10, -.02, -.003, .02), (.56, .44, 1.32, .012, -.085, .34) if WIDE else (.60, .5, 1.36, .012, -.080, .36), lift=.86, water=1.2, t=t)
     def two(): q = ramp(t, u - .2, end); fly(img, "sunrise", q, (.40, .5, 1.22, -.035, .02, -.02) if WIDE else (.50, .5, 1.16, -.040, .01, 0), (.52, .46, 1.08, .030, -.01, .16) if WIDE else (.56, .5, 1.06, .030, -.01, .15), lift=.92, water=1.0, t=t)
     shots(img, t, [(0, one_), (u - .12, two)], .34)
     head(img, "Ye {r}AMERICA{/} nahi hai…", t, -1, b, size=100 if WIDE else 96); usa(img, t, .22, b - .42, b + .02)
@@ -288,4 +300,4 @@ def one(name, fn, src=ILL):
     return scene(N[name], ("color",), [custom(0.0, f)], src)
 
 
-SCENES = sorted([one("hook", hook, "Gandikota, Andhra Pradesh · Photos: Kartik Kumar S, Azim Khan Ronnie (CC BY-SA 4.0)")], key=lambda s: s["line"])
+SCENES = sorted([one("hook", hook, "Photos: Kartik Kumar S, Azim Khan Ronnie (CC BY-SA 4.0)")], key=lambda s: s["line"])
