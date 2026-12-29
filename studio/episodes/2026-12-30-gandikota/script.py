@@ -14,7 +14,8 @@
 #   - SASCI (Special Assistance to States for Capital Investment): Rs 77.91 crore for Gandikota (NewsMeter, 11 Oct 2026).
 _L = [
  # shared / Reel
- ("hook", 'ये अमेरिका नहीं, इंडिया है! यू पी एस सी ने पूछा ये सवाल… क्या आप जानते हैं?'),
+ ("hook", 'ये अमेरिका नहीं… इंडिया है!'),
+ ("hook2", 'यू पी एस सी ने पूछा ये सवाल। क्या आप इसका जवाब जानते हैं?'),
  ("ask", 'इस कैनियन को किस नदी ने बनाया? कावेरी, मंजीरा, पेन्नार, या तुंगभद्रा?'),
  ("clue", 'मंजीरा, गोदावरी में मिलती है। तुंगभद्रा, कृष्णा में, और हम्पी इसी के किनारे है!'),
  ("ans", 'सही जवाब है… पेन्नार!'),
@@ -49,8 +50,8 @@ EXAM_CARD = [
  ('Manjira joins', 'Godavari'), ('Tungabhadra joins', 'Krishna (Hampi on its bank)'),
  ('Cauvery rises at', 'Talakaveri, Brahmagiri range'), ('Rock of the canyon', 'Quartzite, not granite'),
 ]
-_R = "hook ask clue ans place carve name ask_s".split()
-_LONG = "hook ask tease kav manj tung penn ans place dry how carve trap name fort inside money quiz comment answer card back sub".split()
+_R = "hook hook2 ask clue ans place carve name ask_s".split()
+_LONG = "hook hook2 ask tease kav manj tung penn ans place dry how carve trap name fort inside money quiz comment answer card back sub".split()
 _SEC = "tease penn ans carve inside money".split()    # longer breath at the end of a part
 GAPS = {N[k]: (.7 if k in _SEC else .38) for k in N}
 GAPS.update({N["ask"]: 1.2, N["quiz"]: 5.6, N["answer"]: .5, N["card"]: 7.5, N["back"]: .4})
