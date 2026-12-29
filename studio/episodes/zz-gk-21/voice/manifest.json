@@ -1,0 +1,29 @@
+{
+ "engine": "indic-parler-tts",
+ "speaker": "Rani speaks in a dramatic, thrilling and expressive tone, like a storyteller revealing a big secret, at a fast pace with strong emphasis. The recording is very clear and close-up, with no background noise.",
+ "seed": 21,
+ "sr": 44100,
+ "lines": [
+  {
+   "i": 1,
+   "file": "01.wav",
+   "text": "इंडिया का अपना ग्रैंड कैनियन! पर इसे बनाया किसने?",
+   "hash": "2ab344f88bec",
+   "sec": 3.49
+  },
+  {
+   "i": 2,
+   "file": "02.wav",
+   "text": "इंडिया का, अपना ग्रैंड कैनियन! पर, इसे बनाया किसने?",
+   "hash": "934072930fd0",
+   "sec": 3.52
+  },
+  {
+   "i": 3,
+   "file": "03.wav",
+   "text": "इंडिया का अपना ग्रैंड कैनियन!",
+   "hash": "b765b7959390",
+   "sec": 2.22
+  }
+ ]
+}
