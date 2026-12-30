@@ -91,3 +91,18 @@ Subscribe to The Smart Study India for daily GK and current affairs for UPSC, SS
 2:26 Exam question
 2:45 Exam card
 ```
+
+## YouTube: tags
+```
+Mumbai Ahmedabad bullet train, bullet train tunnel, undersea tunnel India, Thane Creek, flamingo sanctuary, tunnel boring machine, NHSRCL, underwater metro Kolkata, Hooghly river metro, bullet train 2027, railway GK, current affairs 2026, UPSC, SSC, RRB
+```
+
+## Pinned answer: Reel and Short
+```
+✅ Answer: B) Hooghly. Kolkata Metro ki train Hooghly nadi ke neeche se chalti hai. Kitne logon ne sahi answer diya? 👏
+```
+
+## Pinned answer: full YouTube video
+```
+✅ Answer: C) Khana. Flamingo jo algae aur shrimp khaate hain, usi se unka rang pink hota hai. Aapka answer sahi tha? 👇
+```

@@ -88,3 +88,18 @@ Subscribe to The Smart Study India for daily GK and current affairs for UPSC, SS
 1:50 Exam question
 2:09 Exam card (screenshot)
 ```
+
+## YouTube: tags
+```
+AI police station, India first AI police station, Panjagutta police station, Hyderabad police AI, Telangana police, Setu kiosk, face recognition police, MARVEL Maharashtra, e-FIR, Zero FIR, BNSS 173, State List police, polity GK, current affairs 2026, UPSC, SSC, RRB
+```
+
+## Pinned answer: Reel and Short
+```
+✅ Answer: B) 3 din. BNSS Section 173 ke hisaab se online FIR (e-FIR) ko 3 din ke andar sign karna hota hai. Kitne logon ne sahi answer diya? 👏
+```
+
+## Pinned answer: full YouTube video
+```
+✅ Answer: B) State List. Police, Samvidhan ki Seventh Schedule mein State List ki Entry 2 mein aati hai. Aapka answer sahi tha? 👇
+```
