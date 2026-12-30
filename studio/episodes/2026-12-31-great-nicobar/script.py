@@ -1,6 +1,7 @@
 # UPSC ne poocha! #2: Great Nicobar (UPSC Prelims 2017: which is geographically closest? Sumatra / Borneo / Java / Sri Lanka → Sumatra). Reel script approved 30 Dec 2026.
 # Reel ends on a NEW question: which channel separates Andaman and Nicobar? A Six · B Eight · C Nine · D Ten Degree → D. Never answered in the Reel or its caption.
 # Voice: parvati_excited at normal speed, clearest of 4 takes per line (speech recognition). "hamara Chennai shehar" and "shipping port" because the bare words came out unclear.
+# "Comment your answer": he picked option 3 = "कमेंट यौर आन्सर!" (30 Dec 2026); use this spelling and clip in later episodes.
 # Facts (30 Dec 2026):
 #   - Distances measured on Natural Earth 10m coastlines, nearest shore to nearest shore of Great Nicobar: Sumatra 200 km, Sri Lanka 1298, Borneo 1780, Java 1950, Indian mainland 1556; Indira Point–Chennai 1642, –Rondo Island 161 (IDSA: 163).
 #   - Many coaching sites print "1,192 km" for Sumatra: wrong. "in chaaron mein se" matters: smaller Nicobar islands are closer.
@@ -16,7 +17,7 @@ _L = [
  ('chen', 'और हमारा चेन्नई शहर? यहां से पूरे सोलह सौ किलोमीटर दूर!'),
  ('ip', 'ग्रेट निकोबार में ही है इंदिरा पॉइंट, इंडिया का सबसे सदर्न पॉइंट।'),
  ('sink', 'दो हज़ार चार के भूकंप में, इंदिरा पॉइंट चार मीटर से ज़्यादा नीचे धंस गया!'),
- ('exam_s', 'एग्ज़ाम क्वेश्चन! अंडमान और निकोबार को, कौन सा चैनल अलग करता है? कमेंट योर आन्सर!'),
+ ('exam_s', 'एग्ज़ाम क्वेश्चन! अंडमान और निकोबार को, कौन सा चैनल अलग करता है? कमेंट यौर आन्सर!'),
  ('tease', 'जवाब सोच लो! अब मैप खोलते हैं, और चारों आइलैंड की दूरी नापते हैं।'),
  ('java', 'सबसे पहले, जावा। लगभग उन्नीस सौ पचास किलोमीटर दूर!'),
  ('born', 'अब बोर्नियो। लगभग अठारह सौ किलोमीटर दूर!'),
@@ -31,7 +32,7 @@ _L = [
  ('port2', 'प्लान है, कि जून दो हज़ार तैंतीस तक पोर्ट शुरू हो जाए।'),
  ('turtle', 'पर इसी बे में, लेदरबैक कछुए अंडे देते हैं। इसलिए इस प्रोजेक्ट पर बहस भी चल रही है।'),
  ('quiz', 'एग्ज़ाम क्वेश्चन! अंडमान और निकोबार को, कौन सा चैनल अलग करता है? सिक्स डिग्री, एट डिग्री, नाइन डिग्री, या टेन डिग्री?'),
- ('comment', 'कमेंट योर आन्सर!'),
+ ('comment', 'कमेंट यौर आन्सर!'),
  ('answer', 'सही जवाब है, टेन डिग्री चैनल!'),
  ('card', 'टेक अ स्क्रीनशॉट, फ़ॉर एग्ज़ाम पॉइंटर्स!'),
  ('back', 'तो बताओ… यूपीएससी का अगला कौन सा सवाल समझना है?'),
