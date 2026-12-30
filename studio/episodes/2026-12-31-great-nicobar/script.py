@@ -44,3 +44,15 @@ LINES = [(k, t) for k, t in _L]
 _R = "hook ask opts sl ans chen ip sink exam_s".split()
 _LONG = "hook ask opts tease java born sl ans chen trap rondo ip sink light six nine bird port cost port2 turtle quiz comment answer card back sub".split()
 CUTS = {"short": [N[k] for k in _R], "long": [N[k] for k in _LONG]}
+EXAM_CARD = [
+ ('Closest to Great Nicobar', 'Sumatra, about 200 km (UPSC 2017)'), ('Nearest Indonesian island', 'Rondo, about 160 km'),
+ ("India's southernmost point", 'Indira Point'), ('After the 2004 earthquake', 'Sank about 4.25 m'),
+ ('Great Nicobar–Sumatra', 'Six Degree Channel'), ('Minicoy: above / below', 'Nine Degree / Eight Degree'),
+ ('Andaman–Nicobar', 'Ten Degree Channel'), ('Galathea Bay port (plan)', 'Rs 1.06 lakh crore, June 2033'),
+]
+GAPS = {N[k]: .38 for k in N}
+GAPS.update({N["hook"]: .15, N["opts"]: 1.0, N["quiz"]: 4.6, N["answer"]: .5, N["card"]: 7.5, N["back"]: .4})
+GAPS_SHORT = {N[k]: .12 for k in _R}      # every clip already ends with ~0.25 s of silence
+GAPS_SHORT[N["hook"]] = .15
+GAPS_SHORT[N["opts"]] = 2.6                            # 3-2-1 countdown
+TAIL_SHORT = 1.5          # no end card: the Reel loops
