@@ -1,0 +1,4 @@
+t_open2 316
+t_south 165
+w_open 392
+w_south 170
