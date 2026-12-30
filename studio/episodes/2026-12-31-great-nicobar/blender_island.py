@@ -79,7 +79,7 @@ def clouds(z0=13.0, z1=24.0, cover=.60):
     f = ma("ADD", ma("MULTIPLY", no(.012, 2, .5, (31, 7, 0), .2), .45), ma("MULTIPLY", no(.055, 7, .62, (3, 11, 5), 1.0), .55)); t = ma("DIVIDE", ma("SUBTRACT", sp.outputs[2], z0), z1 - z0); f = ma("SUBTRACT", f, ma("MULTIPLY", t, .16)); d = ma("MULTIPLY", ma("SUBTRACT", f, cover - .08), 9.0, True); d = ma("MULTIPLY", d, ma("MULTIPLY", t, 9.0, True))
     uv = N.new("ShaderNodeMapping"); uv.inputs["Scale"].default_value = (1 / SX, 1 / SY, 0); uv.inputs["Location"].default_value = (.5, .5, 0); L.new(g.outputs["Position"], uv.inputs[0]); near = img(N, "near.png", False, "CLIP"); L.new(uv.outputs[0], near.inputs[0]); d = ma("MULTIPLY", d, ma("SUBTRACT", 1.0, ma("MULTIPLY", near.outputs[0], ma("SUBTRACT", 1.0, ma("MULTIPLY", ma("SUBTRACT", f, cover + .015), 14.0, True)))))
     em = N.new("ShaderNodeEmission"); em.inputs[0].default_value = (.92, .96, 1, 1); L.new(ma("MULTIPLY", d, .035), em.inputs[1]); ads = N.new("ShaderNodeAddShader")
-    v = N.new("ShaderNodeVolumeScatter"); v.inputs["Color"].default_value = (.98, .985, 1, 1); v.inputs["Anisotropy"].default_value = .35; L.new(ma("MULTIPLY", d, .55), v.inputs["Density"]); L.new(v.outputs[0], ads.inputs[0]); L.new(em.outputs[0], ads.inputs[1]); L.new(ads.outputs[0], out.inputs["Volume"]); o.data.materials.append(m); S.cycles.volume_step_rate = 1.0; S.cycles.volume_max_steps = 160; m.cycles.volume_step_rate = float(os.environ.get("IS_STEP", "1")) if hasattr(m, "cycles") and hasattr(m.cycles, "volume_step_rate") else 1
+    v = N.new("ShaderNodeVolumeScatter"); v.inputs["Color"].default_value = (.98, .985, 1, 1); v.inputs["Anisotropy"].default_value = .35; L.new(ma("MULTIPLY", d, .55), v.inputs["Density"]); L.new(v.outputs[0], ads.inputs[0]); L.new(em.outputs[0], ads.inputs[1]); L.new(ads.outputs[0], out.inputs["Volume"]); o.data.materials.append(m); S.cycles.volume_step_rate = float(os.environ.get("IS_STEP", "1")); S.cycles.volume_max_steps = int(os.environ.get("IS_MAX", "160")); m.cycles.volume_step_rate = float(os.environ.get("IS_STEP", "1")) if hasattr(m, "cycles") and hasattr(m.cycles, "volume_step_rate") else 1
 
 
 SUN = Vector((-.55, -.30, .62)); land(); sea()
@@ -95,7 +95,7 @@ TIP = Vector((*XY(*M["tip"]), 0)); MID = Vector((*XY(*M["mid"]), 0))
 def pose(f):
     q = f / max(LEN - 1, 1)
     if A.shot == "open":                                        # fast and low over the cloud tops, then up: the whole island; slow drift round it
-        k = min(1, f / 88.0); k = 1 - (1 - k) ** 2.2; q = f / 420.0; an = math.radians(-101 + 26 * q); D1, Z1 = (560, 300) if TALL else (400, 235); d = lerp(D1 + 480, D1, k) - 95 * q; z = lerp(40, Z1, k ** 1.25) - 60 * q; t = MID + Vector((0, lerp(60, -22, k), lerp(20, 0, k))); return t + Vector((math.cos(an) * d, math.sin(an) * d, z)), t
+        k = min(1, max(0, f) / 88.0); k = 1 - (1 - k) ** 2.2; q = f / 420.0; an = math.radians(-101 + 26 * q); D1, Z1 = (560, 300) if TALL else (400, 235); d = lerp(D1 + 480, D1, k) - 95 * q; z = lerp(40, Z1, k ** 1.25) - 60 * q; t = MID + Vector((0, lerp(60, -22, k), lerp(20, 0, k))); return t + Vector((math.cos(an) * d, math.sin(an) * d, z)), t
     an = math.radians(lerp(-150, -95, q)); d = lerp(120, 62, ez(q)); return TIP + Vector((math.cos(an) * d, math.sin(an) * d, lerp(46, 24, q))), TIP + Vector((4, lerp(26, 12, q), 0))
 
 
