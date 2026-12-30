@@ -1,5 +1,5 @@
 # Great Nicobar: cloud-free Sentinel-2 colour (median of many days) + Copernicus GLO-30 heights on one 15 m UTM grid
-import json,urllib.request,numpy as np,rasterio,os,cv2
+import json,time,urllib.request,numpy as np,rasterio,os,cv2
 from concurrent.futures import ThreadPoolExecutor
 from rasterio.warp import transform_bounds,reproject,Resampling
 from rasterio.vrt import WarpedVRT
@@ -10,8 +10,10 @@ def rd(u,rs):
     with rasterio.open(u) as d, WarpedVRT(d,crs=CRS,transform=T,width=W,height=H,resampling=rs) as v: return v.read(1)
 F=[]
 for y in range(2018,2027):
-    q={"collections":["sentinel-2-l2a"],"bbox":B,"query":{"eo:cloud_cover":{"lt":45}},"datetime":f"{y}-01-01T00:00:00Z/{y}-12-28T00:00:00Z","limit":200}
-    r=json.load(urllib.request.urlopen(urllib.request.Request("https://earth-search.aws.element84.com/v1/search",data=json.dumps(q).encode(),headers={"Content-Type":"application/json"}),timeout=90)); F+=r["features"]
+    q={"collections":["sentinel-2-l2a"],"bbox":B,"query":{"eo:cloud_cover":{"lt":45}},"datetime":f"{y}-01-01T00:00:00Z/{y}-12-28T00:00:00Z","limit":60,"sortby":[{"field":"properties.eo:cloud_cover","direction":"asc"}]}
+    for k in range(7):
+        try: r=json.load(urllib.request.urlopen(urllib.request.Request("https://earth-search.aws.element84.com/v1/search",data=json.dumps(q).encode(),headers={"Content-Type":"application/json"}),timeout=90)); F+=r["features"]; break
+        except Exception as e: print(y,e,flush=True); time.sleep(8*(k+1))
 F.sort(key=lambda f:f["properties"]["eo:cloud_cover"]); print(len(F),"scenes",[(f["id"],round(f["properties"]["eo:cloud_cover"])) for f in F[:8]],flush=True); F=F[:46]
 def one(f):
     try:
