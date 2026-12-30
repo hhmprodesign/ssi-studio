@@ -36,8 +36,10 @@ C={"riv2":["Tungabhadra River","Nizam Sagar Dam","Manjira River","Hampi"],"gand"
 VQ=["Hyderabad traffic","Hyderabad Charminar","Hyderabad street","Charminar","CCTV footage","surveillance camera","Detroit downtown","Detroit police","crowd India","crowd walking street","people walking time lapse","police lights","police car Detroit","Hyderabad drone","India street walking","Hyderabad metro"]
 Q["nico"]=["Great Nicobar","Indira Point","Indira Point lighthouse","Campbell Bay Nicobar","Galathea Bay","Galathea river Nicobar","Great Nicobar satellite","Nicobar beach","Nicobar megapode","leatherback turtle nesting","Nicobar islands aerial","Nicobar rainforest"]
 Q["suma"]=["Pulau Rondo Indonesia","Sabang Pulau Weh","Banda Aceh coast aerial","Sumatra satellite Aceh","container ship aerial sea","Malacca Strait ships","Great Nicobar tsunami 2004","robber crab coconut crab","Sentinel-2 Nicobar","ISS photo Nicobar","Kilometre Zero Indonesia Sabang"]
+Q["n2"]=["leatherback turtle","leatherback sea turtle beach","Dermochelys coriacea nesting","leatherback hatchling","container ship aerial","container ship ocean","container port cranes aerial","Vizhinjam port","container terminal India","Marina Beach Chennai aerial","Sentinel satellite Great Nicobar"]
 Q["camel"]=["Kharai camel","Kharai camel swimming","camel swimming Kutch","camel mangrove Kutch","Kutch camel herder","Kutch mangrove"]
 C["nico"]=["Great Nicobar Island","Indira Point","Galathea National Park","Campbell Bay","Great Nicobar Biosphere Reserve","Nicobar Islands"]; C["suma"]=["Rondo Island","Pulau Weh","Container ships at sea","Birgus latro"]; C["camel"]=["Kharai camel","Camels in Kutch"]
+C["n2"]=["Dermochelys coriacea","Vizhinjam International Seaport"]
 def cat(name,depth=1):
     d=get({"action":"query","list":"categorymembers","cmtitle":"Category:"+name,"cmtype":"file|subcat","cmlimit":200}); time.sleep(1.5); out=[]; subs=[]
     for m in d.get("query",{}).get("categorymembers",[]): (subs if m["title"].startswith("Category:") else out).append(m["title"])
