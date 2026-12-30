@@ -86,3 +86,13 @@ Subscribe to The Smart Study India for daily GK and current affairs for UPSC, SS
 1:47 Exam question
 2:06 Exam card (screenshot)
 ```
+
+## YouTube: tags
+```
+Gandikota, Gandikota canyon, Grand Canyon of India, Pennar river, UPSC previous year question, UPSC Prelims 2022, Andhra Pradesh, Nandi Hills, Manjira river, Tungabhadra river, Indian rivers, geography GK, static GK, UPSC, SSC, RRB
+```
+
+## Pinned answer: Reel and Short (same question in the full video)
+```
+✅ Answer: A) Nandi Hills, Karnataka. Pennar nadi yahin se nikalkar Bay of Bengal tak jaati hai. Kitne logon ne sahi answer diya? 👏
+```
