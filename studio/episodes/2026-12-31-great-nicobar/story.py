@@ -287,7 +287,7 @@ def vid(img, shot, t, t0, band=(150, 110)):
     f = min(max(1 + int(round(t * 30)) - int(round(t0 * 30)), 1), _vn(shot)); a = cv2.imread(os.path.join(CACHE, V3 + "_" + shot, "%04d.jpg" % f))[..., ::-1]; paste(img, cv2.LUT(a, LIFT3), 1.0, band, False)
 
 
-LIFT3 = np.clip(((lambda x: x + .10 * np.sin(2 * np.pi * (x - .5)) * .9)(np.arange(256) / 255.0)) ** .92 * 262, 0, 255).astype(np.uint8)
+LIFT3 = np.clip(((lambda x: np.maximum(x + .10 * np.sin(2 * np.pi * (x - .5)) * .9, 0))(np.arange(256) / 255.0)) ** .92 * 262, 0, 255).astype(np.uint8)
 
 
 def hook(img, t, a):
@@ -409,7 +409,7 @@ def sink(img, t, a):
     pp = tuple(lerp(u, v, k) for u, v in zip(p, q)); pp = (pp[0] + sh * math.sin(t * 46), pp[1] - d + sh * math.cos(t * 39)) + pp[2:]; fly(img, "light2", 0, pp, pp, water=1.2, t=t); head(img, "2004 ka {r}BHOOKAMP", t, a, b, size=100 if WIDE else 92); head(img, "Indira Point", t, b, None, size=76 if WIDE else 84, y=110 if WIDE else 300); head(img, "neeche {r}DHANS GAYA!", t, c, None, size=100 if WIDE else 92, y=226 if WIDE else 425)
     x, y = (1420, 520) if WIDE else (850, 800); w = ease(ramp(t, c, c + .9))
     if w > 0: stroke(img, [(x, y), (x, y + 230 * w)], RED_, 18); stroke(img, [(x - 44, y + 230 * w - 48), (x, y + 230 * w), (x + 44, y + 230 * w - 48)], RED_, 18)
-    label(img, "4.25 metre", x, y - 56, t, c + .1, None, YELLOW, 54)
+    label(img, "4.25 metre", x, y - 56, t, c + .1, None, YELLOW, 54 if WIDE else 46)
 
 
 @lru_cache(2)
@@ -500,11 +500,11 @@ def quiz_bg(img, t, a):
     if t > r + .1: o = img.copy(); ten(o, t, r); img.paste(Image.blend(img.convert("RGB"), o.convert("RGB"), smooth(ramp(t, r + .1, r + 1.0))))
 
 
-def ten(img, t, r): v = V2(97.0, 9.9, 11.5, 9, 82); scr, cam, lv = mapv(img, t, [(r - .5, v), (r + 9, v)]); place_(img, scr, (92.8, 11.6), "ANDAMAN", t, r + .3, None, -190, 0); place_(img, scr, (93.3, 8.0), "NICOBAR", t, r + .4, None, -190, 0); deg(img, scr, 10.0, 88.0, 97.6, t, r + .4, "TEN DEGREE", HOT, 95.0)
+def ten(img, t, r): v = V2(97.0, 9.9, 11.5, 9, 82); scr, cam, lv = mapv(img, t, [(r - .5, v), (r + 9, v)]); place_(img, scr, (92.8, 11.6), "ANDAMAN", t, r + .3, None, -165, 0); place_(img, scr, (93.3, 8.0), "NICOBAR", t, r + .4, None, -190, 0); deg(img, scr, 10.0, 88.0, 97.6, t, r + .4, "TEN DEGREE", HOT, 95.0)
 
 
 def card(img, t, a):
-    fly(img, "atoll", ramp(t, a - .3, T("back") + .3), (.60, .5, 1.14, -.02, .0, .0), (.62, .5, 1.12, .02, .0, .04), lift=1.1, water=1.0, t=t, band=(200, 200)); n = min(len(EXAM_CARD), 1 + int(max(0, t - a - .1) / .18)); tput(img, exam_card(n), CX, H / 2 + 20, smooth(ramp(t, a + .1, a + .9)), 1, "examcard"); sub(img, "Take a screenshot, for exam pointers!", t, T(("end", "card")) + .2, y=1008, bg=YELLOW, size=32)
+    fly(img, "atoll", ramp(t, a - .3, T("back") + .3), (.60, .5, 1.14, -.02, .0, .0), (.62, .5, 1.12, .02, .0, .04), lift=1.1, water=1.0, t=t, band=(200, 200)); n = min(len(EXAM_CARD), 1 + int(max(0, t - a - .1) / .18)); tput(img, exam_card(n), CX, H / 2 - 28, smooth(ramp(t, a + .1, a + .9)), .90, "examcard"); sub(img, "Take a screenshot, for exam pointers!", t, T(("end", "card")) + .2, y=1008, bg=YELLOW, size=32)
 
 
 def back(img, t, a): b = beat("back", .30); vid(img, "open", t, a - .5 - 6.0); head(img, "Toh batao…", t, a, b); head(img, "Agla kaunsa {y}UPSC{/} sawaal?", t, b); sub(img, "UPSC ne poocha! #2", t, b + .3)
