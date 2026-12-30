@@ -396,9 +396,20 @@ def chen(img, t, a):
     b, e = beat("chen", .45), T(("end", "chen")) + .4; scr, cam, lv = mapv(img, t, [(a - .4, V_SU), (a - .1, V_SU), (a + 1.3, V_CH), (e, V_CH)]); here(img, scr, t, a, None, -210 if WIDE else -150, 62 if WIDE else 74); place_(img, scr, CHN, "CHENNAI", t, a + 1.0, None, 30, -66, ORANGE, NAVY, 42); dist(img, scr, GN, SUM, t, a - 2, 200, GREEN_, dx=130 if WIDE else 30, dy=14 if WIDE else 130, size=42); dist(img, scr, GN, CHN, t, b, 1600, dx=60, dy=-60); head(img, "Aur hamara {y}CHENNAI?", t, a, b); head(img, "Poore {y}1,600 KM{/} door!", t, b, None, size=100 if WIDE else 88)
 
 
+def south_xy(t, t0, pt):
+    """where a grid point (px, py) of the island picture stands on screen in the south shot (same camera path as blender_island.py)"""
+    g = lambda px, py: np.array([(px / 3395 - .5) * 509.25, (.5 - py / 4870) * 730.5, 0.0]); n = _vn("south"); f = min(max(int(round(t * 30)) - int(round(t0 * 30)), 0), n - 1); q = f / (n - 1); e = q * q * (3 - 2 * q); tip = g(1975.4, 4156.0); an = math.radians(lerp(-150, -95, q)); d = lerp(120, 62, e)
+    c = tip + [math.cos(an) * d, math.sin(an) * d, lerp(46, 24, q)]; l = tip + [4, lerp(26, 12, q), 0]; z = l - c; z /= np.linalg.norm(z); r = np.cross(z, [0, 0, 1.0]); r /= np.linalg.norm(r); u = np.cross(r, z); v = g(*pt) - c; k = H * (25 if WIDE else 26) / 24 / v.dot(z); return W / 2 + v.dot(r) * k, H / 2 - v.dot(u) * k
+
+
+INDIRA, GALA = (1975.4, 4156.0), (2200, 3850)
+
+
 def ip(img, t, a):
     b, e = beat("ip", .50), T(("end", "ip")) + .4
-    shots(img, t, [(a - .4, lambda: vid(img, "south", t, a - .5)), (b + .35, lambda: fly(img, "light", ramp(t, b + .2, e), *LP[0], water=1.0, t=t))], .5); head(img, "{y}INDIRA POINT", t, a + .5, b, size=120 if WIDE else 112); head(img, "India ka sabse", t, b, None, size=76 if WIDE else 84, y=110 if WIDE else 300); head(img, "{y}SOUTHERN{/} point!", t, b + .15, None, size=104 if WIDE else 104, y=226 if WIDE else 425)
+    shots(img, t, [(a - .4, lambda: vid(img, "south", t, a - .5)), (b + .35, lambda: fly(img, "light", ramp(t, b + .2, e), *LP[0], water=1.0, t=t))], .5); x, y = south_xy(t, a - .5, INDIRA)
+    if t < b + .5: pin(img, x, y, t, a + .5, RED_, 16) if t < b + .35 else None; label(img, "INDIRA POINT", x + (30 if WIDE else -60), y + 74, t, a + .6, b + .3, RED_, 40, WHITE)
+    head(img, "{y}INDIRA POINT", t, a + .5, b, size=120 if WIDE else 112); head(img, "India ka sabse", t, b, None, size=76 if WIDE else 84, y=110 if WIDE else 300); head(img, "{y}SOUTHERN{/} point!", t, b + .15, None, size=104 if WIDE else 104, y=226 if WIDE else 425)
 
 
 LP = (((.50, .56, 1.35, -.02, .0, .0), (.50, .56, 1.45, .02, .0, .10)), ((.42, .57, 1.40, .02, .0, .0), (.42, .58, 1.55, -.02, .0, .10))) if WIDE else (((.50, .60, 1.35, -.02, .0, .0), (.50, .62, 1.45, .02, .0, .10)), ((.45, .59, 1.40, .02, .0, .0), (.455, .59, 1.52, -.01, .0, .10)))
@@ -480,7 +491,10 @@ def bird(img, t, a):
     head(img, "Yahan ek {y}ANOKHA{/} pakshi hai", t, a, b); head(img, "{y}NICOBAR MEGAPODE", t, b, c); head(img, "Andon par {r}BAITHTA NAHI!", t, c, d); head(img, "{y}MITTI{/} mein daba deta hai!", t, d)
 
 
-def port(img, t, a): b, c = beat("port", .24), beat("port", .56); e = T(("end", "port")) + .4; shots(img, t, [(a - .4, lambda: vid(img, "south", t, a - .5)), (c + .3, lambda: fly(img, "ship", ramp(t, c + .1, e), (.45, .45, 1.08, .03, .0, .0), (.50, .45, 1.12, -.03, .0, .08)))], .6); head(img, "{y}CURRENT AFFAIRS", t, a, b); head(img, "{y}GALATHEA BAY", t, b, c, size=120); head(img, "Bada {y}SHIPPING PORT{/} ka plan", t, c); label(img, "Udaharan: Vizhinjam port, Kerala", CX, 930, t, c + .9, None, WHITE, 38)
+def port(img, t, a):
+    b, c = beat("port", .24), beat("port", .56); e = T(("end", "port")) + .4; shots(img, t, [(a - .4, lambda: vid(img, "south", t, a - .5)), (c + .3, lambda: fly(img, "ship", ramp(t, c + .1, e), (.45, .45, 1.08, .03, .0, .0), (.50, .45, 1.12, -.03, .0, .08)))], .6); x, y = south_xy(t, a - .5, GALA)
+    if t < c + .5: pin(img, x, y, t, b, ORANGE, 16) if t < c + .3 else None; label(img, "GALATHEA BAY", x + 150, y + 74, t, b + .1, c + .25, ORANGE, 40)
+    head(img, "{y}CURRENT AFFAIRS", t, a, b); head(img, "{y}GALATHEA BAY", t, b, c, size=120); head(img, "Bada {y}SHIPPING PORT{/} ka plan", t, c); label(img, "Udaharan: Vizhinjam port, Kerala", CX, 930, t, c + .9, None, WHITE, 38)
 
 
 def cost(img, t, a): b = beat("cost", .36); e = T(("end", "cost")) + .4; fly(img, "ship2", ramp(t, a - .3, e), (.45, .5, 1.08, -.03, .0, .0), (.55, .5, 1.12, .03, .0, .08)); head(img, "Aur iska {y}KHARCHA?", t, a, b); head(img, "{y}₹1.06 LAKH CRORE+", t, b, None, size=130); sub(img, "Naya estimate, Parliament mein bataya (Dec 2026)", t, b + .3)
@@ -500,7 +514,7 @@ def quiz_bg(img, t, a):
     if t > r + .1: o = img.copy(); ten(o, t, r); img.paste(Image.blend(img.convert("RGB"), o.convert("RGB"), smooth(ramp(t, r + .1, r + 1.0))))
 
 
-def ten(img, t, r): v = V2(97.0, 9.9, 11.5, 9, 82); scr, cam, lv = mapv(img, t, [(r - .5, v), (r + 9, v)]); place_(img, scr, (92.8, 11.6), "ANDAMAN", t, r + .3, None, -165, 0); place_(img, scr, (93.3, 8.0), "NICOBAR", t, r + .4, None, -190, 0); deg(img, scr, 10.0, 88.0, 97.6, t, r + .4, "TEN DEGREE", HOT, 95.0)
+def ten(img, t, r): v = V2(97.0, 9.9, 11.5, 9, 82); scr, cam, lv = mapv(img, t, [(r - .5, v), (r + 9, v)]); place_(img, scr, (92.8, 11.6), "ANDAMAN", t, r + .3, None, -150, 0); place_(img, scr, (93.3, 8.0), "NICOBAR", t, r + .4, None, -190, 0); deg(img, scr, 10.0, 88.0, 97.6, t, r + .4, "TEN DEGREE", HOT, 95.0)
 
 
 def card(img, t, a):
