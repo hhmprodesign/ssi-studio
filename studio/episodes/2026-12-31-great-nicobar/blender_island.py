@@ -26,7 +26,7 @@ def LINEAR(idb):
         for k in c.keyframe_points: k.interpolation = "LINEAR"
 
 
-HAZE = (.50, .66, .84)
+HAZE = (.54, .70, .87)
 def haze(m, d0=250, d1=3200, top=.75, pw=.9):
     N, L = m.node_tree.nodes, m.node_tree.links; out = next(n for n in N if n.type == "OUTPUT_MATERIAL"); s = out.inputs[0].links[0].from_socket; cd = N.new("ShaderNodeCameraData"); mr = N.new("ShaderNodeMapRange"); mr.inputs["From Min"].default_value = d0; mr.inputs["From Max"].default_value = d1; L.new(cd.outputs["View Distance"], mr.inputs[0]); p = link(N, "ShaderNodeMath", operation="POWER"); L.new(mr.outputs[0], p.inputs[0]); p.inputs[1].default_value = pw; a = link(N, "ShaderNodeMath", operation="MULTIPLY"); L.new(p.outputs[0], a.inputs[0]); a.inputs[1].default_value = top; lp = N.new("ShaderNodeLightPath"); b = link(N, "ShaderNodeMath", operation="MULTIPLY"); L.new(a.outputs[0], b.inputs[0]); L.new(lp.outputs["Is Camera Ray"], b.inputs[1]); e = N.new("ShaderNodeEmission"); e.inputs[0].default_value = (*HAZE, 1); e.inputs[1].default_value = .85; x = N.new("ShaderNodeMixShader"); L.new(b.outputs[0], x.inputs[0]); L.new(s, x.inputs[1]); L.new(e.outputs[0], x.inputs[2]); L.new(x.outputs[0], out.inputs[0])
 
@@ -67,7 +67,7 @@ def sea():
     LINEAR(m.node_tree); bp = N.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = .30; bp.inputs["Distance"].default_value = .22; L.new(h, bp.inputs["Height"]); L.new(bp.outputs[0], B.inputs["Normal"]); me.materials.append(m); haze(m, 300, 6000, .92, .7)
 
 
-def clouds(z0=13.0, z1=24.0, cover=.565):
+def clouds(z0=13.0, z1=24.0, cover=.60):
     """trade-wind cumulus: one flat volume box; density from noise, flat bottoms, puffy tops"""
     bpy.ops.mesh.primitive_cube_add(size=1); o = bpy.context.object; o.scale = (2400, 2400, z1 - z0); o.location = (0, 300, (z0 + z1) / 2); m = bpy.data.materials.new("cloud"); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.remove(N["Principled BSDF"]); out = N["Material Output"]; g = N.new("ShaderNodeNewGeometry"); sp = N.new("ShaderNodeSeparateXYZ"); L.new(g.outputs["Position"], sp.inputs[0])
     def no(scale, det, rough, off, zs=1.0):
@@ -77,26 +77,29 @@ def clouds(z0=13.0, z1=24.0, cover=.565):
         for i, v in enumerate((a, b)): L.new(v, x.inputs[i]) if hasattr(v, "links") else setattr(x.inputs[i], "default_value", v)
         return x.outputs[0]
     f = ma("ADD", ma("MULTIPLY", no(.012, 2, .5, (31, 7, 0), .2), .45), ma("MULTIPLY", no(.055, 7, .62, (3, 11, 5), 1.0), .55)); t = ma("DIVIDE", ma("SUBTRACT", sp.outputs[2], z0), z1 - z0); f = ma("SUBTRACT", f, ma("MULTIPLY", t, .16)); d = ma("MULTIPLY", ma("SUBTRACT", f, cover - .08), 9.0, True); d = ma("MULTIPLY", d, ma("MULTIPLY", t, 9.0, True))
-    v = N.new("ShaderNodeVolumeScatter"); v.inputs["Color"].default_value = (.98, .985, 1, 1); v.inputs["Anisotropy"].default_value = .35; L.new(ma("MULTIPLY", d, .85), v.inputs["Density"]); L.new(v.outputs[0], out.inputs["Volume"]); o.data.materials.append(m); S.cycles.volume_step_rate = 1.0; S.cycles.volume_max_steps = 160; m.cycles.volume_step_rate = float(os.environ.get("IS_STEP", "1")) if hasattr(m, "cycles") and hasattr(m.cycles, "volume_step_rate") else 1
+    uv = N.new("ShaderNodeMapping"); uv.inputs["Scale"].default_value = (1 / SX, 1 / SY, 0); uv.inputs["Location"].default_value = (.5, .5, 0); L.new(g.outputs["Position"], uv.inputs[0]); near = img(N, "near.png", False, "CLIP"); L.new(uv.outputs[0], near.inputs[0]); d = ma("MULTIPLY", d, ma("SUBTRACT", 1.0, ma("MULTIPLY", near.outputs[0], ma("SUBTRACT", 1.0, ma("MULTIPLY", ma("SUBTRACT", f, cover + .015), 14.0, True)))))
+    em = N.new("ShaderNodeEmission"); em.inputs[0].default_value = (.92, .96, 1, 1); L.new(ma("MULTIPLY", d, .035), em.inputs[1]); ads = N.new("ShaderNodeAddShader")
+    v = N.new("ShaderNodeVolumeScatter"); v.inputs["Color"].default_value = (.98, .985, 1, 1); v.inputs["Anisotropy"].default_value = .35; L.new(ma("MULTIPLY", d, .55), v.inputs["Density"]); L.new(v.outputs[0], ads.inputs[0]); L.new(em.outputs[0], ads.inputs[1]); L.new(ads.outputs[0], out.inputs["Volume"]); o.data.materials.append(m); S.cycles.volume_step_rate = 1.0; S.cycles.volume_max_steps = 160; m.cycles.volume_step_rate = float(os.environ.get("IS_STEP", "1")) if hasattr(m, "cycles") and hasattr(m.cycles, "volume_step_rate") else 1
 
 
 SUN = Vector((-.55, -.30, .62)); land(); sea()
-if not A.noclouds: clouds(cover=float(os.environ.get("IS_COVER", ".565")))
+if not A.noclouds: clouds(cover=float(os.environ.get("IS_COVER", ".60")))
 if A.plain:
     w = bpy.data.worlds.new("w"); S.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.45, .65, .95, 1); sl = bpy.data.lights.new("s", "SUN"); sl.energy = 4; sl.angle = .01; so = bpy.data.objects.new("s", sl); S.collection.objects.link(so); so.rotation_euler = (-SUN).to_track_quat("-Z", "Y").to_euler()
-else: RK.HDRI = os.environ.get("IS_SKY", "kloofendal_48d_partly_cloudy_puresky"); so = RK.hdri_world(.9, math.radians(float(os.environ.get("IS_ROT", "0"))), tuple(SUN), 4.4); so.data.color = (1, .94, .84)
+else: RK.HDRI = os.environ.get("IS_SKY", "kloofendal_48d_partly_cloudy_puresky"); so = RK.hdri_world(.9, math.radians(float(os.environ.get("IS_ROT", "0"))), tuple(SUN), 5.4); so.data.color = (1, .94, .84)
+wt = S.world.node_tree; WN, WL = wt.nodes, wt.links; wo = next(n for n in WN if n.type == "OUTPUT_WORLD"); old = wo.inputs[0].links[0].from_socket; tc = WN.new("ShaderNodeTexCoord"); sx = WN.new("ShaderNodeSeparateXYZ"); WL.new(tc.outputs["Generated"], sx.inputs[0]); cr = WN.new("ShaderNodeValToRGB"); E = cr.color_ramp.elements; E[0].position = 0; E[0].color = (.56, .71, .87, 1); E[1].position = .35; E[1].color = (.07, .22, .56, 1); WL.new(sx.outputs[2], cr.inputs[0]); bg = WN.new("ShaderNodeBackground"); bg.inputs[1].default_value = .9; WL.new(cr.outputs[0], bg.inputs[0]); lp = WN.new("ShaderNodeLightPath"); mx = WN.new("ShaderNodeMixShader"); WL.new(lp.outputs["Is Camera Ray"], mx.inputs[0]); WL.new(old, mx.inputs[1]); WL.new(bg.outputs[0], mx.inputs[2]); WL.new(mx.outputs[0], wo.inputs[0])
 cam = bpy.data.cameras.new("c"); C = bpy.data.objects.new("c", cam); S.collection.objects.link(C); S.camera = C; cam.sensor_fit = "VERTICAL"; cam.sensor_height = 24; cam.lens = 26 if TALL else 25; cam.clip_start = .5; cam.clip_end = 12000
 TIP = Vector((*XY(*M["tip"]), 0)); MID = Vector((*XY(*M["mid"]), 0))
 
 
 def pose(f):
     q = f / max(LEN - 1, 1)
-    if A.shot == "open":                                        # over the sea from the south, down past the clouds, round the island
-        an = math.radians(lerp(-118, -62, .75 * q + .25 * ez(q))); d = lerp(520, 400, q) if TALL else lerp(400, 300, q); z = lerp(235, 175, q); t = MID + Vector((0, lerp(-70, -40, q), 0)); return t + Vector((math.cos(an) * d, math.sin(an) * d, z)), t
+    if A.shot == "open":                                        # fast and low over the cloud tops, then up: the whole island; slow drift round it
+        k = min(1, f / 88.0); k = 1 - (1 - k) ** 2.2; q = f / 420.0; an = math.radians(-101 + 26 * q); D1, Z1 = (560, 300) if TALL else (400, 235); d = lerp(D1 + 480, D1, k) - 95 * q; z = lerp(40, Z1, k ** 1.25) - 60 * q; t = MID + Vector((0, lerp(60, -22, k), lerp(20, 0, k))); return t + Vector((math.cos(an) * d, math.sin(an) * d, z)), t
     an = math.radians(lerp(-150, -95, q)); d = lerp(120, 62, ez(q)); return TIP + Vector((math.cos(an) * d, math.sin(an) * d, lerp(46, 24, q))), TIP + Vector((4, lerp(26, 12, q), 0))
 
 
-S.render.engine = "CYCLES"; Y = S.cycles; Y.samples = A.samples; Y.use_denoising = True; Y.max_bounces = 6; Y.volume_bounces = 3; Y.use_adaptive_sampling = True; Y.adaptive_threshold = .04; S.render.use_persistent_data = True
+S.render.engine = "CYCLES"; Y = S.cycles; Y.samples = A.samples; Y.use_denoising = True; Y.max_bounces = 6; Y.volume_bounces = 5; Y.use_adaptive_sampling = True; Y.adaptive_threshold = .04; S.render.use_persistent_data = True
 S.render.resolution_x, S.render.resolution_y = (1080, 1920) if TALL else (1920, 1080); S.render.resolution_percentage = A.pct; S.view_settings.view_transform = "AgX"; S.view_settings.look = "AgX - Medium High Contrast"; S.view_settings.exposure = float(os.environ.get("IS_EXP", "0.3")); S.render.image_settings.file_format = "JPEG"; S.render.image_settings.quality = 96
 F = [int(x) for x in A.frames.split(",")] if A.frames else list(range(LEN))[int(A.part.split("/")[0])::int(A.part.split("/")[1])]
 os.makedirs(A.out, exist_ok=True); C.rotation_mode = "QUATERNION"; pq = None
