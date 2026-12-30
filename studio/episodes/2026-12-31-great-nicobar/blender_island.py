@@ -95,7 +95,7 @@ TIP = Vector((*XY(*M["tip"]), 0)); MID = Vector((*XY(*M["mid"]), 0))
 def pose(f):
     q = f / max(LEN - 1, 1)
     if A.shot == "open":                                        # fast and low over the cloud tops, then up: the whole island; slow drift round it
-        k = min(1, max(0, f) / 88.0); k = 1 - (1 - k) ** 2.2; q = f / 420.0; an = math.radians(-101 + 26 * q); D1, Z1 = (560, 300) if TALL else (400, 235); d = lerp(D1 + 480, D1, k) - 95 * q; z = lerp(40, Z1, k ** 1.25) - 60 * q; t = MID + Vector((0, lerp(60, -22, k), lerp(20, 0, k))); return t + Vector((math.cos(an) * d, math.sin(an) * d, z)), t
+        k = min(1, max(0, f) / 88.0); k = 1 - (1 - k) ** 2.2; q = f / 420.0; an = math.radians(-101 + 26 * q); D1, Z1 = (560, 300) if TALL else (455, 290); d = lerp(D1 + 480, D1, k) - (95 if TALL else 30) * q; z = lerp(40, Z1, k ** 1.25) - 60 * q; t = MID + Vector((0, lerp(60, -22 if TALL else -34, k), lerp(20, 0, k))); return t + Vector((math.cos(an) * d, math.sin(an) * d, z)), t
     an = math.radians(lerp(-150, -95, q)); d = lerp(120, 62, ez(q)); return TIP + Vector((math.cos(an) * d, math.sin(an) * d, lerp(46, 24, q))), TIP + Vector((4, lerp(26, 12, q), 0))
 
 
