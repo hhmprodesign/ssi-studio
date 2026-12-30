@@ -3,15 +3,15 @@ import numpy as np, soundfile as sf
 mode = sys.argv[1]
 EX = "Rani speaks in a dramatic, thrilling and expressive tone, like a storyteller revealing a big secret, at a fast pace with strong emphasis. The recording is very clear and close-up, with no background noise."
 T = {
- "chenA": "और चेन्नै? यहां से पूरे सोलह सौ किलोमीटर दूर!",
- "chenB": "और हमारा चेन्नई शहर? यहां से पूरे सोलह सौ किलोमीटर दूर!",
- "chenC": "और यहां से चेन्नई? पूरे सोलह सौ किलोमीटर दूर!",
- "chenD": "पर चेन्नई, यहां से पूरे सोलह सौ किलोमीटर दूर है!",
- "portA": "करंट अफ़ेयर्स! यहीं गलाथिया बे में, एक बड़ा शिपिंग पोर्ट बनाने का प्लान है।",
- "portB": "करंट अफ़ेयर्स! यहीं गलाथिया बे में, एक बहुत बड़ा पोर्ट बनेगा।",
- "costA": "इसका नया ख़र्च, एक लाख छह हज़ार करोड़ रुपए से ज़्यादा है!",
- "costB": "और इसका ख़र्चा? एक लाख छह हज़ार करोड़ रुपए से भी ज़्यादा!",
- "bird2": "ये अंडों पर बैठता नहीं! उन्हें मिट्टी के ढेर में, दबा देता है!",
+ "yaA": "कमेंट योर आन्सर!",
+ "yaB": "Comment your answer!",
+ "yaC": "कॉमेंट युअर आन्सर!",
+ "yaD": "कमेंट यॉर आंसर!",
+ "yaE": "कमेंट यौर आन्सर!",
+ "yaF": "जल्दी से, कमेंट योर आन्सर!",
+ "yaG": "अपना आन्सर, कमेंट में बताओ!",
+ "yaH": "कमेंट करके बताओ, सही आन्सर क्या है?",
+ "exq": "एग्ज़ाम क्वेश्चन! अंडमान और निकोबार को, कौन सा चैनल अलग करता है?",
 }
 if mode == "make":
     k, n = map(int, sys.argv[2].split("/")); import torch
