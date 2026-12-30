@@ -1,0 +1,23 @@
+name: Voice takes once
+on: { push: { branches: ["studio-heauv-voice"], paths: ["studio/_vt/run.py"] } }
+permissions: { contents: write }
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy: { fail-fast: false, matrix: { k: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: studio/_vt }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - uses: actions/cache/restore@v4
+        with: { path: ~/.cache/huggingface, key: parler-model-v2 }
+      - run: |
+          pip install -q "torch==2.15.0" "torchaudio==2.11.1" --index-url https://download.pytorch.org/whl/cpu
+          pip install -q git+https://github.com/huggingface/parler-tts.git soundfile; pip install -q -U "protobuf>=5" sentencepiece
+      - env: { HF_TOKEN: "${{ secrets.HF_TOKEN }}" }
+        run: python studio/_vt/run.py make ${{ matrix.k }}/18
+      - run: |
+          python -m venv /tmp/v; /tmp/v/bin/pip install -q faster-whisper soundfile numpy scipy requests; mkdir -p studio/_vt/made; /tmp/v/bin/python studio/_vt/run.py hear studio/_vt/made/${{ matrix.k }}.json; cp made/*.wav studio/_vt/made/
+          git config user.name bot; git config user.email bot@users.noreply.github.com; git add -f --sparse studio/_vt/made; git commit -qm "takes ${{ matrix.k }} [skip ci]"; for i in $(seq 25); do git pull -q --rebase && git push -q && break; sleep $((RANDOM % 12 + 2)); done
