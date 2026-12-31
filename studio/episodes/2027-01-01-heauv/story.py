@@ -290,7 +290,48 @@ def vid(img, shot, t, t0, band=(150, 110)):
 LIFT3 = np.clip(((lambda x: np.maximum(x + .10 * np.sin(2 * np.pi * (x - .5)) * .9, 0))(np.arange(256) / 255.0)) ** .92 * 262, 0, 255).astype(np.uint8)
 
 
-def at(name, sec): return T(name) + sec                    # a spoken word: seconds after the line starts
+@lru_cache(12)
+def _bgd(name):
+    a = _photo(name, 2400); s = max(W / a.shape[1], H / a.shape[0]) * 1.1 / 8; a = cv2.resize(a, None, fx=s, fy=s, interpolation=cv2.INTER_AREA); a = cv2.GaussianBlur(a, (0, 0), 7); y, x = (a.shape[0] - H // 8) // 2, (a.shape[1] - W // 8) // 2; return cv2.convertScaleAbs(cv2.resize(a[y:y + H // 8, x:x + W // 8], (W, H), interpolation=cv2.INTER_CUBIC), alpha=.62)
+
+
+def place_pic(img, a, bg, s, cx, cy, X, Y, feather=150):
+    """picture `a` at scale s with its point (cx, cy) at (X, Y); top and bottom melt into the blurred copy"""
+    h, w = a.shape[:2]; M = np.float32([[s, 0, X - cx * w * s], [0, s, Y - cy * h * s]]); o = cv2.warpAffine(a, M, (W, H), flags=cv2.INTER_AREA if s < .8 else cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); y0, y1 = M[1, 2], M[1, 2] + h * s; yy = np.arange(H, dtype=np.float32); k = np.clip((yy - y0) / feather, 0, 1) * np.clip((y1 - yy) / feather, 0, 1); k = k * k * (3 - 2 * k)
+    x0, x1 = M[0, 2], M[0, 2] + w * s; xx = np.arange(W, dtype=np.float32); kx = np.clip((xx - x0) / feather, 0, 1) * np.clip((x1 - xx) / feather, 0, 1) if x0 > 0 or x1 < W else np.ones(W, np.float32); k = (k[:, None] * kx[None] * 255).astype(np.uint8); k3 = cv2.merge([k] * 3)
+    paste(img, cv2.add(cv2.multiply(o, k3, scale=1 / 255), cv2.multiply(bg, cv2.bitwise_not(k3), scale=1 / 255)), 1.0, (130, 110), False); return lambda x, y: (M[0, 2] + x * w * s, M[1, 2] + y * h * s)
+
+
+def exam_card(n):
+    w, rh = 1460, 104; h = 130 + rh * len(EXAM_CARD) + 24; s = Image.new("RGBA", (w + 80, h + 80), (0, 0, 0, 0)); ImageDraw.Draw(s).rounded_rectangle((40, 56, 40 + w, 56 + h), 44, fill=(0, 0, 0, 200)); s = s.filter(ImageFilter.GaussianBlur(18)); d = ImageDraw.Draw(s)
+    d.rounded_rectangle((40, 40, 40 + w, 40 + h), 44, fill=(252, 253, 255)); d.rounded_rectangle((40, 40, 40 + w, 170), 44, fill=ORANGE); d.rectangle((40, 110, 40 + w, 170), fill=ORANGE); d.text((84, 105), "DRDO HEAUV EXAM CARD", font=mk.MONT(56, 900), anchor="lm", fill=NAVY); d.text((w, 105), "UPSC · SSC · RRB", font=mk.MONT(32, 850), anchor="rm", fill=NAVY)
+    for i, (k, v) in enumerate(EXAM_CARD[:n]):
+        y = 190 + i * rh
+        if i % 2 == 0: d.rounded_rectangle((60, y, 20 + w, y + rh - 8), 18, fill=(238, 243, 252))
+        d.text((92, y + rh / 2 - 4), k, font=mk.MONT(38, 700), anchor="lm", fill=(70, 84, 120)); d.text((w - 12, y + rh / 2 - 4), v, font=mk.MONT(40, 900), anchor="rm", fill=NAVY)
+    return s
+
+
+exam_card = lru_cache(8)(exam_card)
+
+
+@lru_cache(2)
+def options_card():
+    w, h = 920, 790; s = Image.new("RGBA", (w + 60, h + 60), (0, 0, 0, 0)); ImageDraw.Draw(s).rounded_rectangle((30, 44, 30 + w, 44 + h), 46, fill=(0, 0, 0, 170)); s = s.filter(ImageFilter.GaussianBlur(14)); d = ImageDraw.Draw(s); m = 30 + w / 2
+    d.rounded_rectangle((30, 30, 30 + w, 30 + h), 46, fill=(255, 255, 255, 250)); d.rounded_rectangle((m - 240, 62, m + 240, 138), 38, fill=ORANGE); d.text((m, 100), "EXAM QUESTION", font=mk.MONT(44, 900), anchor="mm", fill=WHITE)
+    d.text((m, 200), "Ise banane wali DRDO lab NSTL", font=mk.MONT(46, 900), anchor="mm", fill=NAVY); d.text((m, 264), "kis shehar mein hai?", font=mk.MONT(46, 900), anchor="mm", fill=NAVY)
+    for i, o in enumerate(CH4):
+        y = 332 + i * 116; d.rounded_rectangle((78, y, w - 18, y + 96), 48, fill=(236, 241, 250), outline=(200, 212, 235), width=4); d.ellipse((90, y + 12, 162, y + 84), fill=NAVY); d.text((126, y + 48), "ABCD"[i], font=mk.MONT(42, 900), anchor="mm", fill=WHITE); d.text((196, y + 48), o, font=mk.MONT(52, 850), anchor="lm", fill=NAVY)
+    return s
+
+
+CH4 = ("Kochi", "Visakhapatnam", "Mumbai", "Chennai"); HOT = (255, 205, 60); KOC, VIZ = (76.27, 9.97), (83.30, 17.69)
+
+
+SENS, SON, SON2, ECH, MAPT, SPC, SPD, ROL, HIS, NXT = (.78, 1.85, 3.75, 5.4), 2.65, 3.85, (1.08, 2.70), 2.95, 2.45, (1.25, 4.35), (.70, 2.25, 4.45), 3.95, 2.15        # seconds, from speech recognition
+
+
+def wd(name, sec): return T(name) + sec                    # a spoken word: seconds after the line starts
 
 
 def two(img, a, b, t, t0, t1, until=None, z=(84, 104)):
@@ -299,13 +340,107 @@ def two(img, a, b, t, t0, t1, until=None, z=(84, 104)):
 
 
 def hook(img, t, a):
-    vid(img, "open", t, 0, band=(110, 60)); g, d, r, w, e = at("hook", 1.12), at("hook", 1.82), at("hook", 3.02), at("hook", 4.80), T("meet") + .1
+    vid(img, "open", t, 0, band=(110, 60)); g, d, r, w, e = wd("hook", 1.12), wd("hook", 1.82), wd("hook", 3.02), wd("hook", 4.80), T("meet") + .1
     head(img, "{y}SAMUNDAR{/} ke andar…", t, -1, g, size=112 if WIDE else 100, y=140 if WIDE else 340); two(img, "{r}NA GPS!", "{r}NA DRIVER!", t, g, d, r, (112, 112) if WIDE else (122, 122))
     head(img, "6 TON ka {y}ROBOT", t, r, w, size=120 if WIDE else 116, y=140 if WIDE else 340); two(img, "Phir {y}RAASTA", "kaise dhoondta hai?", t, w, w + .35, e, (108, 88) if WIDE else (116, 88))
 
 
-def meet(img, t, a):
-    vid(img, "open", t, 0, band=(110, 80)); b = at("meet", 2.2); head(img, "DRDO ka {y}HEAUV", t, a + .45, None, size=124 if WIDE else 108, y=140 if WIDE else 340); sub(img, "Lagbhag 10 metre lamba robot", t, b, None, y=930 if WIDE else 1440, bg=YELLOW)
+def meet(img, t, a): vid(img, "open", t, 0, band=(110, 80)); head(img, "DRDO ka {y}HEAUV", t, a + .45, None, size=124 if WIDE else 108, y=140 if WIDE else 340); sub(img, "Lagbhag 10 metre lamba robot", t, wd("meet", 2.2), None, y=930 if WIDE else 1440, bg=YELLOW)
+
+
+def pib(img, t, t0, t1, z=(1.0, 1.10)):
+    """the real photo: full screen in the Reel, at the right with a soft copy behind it on YouTube"""
+    q = ramp(t, t0, t1)
+    if WIDE: a = _photo("pib", 2400); s = H / a.shape[0] * 1.22 * lerp(1.0, 1.05, q); place_pic(img, a, _bgd("pib_bg"), s, .48, .50, 1400, H / 2 - 30)
+    else: photo(img, "pib", t, t0, t1, z=z, fx=.47, fy=.52, band=(130, 90))
+
+
+def full(img, t, a):
+    pib(img, t, a - .4, T(("end", "full")) + .4); x, m = 560, 960; b, e = wd("full", 1.9), wd("full", 4.75); head(img, "{y}HEAUV{/} ka full form?", t, a, e, y=250, size=84, x=x, mw=m)
+    for i, (w, s_) in enumerate((("{y}H{/}IGH {y}E{/}NDURANCE", 0), ("{y}A{/}UTONOMOUS", 1.0), ("{y}U{/}NDERWATER", 1.65), ("{y}V{/}EHICLE", 2.25))): head(img, w, t, b + s_, e, y=410 + 112 * i, size=88, x=x, mw=m)
+    head(img, "AUTONOMOUS", t, e, None, y=430, size=104, x=x, mw=m); head(img, "matlab, jo {y}KHUD{/} chale!", t, e + .9, None, y=570, size=84, x=x, mw=m)
+
+
+def gps(img, t, a):
+    t0 = a - .5; f = int(round(t * 30)) - int(round(t0 * 30)); w0, w1 = 89, 101; b, e = wd("gps", 2.75), None
+    if f < w0: vid(img, "gpsa", t, t0, band=(120, 60))
+    elif f >= w1: vid(img, "gpsb", t, t0 + 88 / 30, band=(120, 80))
+    else:                                                       # the camera goes under: the waterline climbs up the picture
+        vid(img, "gpsa", t, t0, band=(120, 60)); o = img.copy(); vid(o, "gpsb", t, t0 + 88 / 30, band=(120, 80)); q = (f - w0 + .5) / (w1 - w0); x = np.arange(W); yl = H * (1.06 - 1.14 * q * q * (3 - 2 * q)) + H * .016 * np.sin(x / W * 7 + f * .5) + H * .007 * np.sin(x / W * 23 - f * .8); d = np.arange(H)[:, None] - yl[None]; k = np.clip(d / 5 + .5, 0, 1); A_, B_ = np.asarray(img.convert("RGB")).astype(np.float32), np.asarray(o.convert("RGB")).astype(np.float32); r = A_ * (1 - k[..., None]) + B_ * k[..., None]; r += (np.exp(-np.abs(d) / (H * .010)) * .55 + np.exp(-np.clip(d, 0, None) / (H * .06)) * (d > 0) * .22)[..., None] * (np.array([215, 240, 245]) - r); img.paste(Image.fromarray(np.clip(r, 0, 255).astype(np.uint8)))
+    two(img, "Paani ke andar", "{r}GPS{/} kaam nahi karta!", t, a, a + .95, b, (84, 100) if WIDE else (88, 82)); two(img, "Satellite ka {y}SIGNAL", "paani mein {r}RUK{/} jaata hai", t, b, wd("gps", 4.3), e, (92, 92) if WIDE else (92, 76))
+
+
+def move(img, t, a): vid(img, "side", t, a - .5, band=(120, 70)); two(img, "Aisi machines apni", "har {y}MOVEMENT{/} naapti hain", t, a, wd("move", 1.4), None, (84, 100) if WIDE else (84, 72)); sub(img, "Motion sensors", t, wd("move", 2.3), None, y=950 if WIDE else 1440, bg=YELLOW)
+
+
+def sens(img, t, a):
+    vid(img, "side", t, T("move") - .5, band=(120, 70)); J = [wd("sens", x) for x in SENS]; head(img, "Kitna {y}MUDE?", t, a, J[0], size=112); head(img, "Kitna {y}AAGE{/} badhe?", t, J[0], J[1], size=108); head(img, "Sab {y}SENSORS{/} note karte hain", t, J[1], J[2], size=92); head(img, "Phir {y}SOUND{/} neeche bhejkar…", t, J[2], J[3], size=92); head(img, "Seabed se {y}SPEED{/} naapi!", t, J[3], None, size=100); sub(img, "Naam: Doppler Velocity Log (DVL)", t, J[3] + .5, None, y=950, bg=YELLOW)
+
+
+def sonar(img, t, a): b = wd("sonar", SON); vid(img, "sonar", t, a - .5, band=(120, 80)); two(img, "{y}SOUND{/} se samundar ko", "\"dekhti\" hain!", t, a, wd("sonar", 1.7), b, (92, 100) if WIDE else (80, 100)); head(img, "Isi ko kehte hain", t, b, None, size=76 if WIDE else 84, y=112 if WIDE else 300); head(img, "{y}SONAR!", t, wd("sonar", SON2), None, size=140 if WIDE else 150, y=240 if WIDE else 440)
+
+
+def echo(img, t, a): b, c = wd("echo", ECH[0]), wd("echo", ECH[1]); vid(img, "sonar", t, T("sonar") - .5, band=(120, 80)); head(img, "Sound {y}JAATI{/} hai…", t, a, b, size=108); head(img, "{y}TAKRAKAR{/} laut-ti hai", t, b, c, size=104); head(img, "Saamne kya hai? {y}PATA CHAL GAYA!", t, c, None, size=88); sub(img, "SONAR = Sound Navigation and Ranging", t, c + .6, None, y=950, bg=YELLOW)
+
+
+V_IN = V2(78.5, 17.5, 36, 30, 82); V_AR = V2(71.5, 14.8, 21, 20, 82)
+
+
+def place_(img, scr, p, name, t, t0, until=None, dx=0, dy=0, bg=WHITE, fg=NAVY, size=None): x, y, _ = scr(*p); label(img, name, x + dx, y + dy, t, t0, until, bg, size, fg)
+
+
+def amap(img, t, a, e): scr, cam, lv = mapv(img, t, [(a - .4, V_IN), (a, V_IN), (a + 1.6, V_AR), (e + 1, V_AR)]); place_(img, scr, (66.3, 14.6) if WIDE else (68.3, 13.6), "ARABIAN SEA", t, a + .7, None, 0, 0, YELLOW, NAVY, 56 if WIDE else 54)
+
+
+def trial(img, t, a):
+    b = wd("trial", 3.0); e = T(("end", "trial")) + .4; shots(img, t, [(a - .4, lambda: amap(img, t, a, b)), (b - .1, lambda: pib(img, t, b - .3, e + .3))], .5); head(img, "{y}DECEMBER 2026", t, a, b, size=116 if WIDE else 108)
+    if WIDE: head(img, "DEEP DIVE", t, b + .1, None, y=400, size=120, x=560, mw=960); head(img, "TRIALS {y}SAFAL!", t, b + .8, None, y=545, size=112, x=560, mw=960); label(img, "Asli photo: PIB", 560, 690, t, b + 1.0, None, WHITE, 38)
+    else: two(img, "DEEP DIVE", "TRIALS {y}SAFAL!", t, b + .1, b + .8, None, (112, 112)); sub(img, "Asli photo: PIB", t, b + 1.0, None, y=1440)
+
+
+def smap(img, t, a): b = wd("map", MAPT); vid(img, "scan", t, a - .5, band=(150, 80)); head(img, "Indian {y}SONAR{/} ne targets pakde", t, a, b, size=92); head(img, "Samundar ke tal ka {y}MAP!", t, b, None, size=104); sub(img, "Sonar banaya: NPOL, DRDO", t, a + 1.2, b, y=950)
+
+
+def spec(img, t, a):
+    b = wd("spec", SPC); e = T(("end", "spec")); vid(img, "dive", t, a - .5, band=(130, 90)); two(img, "Design aisa, ki", "{y}15 DIN{/} tak kaam kare", t, a, wd("spec", 1.1), b, (84, 104) if WIDE else (84, 84)); two(img, "Aur {y}300 METRE", "gehrai tak jaaye!", t, b, b + .5, None, (108, 88) if WIDE else (108, 88)); q = ramp(t, b, e - .3); n = int(300 * q * q * (3 - 2 * q)) // 5 * 5
+    if t > b: x, y = (1560, 830) if WIDE else (CX, 1330); tput(img, pill_sprite(f"{n} m", 92, YELLOW, NAVY), x, y, ramp(t, b, b + .3), 1.0, "depth", 1.0)
+    sub(img, "Ye design figures hain (reported)", t, a + .9, None, y=960 if WIDE else 1480, size=36 if WIDE else 42)
+
+
+def speed(img, t, a): b, c = wd("speed", SPD[0]), wd("speed", SPD[1]); vid(img, "cruise", t, a - .5, band=(130, 80)); head(img, "Iski normal {y}SPEED?", t, a, b, size=112); head(img, "Sirf {y}5.6 KM/H", t, b, c, size=136); head(img, "Tez {y}PAIDAL CHAAL{/} jitni!", t, c, None, size=108); sub(img, "Maximum: lagbhag 15 km/h (design)", t, c + .5, None, y=950)
+
+
+def role(img, t, a): b, c, d = (wd("role", x) for x in ROL); vid(img, "role", t, a - .5, band=(130, 80)); head(img, "Iska {y}KAAM?", t, a, b, size=124); head(img, "1. {y}SUBMARINE{/} dhoondna", t, b, c, size=104); head(img, "2. Samundri {y}MINES{/} ka pata lagana", t, c, d, size=92); head(img, "3. {y}NIGRAANI{/} karna", t, d, None, size=112)
+
+
+def hist(img, t, a):
+    b, c = wd("hist", 1.3), wd("hist", HIS); v = V2(80.5, 13.5, 27, 20, 82); scr, cam, lv = mapv(img, t, [(a - .4, v), (a + 12, v)]); x, y, _ = scr(*KOC); pin(img, x, y, t, a + .8, RED_, 17); label(img, "KOCHI", x - 130, y + 4, t, a + .9, None, RED_, 46, WHITE); head(img, "Safar kab {y}SHURU{/} hua?", t, a, b, size=100)
+    head(img, "Kochi se {y}LAKE{/} tak", t, b, None, size=100); label(img, "March 2024: pehla surface run", 1390, 420, t, b + .4, None, WHITE, 46); label(img, "March 2025: lake trials", 1390, 540, t, c, None, WHITE, 46); label(img, "December 2026: Arabian Sea", 1390, 660, t, c + 1.6, None, YELLOW, 46)
+
+
+def nxt(img, t, a): b = wd("next", NXT); pib(img, t, a - .4, T(("end", "next")) + .4); x, m = 560, 960; head(img, "Abhi NAVY mein", t, a, b, y=400, size=96, x=x, mw=m); head(img, "{r}SHAAMIL NAHI!", t, a + 1.0, b, y=540, size=108, x=x, mw=m); head(img, "Aage aur {y}GEHRE", t, b, None, y=400, size=104, x=x, mw=m); head(img, "trials honge!", t, b + .7, None, y=540, size=104, x=x, mw=m)
+
+
+def exs(img, t, a):
+    A0 = T("exam_s"); photo(img, "bg_t", t, A0 - .5, S.CUT.dur, z=(1.0, 1.10), band=(170, 150)); head(img, "Ab {y}AAPKI{/} baari!", t, A0, None, size=104); q = ease(ramp(t, A0 + .35, A0 + .85))
+    if q > 0: tput(img, options_card(), CX, 860 + (1 - q) * 160, q, 1, "options")
+    sub(img, "Comment your answer!", t, T("comment"), y=1400, bg=YELLOW, size=58)
+
+
+def quiz_bg(img, t, a):
+    r = T("answer")
+    if t > r + 1.0: viz(img, t, r); return
+    photo(img, "bg_w", t, a - .5, a + 17, z=(1.0, 1.10), band=(150, 130))
+    if t > r + .1: o = img.copy(); viz(o, t, r); img.paste(Image.blend(img.convert("RGB"), o.convert("RGB"), smooth(ramp(t, r + .1, r + 1.0))))
+
+
+def viz(img, t, r): v = V2(90.5, 16.5, 27, 20, 82); scr, cam, lv = mapv(img, t, [(r - .5, v), (r + 9, v)]); x, y, _ = scr(*VIZ); pin(img, x, y, t, r + .5, RED_, 17); label(img, "NSTL, VISAKHAPATNAM", x - 60, y - 70, t, r + .6, None, RED_, 42, WHITE)
+
+
+def card(img, t, a): photo(img, "bg_w", t, a - 12, T("back") + .5, z=(1.08, 1.0), band=(200, 200)); n = min(len(EXAM_CARD), 1 + int(max(0, t - a - .1) / .18)); tput(img, exam_card(n), CX, H / 2 - 28, smooth(ramp(t, a + .1, a + .9)), .90, "examcard"); sub(img, "Take a screenshot, for exam pointers!", t, T(("end", "card")) + .2, y=1008, bg=YELLOW, size=32)
+
+
+def back(img, t, a): b = wd("back", 1.0); vid(img, "open", t, a - .5 - 9.0, band=(130, 80)); head(img, "Toh batao…", t, a, b, size=108); head(img, "Agla video kis {y}MACHINE{/} par?", t, b, None, size=100)
 
 
 def one(name, fn, src=ILL):
@@ -313,4 +448,8 @@ def one(name, fn, src=ILL):
     return scene(N[name], ("color",), [custom(0.0, f)], src)
 
 
-SCENES = sorted([one("hook", hook), one("meet", meet), scene(999, "map", cam=[(0.0, INDIA_V)])], key=lambda s: s["line"])
+PB = "Photo: PIB / DRDO"; NN = ILL + " · design figures: Naval News"; Q = ("Ise banane wali DRDO lab NSTL", "kis shehar mein hai?", CH4, 1)
+SCENES = [one("hook", hook), one("meet", meet), one("full", full, PB), one("gps", gps, "3D illustration (not to scale)"), one("move", move), one("sens", sens), one("sonar", sonar), one("echo", echo), one("trial", trial, PB + " · " + MAPSRC), one("map", smap), one("spec", spec, NN), one("speed", speed, NN), one("role", role), one("hist", hist, MAPSRC), one("next", nxt, PB),
+    scene(N["quiz"], ("color",), [custom(0.0, lambda img, t, k, a: quiz_bg(img, t, T("quiz"))), quiz(N["quiz"], *Q, reveal=N["answer"], answer_text="VISAKHAPATNAM!")], ILL), one("card", card, None), one("back", back), scene(999, "map", cam=[(0.0, INDIA_V)])]
+if not WIDE: SCENES += [one("exam_s", exs), one("comment", exs)]
+SCENES = sorted(SCENES, key=lambda s: s["line"])
