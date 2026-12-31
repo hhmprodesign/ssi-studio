@@ -1,4 +1,4 @@
-"""DRDO HEAUV underwater robot. Voice rudra. 31 Dec 2026.
+"""DRDO HEAUV underwater robot. Voice parvati_excited. v2, 31 Dec 2026.
 3D: blender_sub.py → assets/v (robot modelled from the PIB photo). Every text goes through tput() → check_text.py."""
 import glob, math, os, subprocess
 from functools import lru_cache
@@ -328,7 +328,7 @@ def options_card():
 CH4 = ("Kochi", "Visakhapatnam", "Mumbai", "Chennai"); HOT = (255, 205, 60); KOC, VIZ = (76.27, 9.97), (83.30, 17.69)
 
 
-SENS, SON, SON2, ECH, MAPT, SPC, SPD, ROL, HIS, NXT = (.78, 1.85, 3.75, 5.4), 2.65, 3.85, (1.08, 2.70), 2.95, 2.45, (1.25, 4.35), (.70, 2.25, 4.45), 3.95, 2.15        # seconds, from speech recognition
+SENS, SPD, HIS, NXT = (.84, 1.82, 3.52, 5.04), (1.44, 4.08), 3.56, 2.28        # seconds, from speech recognition
 
 
 def wd(name, sec): return T(name) + sec                    # a spoken word: seconds after the line starts
@@ -336,16 +336,24 @@ def wd(name, sec): return T(name) + sec                    # a spoken word: seco
 
 def two(img, a, b, t, t0, t1, until=None, z=(84, 104)):
     """two lines of headline: a small one, then the big one"""
-    y1, y2 = (112, 226) if WIDE else (300, 425); head(img, a, t, t0, until, size=z[0], y=y1); head(img, b, t, t1, until, size=z[1], y=y2)
+    y1, y2 = (96, 236) if WIDE else (300, 425); head(img, a, t, t0, until, size=z[0], y=y1); head(img, b, t, t1, until, size=z[1], y=y2)
 
 
 def hook(img, t, a):
-    vid(img, "open", t, 0, band=(110, 60)); g, d, r, w, e = wd("hook", 1.12), wd("hook", 1.82), wd("hook", 3.02), wd("hook", 4.80), T("meet") + .1
-    head(img, "{y}SAMUNDAR{/} ke andar…", t, -1, g, size=112 if WIDE else 100, y=140 if WIDE else 340); two(img, "{r}NA GPS!", "{r}NA DRIVER!", t, g, d, r, (112, 112) if WIDE else (122, 122))
-    head(img, "6 TON ka {y}ROBOT", t, r, w, size=120 if WIDE else 116, y=140 if WIDE else 340); two(img, "Phir {y}RAASTA", "kaise dhoondta hai?", t, w, w + .35, e, (108, 88) if WIDE else (116, 88))
+    vid(img, "open", t, 0, band=(110, 70)); k, w, c, e = wd("hook", 2.28), wd("hook", 3.05), wd("hook", 4.65), T("subm") + .1
+    y1, y2 = (112, 226) if WIDE else (310, 430); head(img, "INDIA ko {y}6 TON{/} ka", t, -1, k, size=92 if WIDE else 96, y=y1); head(img, "{y}UNDERWATER ROBOT", t, -1, k, size=104 if WIDE else 90, y=y2)
+    head(img, "{y}KYUN{/} CHAHIYE?", t, k, w, size=150 if WIDE else 128, y=160 if WIDE else 360); two(img, "Wajah samundar ke neeche", "{r}CHHUPI{/} hai!", t, w, c, e, (88, 118) if WIDE else (72, 122))
 
 
-def meet(img, t, a): vid(img, "open", t, 0, band=(110, 80)); head(img, "DRDO ka {y}HEAUV", t, a + .45, None, size=124 if WIDE else 108, y=140 if WIDE else 340); sub(img, "Lagbhag 10 metre lamba robot", t, wd("meet", 2.2), None, y=930 if WIDE else 1440, bg=YELLOW)
+def subm(img, t, a):
+    vid(img, "threat", t, a - .5, band=(120, 80)); b, c = wd("subm", 1.1), wd("subm", 2.2); y = 150 if WIDE else 350; head(img, "{r}KHATRA #1", t, a, b, size=150 if WIDE else 150, y=y); two(img, "Dushman ki", "{r}SUBMARINE!", t, b, wd("subm", 1.7), c, (92, 132) if WIDE else (96, 138)); two(img, "Paani ke neeche {y}RADAR", "bhi nahi dekh paata!", t, c, wd("subm", 4.0), None, (92, 92) if WIDE else (76, 82))
+
+
+def mine_(img, t, a):
+    vid(img, "mines", t, a - .5, band=(120, 80)); b, c, d = wd("mine", 1.1), wd("mine", 2.15), wd("mine", 3.0); y = 150 if WIDE else 350; head(img, "{r}KHATRA #2", t, a, b, size=150, y=y); head(img, "Samundri {r}MINES!", t, b, c, size=128 if WIDE else 104, y=y); head(img, "Ek {r}DHAMAKA…", t, c, d, size=136 if WIDE else 124, y=y); two(img, "Aur poora jahaaz", "{r}KHATRE{/} mein!", t, d, wd("mine", 3.9), None, (92, 124) if WIDE else (92, 128))
+
+
+def guard(img, t, a): b, c = wd("guard", 1.7), wd("guard", 2.6); vid(img, "open", t, a - .5 - (6.6 if WIDE else 6.0), band=(120, 80)); two(img, "Isliye DRDO ne banaya", "{y}HEAUV", t, a, b, c, (84, 140) if WIDE else (78, 150)); two(img, "Samundar ka", "{y}PAHREDAAR!", t, c, wd("guard", 3.3), None, (92, 132) if WIDE else (96, 122))
 
 
 def pib(img, t, t0, t1, z=(1.0, 1.10)):
@@ -356,31 +364,32 @@ def pib(img, t, t0, t1, z=(1.0, 1.10)):
 
 
 def full(img, t, a):
-    pib(img, t, a - .4, T(("end", "full")) + .4); x, m = 560, 960; b, e = wd("full", 1.9), wd("full", 4.75); head(img, "{y}HEAUV{/} ka full form?", t, a, e, y=250, size=84, x=x, mw=m)
+    pib(img, t, a - .4, T(("end", "full")) + .4); x, m = 560, 960; b, e = wd("full", 1.7), wd("full", 4.4); head(img, "{y}HEAUV{/} ka full form?", t, a, e, y=250, size=84, x=x, mw=m)
     for i, (w, s_) in enumerate((("{y}H{/}IGH {y}E{/}NDURANCE", 0), ("{y}A{/}UTONOMOUS", 1.0), ("{y}U{/}NDERWATER", 1.65), ("{y}V{/}EHICLE", 2.25))): head(img, w, t, b + s_, e, y=410 + 112 * i, size=88, x=x, mw=m)
     head(img, "AUTONOMOUS", t, e, None, y=430, size=104, x=x, mw=m); head(img, "matlab, jo {y}KHUD{/} chale!", t, e + .9, None, y=570, size=84, x=x, mw=m)
 
 
 def gps(img, t, a):
-    t0 = a - .5; f = int(round(t * 30)) - int(round(t0 * 30)); w0, w1 = 89, 101; b, e = wd("gps", 2.75), None
+    t0 = a - .5; f = int(round(t * 30)) - int(round(t0 * 30)); w0, w1 = 89, 101; b, e = wd("gps", 2.72), None
     if f < w0: vid(img, "gpsa", t, t0, band=(120, 60))
     elif f >= w1: vid(img, "gpsb", t, t0 + 88 / 30, band=(120, 80))
     else:                                                       # the camera goes under: the waterline climbs up the picture
         vid(img, "gpsa", t, t0, band=(120, 60)); o = img.copy(); vid(o, "gpsb", t, t0 + 88 / 30, band=(120, 80)); q = (f - w0 + .5) / (w1 - w0); x = np.arange(W); yl = H * (1.06 - 1.14 * q * q * (3 - 2 * q)) + H * .016 * np.sin(x / W * 7 + f * .5) + H * .007 * np.sin(x / W * 23 - f * .8); d = np.arange(H)[:, None] - yl[None]; k = np.clip(d / 5 + .5, 0, 1); A_, B_ = np.asarray(img.convert("RGB")).astype(np.float32), np.asarray(o.convert("RGB")).astype(np.float32); r = A_ * (1 - k[..., None]) + B_ * k[..., None]; r += (np.exp(-np.abs(d) / (H * .010)) * .55 + np.exp(-np.clip(d, 0, None) / (H * .06)) * (d > 0) * .22)[..., None] * (np.array([215, 240, 245]) - r); img.paste(Image.fromarray(np.clip(r, 0, 255).astype(np.uint8)))
-    two(img, "Paani ke andar", "{r}GPS{/} kaam nahi karta!", t, a, a + .95, b, (84, 100) if WIDE else (88, 82)); two(img, "Satellite ka {y}SIGNAL", "paani mein {r}RUK{/} jaata hai", t, b, wd("gps", 4.3), e, (92, 92) if WIDE else (92, 76))
+    two(img, "Paani ke andar", "{r}GPS{/} kaam nahi karta!", t, a, wd("gps", 1.2), b, (84, 100) if WIDE else (88, 82)); two(img, "Satellite ka {y}SIGNAL", "paani mein {r}RUK{/} jaata hai", t, b, wd("gps", 4.15), e, (92, 92) if WIDE else (92, 76))
 
 
-def move(img, t, a): vid(img, "side", t, a - .5, band=(120, 70)); two(img, "Aisi machines apni", "har {y}MOVEMENT{/} naapti hain", t, a, wd("move", 1.4), None, (78, 90) if WIDE else (84, 72)); sub(img, "Motion sensors", t, wd("move", 2.3), None, y=950 if WIDE else 1440, bg=YELLOW)
+def move(img, t, a): vid(img, "side", t, a - .5, band=(120, 70)); two(img, "Aisi machines apni", "har {y}MOVEMENT{/} naapti hain", t, a, wd("move", 1.65), None, (76, 86) if WIDE else (84, 72)); sub(img, "Motion sensors", t, wd("move", 2.4), None, y=950 if WIDE else 1440, bg=YELLOW)
 
 
 def sens(img, t, a):
     vid(img, "side", t, T("move") - .5, band=(120, 70)); J = [wd("sens", x) for x in SENS]; head(img, "Kitna {y}MUDE?", t, a, J[0], size=112); head(img, "Kitna {y}AAGE{/} badhe?", t, J[0], J[1], size=108); head(img, "Sab {y}SENSORS{/} note karte hain", t, J[1], J[2], size=92); head(img, "Phir {y}SOUND{/} neeche bhejkar…", t, J[2], J[3], size=92); head(img, "Seabed se {y}SPEED{/} naapi!", t, J[3], None, size=100); sub(img, "Naam: Doppler Velocity Log (DVL)", t, J[3] + .5, None, y=950, bg=YELLOW)
 
 
-def sonar(img, t, a): b = wd("sonar", SON); vid(img, "sonar", t, a - .5, band=(120, 80)); two(img, "{y}SOUND{/} se samundar ko", "\"dekhti\" hain!", t, a, wd("sonar", 1.7), b, (92, 100) if WIDE else (80, 100)); head(img, "Isi ko kehte hain", t, b, None, size=76 if WIDE else 84, y=112 if WIDE else 300); head(img, "{y}SONAR!", t, wd("sonar", SON2), None, size=140 if WIDE else 150, y=240 if WIDE else 440)
+def sonar(img, t, a):
+    vid(img, "sonar", t, a - .5 - (3.6 if WIDE else 0), band=(120, 80)); b, c, d = wd("sonar", 1.38), wd("sonar", 3.15), wd("sonar", 5.3); y = 150 if WIDE else 350; head(img, "Ye {y}SOUND{/} bhejta hai", t, a, b, size=112 if WIDE else 92, y=y); head(img, "{y}TAKRAKAR{/} laut-ti hai", t, b, c, size=112 if WIDE else 86, y=y); two(img, "Chhupi cheez ka", "{y}PATA{/} chal jaata hai!", t, c, wd("sonar", 4.4), d, (92, 112) if WIDE else (92, 84)); two(img, "Yahi hai", "{y}SONAR!", t, d, wd("sonar", 6.05), None, (76, 116) if WIDE else (92, 156))
 
 
-def echo(img, t, a): b, c = wd("echo", ECH[0]), wd("echo", ECH[1]); vid(img, "sonar", t, T("sonar") - .5, band=(120, 80)); head(img, "Sound {y}JAATI{/} hai…", t, a, b, size=108); head(img, "{y}TAKRAKAR{/} laut-ti hai", t, b, c, size=104); head(img, "Saamne kya hai? {y}PATA CHAL GAYA!", t, c, None, size=88); sub(img, "SONAR = Sound Navigation and Ranging", t, c + .6, None, y=950, bg=YELLOW)
+def fast(img, t, a): vid(img, "role", t, a - .5, band=(130, 80)); two(img, "Paani mein sound, hawa se", "{y}4 GUNA{/} TEZ!", t, a, wd("fast", 1.65), None, (76, 104)); sub(img, "Samundar: lagbhag 1,500 m/s · Hawa: lagbhag 340 m/s", t, wd("fast", 2.0), None, y=950, bg=YELLOW)
 
 
 V_IN = V2(78.5, 17.5 if WIDE else 15.5, 36, 26, 82); V_AR = V2(71.5, 14.8, 21, 20, 82)
@@ -393,24 +402,27 @@ def amap(img, t, a, e): scr, cam, lv = mapv(img, t, [(a - .4, V_IN), (a, V_IN), 
 
 
 def trial(img, t, a):
-    b = wd("trial", 3.0); e = T(("end", "trial")) + .4; shots(img, t, [(a - .4, lambda: amap(img, t, a, b)), (b - .1, lambda: pib(img, t, b - .3, e + .3))], .5); head(img, "{y}DECEMBER 2026", t, a, b, size=116 if WIDE else 108)
-    if WIDE: head(img, "DEEP DIVE", t, b + .1, None, y=400, size=120, x=560, mw=960); head(img, "TRIALS {y}SAFAL!", t, b + .8, None, y=545, size=112, x=560, mw=960); label(img, "Asli photo: PIB", 560, 690, t, b + 1.0, None, WHITE, 38)
-    else: two(img, "DEEP DIVE", "TRIALS {y}SAFAL!", t, b + .1, b + .8, None, (112, 112)); sub(img, "Asli photo: PIB", t, b + 1.0, None, y=1440)
+    m, b = wd("trial", 1.75), wd("trial", 3.2); e = T(("end", "trial")) + .4; shots(img, t, [(a - .4, lambda: amap(img, t, a, b)), (b - .15, lambda: pib(img, t, b - .3, e + .3))], .5); head(img, "{y}DECEMBER 2026", t, a, m, size=116 if WIDE else 108); head(img, "Sea {y}TRIALS{/} mein…", t, m, b - .1, size=116 if WIDE else 104)
+    if WIDE: head(img, "Iske {y}SONAR{/} ne", t, b, None, y=400, size=108, x=560, mw=960); head(img, "{y}TARGETS{/} pakde!", t, b + .8, None, y=545, size=108, x=560, mw=960); label(img, "Asli photo: PIB", 560, 690, t, b + .9, None, WHITE, 38)
+    else: two(img, "Iske {y}SONAR{/} ne", "{y}TARGETS{/} pakde!", t, b, b + .8, None, (104, 104)); sub(img, "Asli photo: PIB", t, b + .6, None, y=1440)
 
 
-def smap(img, t, a): b = wd("map", MAPT); vid(img, "scan", t, a - .5, band=(150, 80)); head(img, "Indian {y}SONAR{/} ne targets pakde", t, a, b, size=92); head(img, "Samundar ke tal ka {y}MAP!", t, b, None, size=104); sub(img, "Sonar banaya: NPOL, DRDO", t, a + 1.2, b, y=950)
+def smap(img, t, a): b = wd("map", 1.42); vid(img, "scan", t, a - .5, band=(150, 80)); head(img, "Itna hi {y}NAHI!", t, a, b, size=124); head(img, "Samundar ke tal ka {y}MAP{/} bhi!", t, b, None, size=104); sub(img, "Sonar banaya: NPOL, DRDO", t, b + .8, None, y=950)
 
 
 def spec(img, t, a):
-    b = wd("spec", SPC); e = T(("end", "spec")); vid(img, "dive", t, a - .5, band=(130, 90)); two(img, "Design aisa, ki", "{y}15 DIN{/} tak kaam kare", t, a, wd("spec", 1.1), b, (78, 92) if WIDE else (84, 84)); two(img, "Aur {y}300 METRE", "gehrai tak jaaye!", t, b, b + .5, None, (108, 88) if WIDE else (108, 88)); q = ramp(t, b, e - .3); n = int(300 * q * q * (3 - 2 * q)) // 5 * 5
-    if t > b: x, y = (400, 800) if WIDE else (CX, 1375); tput(img, pill_sprite(f"{n} m", 92, YELLOW, NAVY), x, y, ramp(t, b, b + .3), 1.0, "depth", 1.0)
-    sub(img, "Ye design figures hain (reported)", t, a + .9, None, y=960 if WIDE else 1500, size=36 if WIDE else 42)
+    b = wd("spec", 1.3); e = T(("end", "spec")); vid(img, "patrol" if WIDE else "dive", t, a - .5, band=(130, 90)); two(img, "Design: {y}15 DIN{/} tak", "paani ke neeche {y}NIGRAANI", t, a, wd("spec", 2.2), None, (88, 80) if WIDE else (104, 62)); n = 1 + int(14.99 * ramp(t, b, e - .5))
+    if t > b: x, y = (300, 820) if WIDE else (CX, 1395); tput(img, pill_sprite(f"DIN {n}", 84, YELLOW, NAVY), x, y, ramp(t, b, b + .3), 1.0, "days", 1.0)
+    sub(img, "Ye design figure hai (reported)", t, a + .7, None, y=960 if WIDE else 1520, size=36 if WIDE else 42)
+
+
+def depth(img, t, a):
+    b = wd("depth", .7); e = T(("end", "depth")); vid(img, "dive", t, a - .5, band=(130, 90)); two(img, "Aur gehrai?", "{y}300 METRE{/} tak!", t, a, b, None, (76, 98)); q = ramp(t, b, e - .4); n = int(300 * q * q * (3 - 2 * q)) // 5 * 5
+    if t > b: tput(img, pill_sprite(f"{n} m", 92, YELLOW, NAVY), 400, 800, ramp(t, b, b + .3), 1.0, "depth", 1.0)
+    sub(img, "Ye bhi design figure hai (reported)", t, a + .9, None, y=960, size=36)
 
 
 def speed(img, t, a): b, c = wd("speed", SPD[0]), wd("speed", SPD[1]); vid(img, "cruise", t, a - .5, band=(130, 80)); head(img, "Iski normal {y}SPEED?", t, a, b, size=112); head(img, "Sirf {y}5.6 KM/H", t, b, c, size=136); head(img, "Tez {y}PAIDAL CHAAL{/} jitni!", t, c, None, size=108); sub(img, "Maximum: lagbhag 15 km/h (design)", t, c + .5, None, y=950)
-
-
-def role(img, t, a): b, c, d = (wd("role", x) for x in ROL); vid(img, "role", t, a - .5, band=(130, 80)); head(img, "Iska {y}KAAM?", t, a, b, size=124); head(img, "1. {y}SUBMARINE{/} dhoondna", t, b, c, size=104); head(img, "2. Samundri {y}MINES{/} ka pata lagana", t, c, d, size=92); head(img, "3. {y}NIGRAANI{/} karna", t, d, None, size=112)
 
 
 def hist(img, t, a):
@@ -451,7 +463,7 @@ def one(name, fn, src=ILL):
 
 
 PB = "Photo: PIB / DRDO"; NN = ILL + " · design figures: Naval News"; Q = ("Ise banane wali DRDO lab NSTL", "kis shehar mein hai?", CH4, 1)
-SCENES = [one("hook", hook), one("meet", meet), one("full", full, PB), one("gps", gps, "3D illustration (not to scale)"), one("move", move), one("sens", sens), one("sonar", sonar), one("echo", echo), one("trial", trial, PB + " · " + MAPSRC), one("map", smap), one("spec", spec, NN), one("speed", speed, NN), one("role", role), one("hist", hist, MAPSRC), one("next", nxt, PB),
+SCENES = [one("hook", hook), one("subm", subm, "3D illustration"), one("mine", mine_, "3D illustration"), one("guard", guard), one("full", full, PB), one("gps", gps, "3D illustration (not to scale)"), one("move", move), one("sens", sens), one("sonar", sonar), one("fast", fast, "3D illustration · Speed of sound: NOAA"), one("trial", trial, PB + " · " + MAPSRC), one("map", smap), one("spec", spec, NN), one("depth", depth, NN), one("speed", speed, NN), one("hist", hist, MAPSRC), one("next", nxt, PB),
     scene(N["quiz"], ("color",), [custom(0.0, lambda img, t, k, a: quiz_bg(img, t, T("quiz"))), quiz(N["quiz"], *Q, reveal=N["answer"], answer_text="VISAKHAPATNAM!")], ILL), one("card", card, None), one("back", back), scene(999, "map", cam=[(0.0, INDIA_V)])]
 if not WIDE: SCENES += [one("exam_s", exs), one("comment", exs)]
 SCENES = sorted(SCENES, key=lambda s: s["line"])

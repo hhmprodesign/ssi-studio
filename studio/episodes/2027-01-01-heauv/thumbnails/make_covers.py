@@ -1,4 +1,4 @@
-"""Covers. tall + A: 3D robot (Blender), B: real PIB photo. usage: make_covers.py wide|tall"""
+"""Covers. tall + A: 3D robot (Blender), B: 3D submarine. usage: make_covers.py wide|tall"""
 import os, sys
 MODE = sys.argv[1]; os.environ["STUDIO_ASPECT"] = "16:9" if MODE == "wide" else "9:16"
 HERE = os.path.dirname(os.path.abspath(__file__)); EP = os.path.abspath(os.path.join(HERE, "..")); sys.path[:0] = [os.path.join(EP, "..", ".."), EP]
@@ -21,7 +21,7 @@ def tag(img, t, x, y, size, mid=False):
 
 save = lambda im, n: im.convert("RGB").save(os.path.join(HERE, n), quality=94)
 if MODE == "tall":
-    img = pic("cover_t", 1080, 1920, .47, .47, 1.35, 1.45, .84, (.36, .16)); d = ImageDraw.Draw(img); lg = mk.logo_small(); img.alpha_composite(lg, (540 - lg.width // 2, 110)); text(d, (540, 250), "NA GPS!", 190, YEL, 26, "ma"); text(d, (540, 455), "NA DRIVER!", 158, WHT, 24, "ma"); tag(img, "DRDO KA ROBOT", 540, 1420, 84, True); save(img, "cover_vertical.jpg")
+    img = pic("cover_t", 1080, 1920, .47, .47, 1.35, 1.45, .84, (.36, .16)); d = ImageDraw.Draw(img); lg = mk.logo_small(); img.alpha_composite(lg, (540 - lg.width // 2, 110)); text(d, (540, 250), "INDIA KO", 150, WHT, 24, "ma"); text(d, (540, 420), "KYUN", 210, YEL, 28, "ma"); text(d, (540, 1330), "CHAHIYE?", 176, WHT, 26, "ma"); tag(img, "DRDO KA 6 TON ROBOT", 540, 1560, 66, True); save(img, "cover_vertical.jpg")
 else:
-    img = pic("cover_w", 1280, 720, .385, .40, 1.32, 1.5, .84, (.42, 0)); d = ImageDraw.Draw(img); text(d, (40, 28), "NA GPS!", 132, YEL, 20); text(d, (40, 162), "NA DRIVER!", 104, WHT, 18); tag(img, "DRDO KA ROBOT", 40, 612, 56); logo(img); save(img, "thumb_A.jpg")
-    img = pic("pib", 1280, 720, .62, .555, 1.05, 1.2, .74, (.30, 0)); d = ImageDraw.Draw(img); text(d, (40, 28), "SAMUNDAR KA ROBOT", 86, WHT, 15); text(d, (1240, 560), "6 TON!", 140, YEL, 20, "ra"); tag(img, "ASLI PHOTO", 40, 622, 46); logo(img); save(img, "thumb_B.jpg")
+    img = pic("cover_w", 1280, 720, .385, .40, 1.32, 1.5, .84, (.42, 0)); d = ImageDraw.Draw(img); text(d, (40, 28), "INDIA KO", 104, WHT, 18); text(d, (40, 138), "KYUN CHAHIYE?", 122, YEL, 20); tag(img, "DRDO KA ROBOT", 40, 612, 56); logo(img); save(img, "thumb_A.jpg")
+    img = pic("cover_s", 1280, 720, .5, .50, 1.04, 1.5, 1.15, (.30, .25)); d = ImageDraw.Draw(img); text(d, (40, 28), "DUSHMAN KI SUBMARINE", 70, WHT, 14); text(d, (40, 548), "KAUN DHOONDHEGA?", 96, YEL, 17); logo(img); save(img, "thumb_B.jpg")
