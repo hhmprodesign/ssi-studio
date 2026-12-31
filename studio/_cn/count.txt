@@ -1,5 +1,0 @@
-t_mines 185
-t_sonar 230
-t_threat 195
-w_mines 185
-w_threat 195
