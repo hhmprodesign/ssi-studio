@@ -5,11 +5,10 @@ CL = " The recording is very clear and close-up, with no background noise."
 VO = {"P": "Rani speaks in a dramatic, thrilling and expressive tone, like a storyteller revealing a big secret, at a fast pace with strong emphasis." + CL,
       "R": "Aman speaks in a very excited, dramatic and thrilling tone, like a storyteller revealing a big secret, at a fast pace with high energy and strong emphasis." + CL}
 Q = {
- "h1": "समंदर के अंदर जाते ही, आपका जीपीएस बंद! तो फिर ये छह टन का रोबोट, खोता क्यों नहीं?",
- "h2": "इसके अंदर कोई इंसान नहीं है! फिर भी ये, दुश्मन की सबमरीन ढूंढने के लिए बना है!",
- "h3": "घना अंधेरा… जीपीएस बंद… ड्राइवर ग़ायब! और छह टन का रोबोट, अकेला निकल पड़ा!",
- "h4": "दुश्मन की सबमरीन, अब छुपेगी कैसे? भारत बना रहा है ऐसा रोबोट, जो उसे आवाज़ से ढूंढेगा!",
- "h5": "पंद्रह दिन… समंदर के अंदर… बिल्कुल अकेला! भारत का ये रोबोट, आख़िर करता क्या है?",
+ "i1": "डीआरडीओ ने बनाया ऐसा रोबोट, जिसके अंदर कोई इंसान नहीं! और काम? दुश्मन की सबमरीन ढूंढना!",
+ "i2": "इंडिया ने समंदर में उतारा, अपना छह टन का रोबोट! अंदर कोई इंसान नहीं… तो इसे चलाता कौन है?",
+ "i3": "दुश्मन की सबमरीन, अब छुपेगी कैसे? डीआरडीओ ने बनाया है, छह टन का अंडरवॉटर रोबोट!",
+ "i4": "ना ड्राइवर, ना जीपीएस! फिर भी इंडिया का ये रोबोट, दुश्मन की सबमरीन ढूंढने के लिए बना है!",
 }
 T = {k + v: q for v in VO for k, q in Q.items()}
 if mode == "make":
