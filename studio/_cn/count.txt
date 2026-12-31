@@ -1,0 +1,14 @@
+t_dive 175
+t_gpsa 102
+t_gpsb 112
+t_side 147
+t_sonar 180
+w_cruise 234
+w_dive 183
+w_gpsa 102
+w_gpsb 120
+w_open 400
+w_role 208
+w_scan 192
+w_side 410
+w_sonar 370
