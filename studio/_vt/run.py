@@ -1,15 +1,17 @@
 import json, os, sys, glob
 import numpy as np, soundfile as sf
 mode = sys.argv[1]
-EX = "Aman speaks in a deep, calm and authoritative tone at a moderate pace, like a documentary narrator. The recording is very clear and close-up, with no background noise."
-W = {"A": "ट्रायल", "B": "ट्राइल्स", "C": "ट्राइअल्स", "D": "trials", "E": "टेस्ट"}
+CL = " The recording is very clear and close-up, with no background noise."
+VO = {"P": "Rani speaks in a dramatic, thrilling and expressive tone, like a storyteller revealing a big secret, at a fast pace with strong emphasis." + CL,
+      "R": "Aman speaks in a very excited, dramatic and thrilling tone, like a storyteller revealing a big secret, at a fast pace with high energy and strong emphasis." + CL}
 Q = {
- "trial": "दिसंबर दो हज़ार छब्बीस में, अरेबियन सी में, इसके डीप डाइव @ सफल रहे।",
- "map": "@ में इसके इंडियन सोनार ने टारगेट पकड़े, और समंदर के तल का मैप भी बनाया!",
- "hist": "सफ़र शुरू हुआ मार्च दो हज़ार चौबीस में, कोच्चि से। फिर मार्च दो हज़ार पच्चीस में, लेक @।",
- "next": "अभी ये नेवी में शामिल नहीं हुआ है। आगे, और गहरे @ होंगे।",
+ "h1": "समंदर के अंदर जाते ही, आपका जीपीएस बंद! तो फिर ये छह टन का रोबोट, खोता क्यों नहीं?",
+ "h2": "इसके अंदर कोई इंसान नहीं है! फिर भी ये, दुश्मन की सबमरीन ढूंढने के लिए बना है!",
+ "h3": "घना अंधेरा… जीपीएस बंद… ड्राइवर ग़ायब! और छह टन का रोबोट, अकेला निकल पड़ा!",
+ "h4": "दुश्मन की सबमरीन, अब छुपेगी कैसे? भारत बना रहा है ऐसा रोबोट, जो उसे आवाज़ से ढूंढेगा!",
+ "h5": "पंद्रह दिन… समंदर के अंदर… बिल्कुल अकेला! भारत का ये रोबोट, आख़िर करता क्या है?",
 }
-T = {k + w: q.replace("@", x) for w, x in W.items() for k, q in Q.items()}
+T = {k + v: q for v in VO for k, q in Q.items()}
 if mode == "make":
     k, n = map(int, sys.argv[2].split("/")); import torch
     from parler_tts import ParlerTTSForConditionalGeneration
@@ -17,7 +19,7 @@ if mode == "make":
     torch.set_num_threads(os.cpu_count() or 4); nm = "ai4bharat/indic-parler-tts"; M = ParlerTTSForConditionalGeneration.from_pretrained(nm).eval(); tk = AutoTokenizer.from_pretrained(nm); dt = AutoTokenizer.from_pretrained(M.config.text_encoder._name_or_path); sr = M.config.sampling_rate
     J = [(t, s) for s in (7, 21, 108, 55) for t in T]; os.makedirs("made", exist_ok=True)
     for t, s in J[k::n]:
-        torch.manual_seed(s); a, b = dt(EX, return_tensors="pt"), tk(T[t], return_tensors="pt")
+        torch.manual_seed(s); a, b = dt(VO[t[-1]], return_tensors="pt"), tk(T[t], return_tensors="pt")
         with torch.no_grad(): w = M.generate(input_ids=a.input_ids, attention_mask=a.attention_mask, prompt_input_ids=b.input_ids, prompt_attention_mask=b.attention_mask)
         w = w.cpu().numpy().squeeze().astype(np.float32); sf.write(f"made/{t}_{s}.wav", w, sr); print(t, s, round(len(w) / sr, 1), flush=True)
 else:
