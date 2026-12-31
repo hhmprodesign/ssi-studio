@@ -25,7 +25,7 @@ def water_group():
     L.new(m.outputs[0], r.inputs[0]); L.new(r.outputs[0], o.inputs[0]); return g
 
 
-WG = water_group(); FOG = dict(scan=34.0, role=24.0, side=20.0, cruise=19.0, sonar=19.0).get(A.shot, 15.0)
+WG = water_group(); FOG = dict(scan=34.0, role=24.0, threat=30.0, mines=20.0, side=20.0, cruise=19.0, sonar=19.0).get(A.shot, 15.0)
 
 
 def fog(m, near=0.0):
@@ -258,10 +258,14 @@ SHOTS = {
     "dive": {True: [(0, (8.4, -4.2, 2.6), (2.1, 0, -.1), 24), (2.8, (8.6, -4.1, .4), (2.2, 0, -.2), 24), (6, (8.4, -4.0, -2.2), (2.0, 0, -.3), 24)],
              False: [(0, (6.4, -5.2, 2.4), (.9, 0, -.1), 24), (2.8, (6.6, -5.4, .3), (1.0, 0, -.2), 24), (6.2, (5.8, -5.8, -2.4), (.7, 0, -.2), 24)]},
     "scan": {False: [(0, (3.6, -5.6, 6.2), (-.6, .4, -2.6), 23), (3, (.6, -6.4, 6.8), (-1.6, .3, -2.8), 23), (6.5, (-2.8, -6.6, 7.2), (-2.4, .2, -2.9), 23)]},
+    "threat": {True: [(0, (31, -13, -4.2), (15, 0, 2.2), 24), (3, (27, -14, -3.6), (10, 0, 2.0), 24), (7, (21, -15.5, -2.6), (4, 0, 1.8), 24)],
+               False: [(0, (33, -12, -3.6), (14, 0, 2.0), 24), (3, (28, -14, -3.0), (8, 0, 1.8), 24), (7, (20, -16.5, -2.0), (1, 0, 1.6), 24)]},
+    "mines": {True: [(0, (-1.2, -3.4, -3.2), (4.2, 1.2, .3), 24), (3, (-.3, -3.6, -3.0), (4.4, 1.3, .9), 24), (7, (1.0, -3.8, -2.7), (4.8, 1.4, 1.5), 24)],
+              False: [(0, (-1.6, -4.4, -2.2), (4.6, 1.2, .6), 24), (3, (-.6, -4.7, -2.0), (4.8, 1.3, .9), 24), (7, (.8, -5.0, -1.8), (5.2, 1.4, 1.2), 24)]},
     "cruise": {False: [(0, (0, 0, 0), (0, 0, 0), 24), (8, (0, 0, 0), (0, 0, 0), 24)]},
     "role": {False: [(0, (-7.4, -4.4, 1.8), (6.5, 2.6, .3), 24), (3.2, (-6.2, -4.9, 1.6), (7.0, 2.8, .5), 24), (7, (-4.6, -5.3, 1.3), (7.6, 3.0, .8), 24)]},
 }
-SPEED = dict(gpsa=.35, gpsb=.35, side=1.3, sonar=.4, dive=1.6, scan=1.7, cruise=1.56, role=.9).get(A.shot, 1.3); AB = A.shot == "gpsa"
+SPEED = dict(gpsa=.35, gpsb=.35, side=1.3, sonar=.4, dive=1.6, scan=1.7, cruise=1.56, role=.9, threat=0, mines=0).get(A.shot, 1.3); AB = A.shot == "gpsa"
 
 
 def spline(keys, t):
@@ -279,8 +283,20 @@ def pose(t):
     return p, r
 
 
+def ship():
+    """a merchant ship's hull seen from below"""
+    b = K.mat("hull", (.085, .016, .012), .6, dirt=.35, bump=.05, bscale=3); g = K.empty(); bm = bmesh.new(); G = []
+    for u in np.linspace(0, 1, 60):
+        w = 4.6 * min(1, (max(u, 0) / .10) ** .6, ((1 - u) / .22) ** .7 if u > .78 else 1); G.append([bm.verts.new((-26 + 52 * u, w * math.copysign(abs(math.sin(a)) ** .55, math.sin(a)), -3.0 * abs(math.cos(a)) ** .55 * (1 if 0 < u < 1 else .3) + 1.2)) for a in np.linspace(-math.pi / 2, math.pi / 2, 25)])
+    for p, q in zip(G, G[1:]): [bm.faces.new((p[k], p[k + 1], q[k + 1], q[k])) for k in range(24)]
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); me = bpy.data.meshes.new("ship"); bm.to_mesh(me); bm.free(); K.add("ship", me, b, g); fog(b); return g
+
+
 def extras(root, body):
     s = A.shot; d = LEN / FPS
+    if s == "threat": g = submarine(); key(g, 0, None, (-3, 0, 2.0)); key(g, LEN, None, (-3 + 1.5 * d, 0, 1.9))
+    if s == "mines":
+        [mine(Vector(m)) for m in ((3.4, .4, -.6), (7.2, 3.6, .5), (9.5, -1.6, -.2), (13.5, 2.0, .7))]; g = ship(); g.rotation_euler = (0, 0, .35); key(g, 0, None, (24, 9, 6.6)); key(g, LEN, None, (24 - 1.7 * d, 9 - .6 * d, 6.6))
     if s == "side":
         for ax, r, c, t0 in (("x", 1.45, (1.0, .10, .05), .15), ("y", 1.70, (.15, 1.0, .25), .55), ("z", 1.95, (.15, .55, 1.0), .95)):
             o = ring(r, .016, c, root, ax, 120); key(o, int(t0 * FPS) - 1, 0); key(o, int((t0 + .5) * FPS), 1.5); key(o, int(8.2 * FPS), 1.5); key(o, int(8.8 * FPS), 0)
@@ -314,7 +330,7 @@ def build():
     if AB:
         sky(); d = bpy.data.lights.new("sun", "SUN"); d.energy = 4.5; d.angle = .009; d.color = (1, .95, .86); o = bpy.data.objects.new("sun", d); K.col.objects.link(o); o.rotation_euler = Vector((.45, -.55, .62)).to_track_quat("Z", "Y").to_euler(); surface(8.0, True); root = body = None
     else:
-        world(); lights(); root, body = robot(); [fog(m) for m in list(bpy.data.materials) if m.name in ("orange", "panel", "frame", "dark", "steel", "grey", "red", "yel", "green", "prop", "dome", "glass")]; snow(cx)
+        world(); lights(); root, body = (None, None) if A.shot in ("threat", "mines") else robot(); [fog(m) for m in list(bpy.data.materials) if m.name in ("orange", "panel", "frame", "dark", "steel", "grey", "red", "yel", "green", "prop", "dome", "glass")]; snow(cx)
         if A.shot != "dive": bed(cx)
     cd = bpy.data.cameras.new("c"); cam = bpy.data.objects.new("c", cd); K.col.objects.link(cam); S.camera = cam; cam.rotation_mode = "QUATERNION"; cd.sensor_fit = "VERTICAL"; cd.sensor_height = 36 if TALL else 20.25; cd.clip_end = 2500; cd.dof.use_dof = not A.shot.startswith("gps"); cd.dof.aperture_fstop = 5.6; last = None
     if not AB: shafts(cam, cx)
@@ -340,6 +356,6 @@ def linear():
 
 
 build(); linear(); S.render.engine = "CYCLES"; cy = S.cycles; cy.device = "CPU"; cy.samples = A.samples; cy.use_adaptive_sampling = True; cy.adaptive_threshold = .03; cy.use_denoising = True; cy.max_bounces = 4; cy.transparent_max_bounces = 40; cy.sample_clamp_indirect = 4; cy.caustics_reflective = cy.caustics_refractive = False; r = S.render
-r.resolution_x, r.resolution_y = (1080, 1920) if TALL else (1920, 1080); r.resolution_percentage = A.pct; r.use_motion_blur = True; r.motion_blur_shutter = .5; r.use_persistent_data = True; r.fps = FPS; r.image_settings.file_format = "JPEG"; r.image_settings.quality = 95; S.view_settings.view_transform = "AgX"; S.view_settings.look = "AgX - Punchy"; S.view_settings.exposure = .85; S.frame_start, S.frame_end = 0, LEN - 1
+r.resolution_x, r.resolution_y = (1080, 1920) if TALL else (1920, 1080); r.resolution_percentage = A.pct; r.use_motion_blur = True; r.motion_blur_shutter = .5; r.use_persistent_data = True; r.fps = FPS; r.image_settings.file_format = "JPEG"; r.image_settings.quality = 95; S.view_settings.view_transform = "AgX"; S.view_settings.look = "AgX - Punchy"; S.view_settings.exposure = .35 if A.shot in ("threat", "mines") else .85; S.frame_start, S.frame_end = 0, LEN - 1
 F = [int(x) for x in A.frames.split(",")] if A.frames else [f for f in range(LEN) if f % int(A.part.split("/")[1]) == int(A.part.split("/")[0])]; os.makedirs(A.out, exist_ok=True)
 for f in F: t0 = time.time(); S.frame_set(f); r.filepath = f"{A.out}/f{f:04d}.jpg"; bpy.ops.render.render(write_still=True); print("frame", f, round(time.time() - t0), "s", flush=True)
