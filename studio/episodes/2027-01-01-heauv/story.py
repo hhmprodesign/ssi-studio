@@ -370,7 +370,7 @@ def gps(img, t, a):
     two(img, "Paani ke andar", "{r}GPS{/} kaam nahi karta!", t, a, a + .95, b, (84, 100) if WIDE else (88, 82)); two(img, "Satellite ka {y}SIGNAL", "paani mein {r}RUK{/} jaata hai", t, b, wd("gps", 4.3), e, (92, 92) if WIDE else (92, 76))
 
 
-def move(img, t, a): vid(img, "side", t, a - .5, band=(120, 70)); two(img, "Aisi machines apni", "har {y}MOVEMENT{/} naapti hain", t, a, wd("move", 1.4), None, (84, 100) if WIDE else (84, 72)); sub(img, "Motion sensors", t, wd("move", 2.3), None, y=950 if WIDE else 1440, bg=YELLOW)
+def move(img, t, a): vid(img, "side", t, a - .5, band=(120, 70)); two(img, "Aisi machines apni", "har {y}MOVEMENT{/} naapti hain", t, a, wd("move", 1.4), None, (78, 90) if WIDE else (84, 72)); sub(img, "Motion sensors", t, wd("move", 2.3), None, y=950 if WIDE else 1440, bg=YELLOW)
 
 
 def sens(img, t, a):
@@ -383,13 +383,13 @@ def sonar(img, t, a): b = wd("sonar", SON); vid(img, "sonar", t, a - .5, band=(1
 def echo(img, t, a): b, c = wd("echo", ECH[0]), wd("echo", ECH[1]); vid(img, "sonar", t, T("sonar") - .5, band=(120, 80)); head(img, "Sound {y}JAATI{/} hai…", t, a, b, size=108); head(img, "{y}TAKRAKAR{/} laut-ti hai", t, b, c, size=104); head(img, "Saamne kya hai? {y}PATA CHAL GAYA!", t, c, None, size=88); sub(img, "SONAR = Sound Navigation and Ranging", t, c + .6, None, y=950, bg=YELLOW)
 
 
-V_IN = V2(78.5, 17.5, 36, 30, 82); V_AR = V2(71.5, 14.8, 21, 20, 82)
+V_IN = V2(78.5, 17.5 if WIDE else 15.5, 36, 26, 82); V_AR = V2(71.5, 14.8, 21, 20, 82)
 
 
 def place_(img, scr, p, name, t, t0, until=None, dx=0, dy=0, bg=WHITE, fg=NAVY, size=None): x, y, _ = scr(*p); label(img, name, x + dx, y + dy, t, t0, until, bg, size, fg)
 
 
-def amap(img, t, a, e): scr, cam, lv = mapv(img, t, [(a - .4, V_IN), (a, V_IN), (a + 1.6, V_AR), (e + 1, V_AR)]); place_(img, scr, (66.3, 14.6) if WIDE else (68.3, 13.6), "ARABIAN SEA", t, a + .7, None, 0, 0, YELLOW, NAVY, 56 if WIDE else 54)
+def amap(img, t, a, e): scr, cam, lv = mapv(img, t, [(a - .4, V_IN), (a, V_IN), (a + 1.6, V_AR), (e + 1, V_AR)]); place_(img, scr, (66.3, 14.6) if WIDE else (69.2, 13.6), "ARABIAN SEA", t, a + .7, None, 0, 0, YELLOW, NAVY, 56 if WIDE else 54)
 
 
 def trial(img, t, a):
@@ -402,9 +402,9 @@ def smap(img, t, a): b = wd("map", MAPT); vid(img, "scan", t, a - .5, band=(150,
 
 
 def spec(img, t, a):
-    b = wd("spec", SPC); e = T(("end", "spec")); vid(img, "dive", t, a - .5, band=(130, 90)); two(img, "Design aisa, ki", "{y}15 DIN{/} tak kaam kare", t, a, wd("spec", 1.1), b, (84, 104) if WIDE else (84, 84)); two(img, "Aur {y}300 METRE", "gehrai tak jaaye!", t, b, b + .5, None, (108, 88) if WIDE else (108, 88)); q = ramp(t, b, e - .3); n = int(300 * q * q * (3 - 2 * q)) // 5 * 5
-    if t > b: x, y = (1560, 830) if WIDE else (CX, 1330); tput(img, pill_sprite(f"{n} m", 92, YELLOW, NAVY), x, y, ramp(t, b, b + .3), 1.0, "depth", 1.0)
-    sub(img, "Ye design figures hain (reported)", t, a + .9, None, y=960 if WIDE else 1480, size=36 if WIDE else 42)
+    b = wd("spec", SPC); e = T(("end", "spec")); vid(img, "dive", t, a - .5, band=(130, 90)); two(img, "Design aisa, ki", "{y}15 DIN{/} tak kaam kare", t, a, wd("spec", 1.1), b, (78, 92) if WIDE else (84, 84)); two(img, "Aur {y}300 METRE", "gehrai tak jaaye!", t, b, b + .5, None, (108, 88) if WIDE else (108, 88)); q = ramp(t, b, e - .3); n = int(300 * q * q * (3 - 2 * q)) // 5 * 5
+    if t > b: x, y = (400, 800) if WIDE else (CX, 1375); tput(img, pill_sprite(f"{n} m", 92, YELLOW, NAVY), x, y, ramp(t, b, b + .3), 1.0, "depth", 1.0)
+    sub(img, "Ye design figures hain (reported)", t, a + .9, None, y=960 if WIDE else 1500, size=36 if WIDE else 42)
 
 
 def speed(img, t, a): b, c = wd("speed", SPD[0]), wd("speed", SPD[1]); vid(img, "cruise", t, a - .5, band=(130, 80)); head(img, "Iski normal {y}SPEED?", t, a, b, size=112); head(img, "Sirf {y}5.6 KM/H", t, b, c, size=136); head(img, "Tez {y}PAIDAL CHAAL{/} jitni!", t, c, None, size=108); sub(img, "Maximum: lagbhag 15 km/h (design)", t, c + .5, None, y=950)
@@ -422,9 +422,11 @@ def nxt(img, t, a): b = wd("next", NXT); pib(img, t, a - .4, T(("end", "next")) 
 
 
 def exs(img, t, a):
-    A0 = T("exam_s"); photo(img, "bg_t", t, A0 - .5, S.CUT.dur, z=(1.0, 1.10), band=(170, 150)); head(img, "Ab {y}AAPKI{/} baari!", t, A0, None, size=104); q = ease(ramp(t, A0 + .35, A0 + .85))
+    global TEXT_K
+    A0 = T("exam_s"); keep = TEXT_K; TEXT_K = 1.0 if t > A0 + 2 else TEXT_K                  # question and "comment" are one picture: nothing may fade between them
+    photo(img, "bg_t", t, A0 - .5, S.CUT.dur, z=(1.0, 1.10), band=(170, 150)); head(img, "Ab {y}AAPKI{/} baari!", t, A0, None, size=104); q = ease(ramp(t, A0 + .35, A0 + .85))
     if q > 0: tput(img, options_card(), CX, 860 + (1 - q) * 160, q, 1, "options")
-    sub(img, "Comment your answer!", t, T("comment"), y=1400, bg=YELLOW, size=58)
+    sub(img, "Comment your answer!", t, T("comment"), y=1400, bg=YELLOW, size=58); TEXT_K = keep
 
 
 def quiz_bg(img, t, a):
