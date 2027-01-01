@@ -1,0 +1,41 @@
+name: Shield once
+on: { push: { branches: ["studio-sudarshan-render"], paths: ["studio/_cn/jobs.json"] } }
+permissions: { contents: write, actions: read }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { m: "${{ steps.p.outputs.m }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: studio/_cn }
+      - id: p
+        run: echo "m=$(tr -d '\n' < studio/_cn/jobs.json)" >> $GITHUB_OUTPUT
+  go:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy: { fail-fast: false, matrix: { j: "${{ fromJSON(needs.plan.outputs.m) }}" } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "studio/blkit.py\nstudio/_cn\nstudio/episodes/2027-01-02-sudarshan-chakra", sparse-checkout-cone-mode: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -q bpy opencv-python-headless numpy; sudo apt-get install -y -qq libegl1 libxkbcommon0 >/dev/null || true
+      - run: |
+          set -o pipefail
+          env ${{ matrix.j.env || 'X=1' }} python studio/episodes/2027-01-02-sudarshan-chakra/blender_shield.py ${{ matrix.j.args }} --out out/${{ matrix.j.dir }} 2>&1 | grep -v "^Fra\|Saved\|^$\|INFO"
+      - uses: actions/upload-artifact@v4
+        with: { name: "p-${{ matrix.j.id }}", path: out/, compression-level: 0, retention-days: 2 }
+  join:
+    needs: go
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: studio/_cn }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "p-*", merge-multiple: true, path: out/ }
+      - run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg >/dev/null; cd out
+          mkdir -p ../studio/_cn/still; for f in */*.jpg; do if [ $(ls $(dirname $f) | wc -l) -lt 12 ]; then cp $f ../studio/_cn/still/$(echo $f | tr / _); fi; done; for d in *; do case $d in t_*) z=1080:1920;; *) z=1920:1080;; esac; echo $d $(ls $d | wc -l)
+          ffmpeg -v error -y -framerate 30 -pattern_type glob -i "$d/f*.jpg" -vf "scale=$z:flags=lanczos,unsharp=5:5:0.7:5:5:0" -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p ../studio/_cn/$d.mp4; done | tee ../studio/_cn/count.txt
+          cd ..; git config user.name bot; git config user.email bot@users.noreply.github.com; git add -f studio/_cn; git commit -qm "shield clips [skip ci]"; for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 5; done
