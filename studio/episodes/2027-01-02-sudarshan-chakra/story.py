@@ -1,6 +1,6 @@
 """Mission Sudarshan Chakra. Voice parvati_excited. 1 Jan 2027.
-3D: blender_shield.py → assets/v. Every text goes through tput() → check_text.py."""
-import glob, math, os, subprocess
+3D: blender_shield.py, blender_map.py → assets/v. Every text goes through tput() → check_text.py."""
+import glob, json, math, os, subprocess
 from functools import lru_cache
 import cv2
 import numpy as np
@@ -14,7 +14,7 @@ HIGHLIGHT, BORDERS = {}, []
 ZOOMS = [(58.0, 124.0, -18.0, 38.0), (88.0, 101.0, 1.0, 12.0), (67.0, 81.0, 4.0, 14.0)]
 NO_END_CARD = ("short",)
 SOFT_CUTS, TEXT_K = True, 1.0         # calm fades between scenes (feedback 28 Dec: pictures changed too fast)
-END_CREDIT = "PIB · Ministry of Defence · DRDO · 3D: made in Blender for illustration"
+END_CREDIT = "PIB · Ministry of Defence · DRDO · Map: NASA, Natural Earth · 3D: made in Blender for illustration"
 ILL = "3D animation: sirf samjhane ke liye"
 MAPSRC = "Map: Natural Earth (India's official view)"
 CX = W / 2
@@ -275,7 +275,7 @@ _extract()
 def _vn(shot): return len(glob.glob(os.path.join(CACHE, V3 + "_" + shot, "*.jpg")))
 
 
-FULL = ("weap", "hit", "drone", "kusha", "return", "radar"); ROOM = {"open": (.76, .5), "kill": (.82, 1.0), "layers": (.88, .5), "hosp": (.86, 0.0)}      # shot → (scale, 0 left … 1 right)
+FULL = ("night", "odisha", "weap", "hit", "drone", "kusha", "return", "radar"); ROOM = {"open": (.76, .5), "kill": (.82, 1.0), "layers": (.88, .5), "hosp": (.86, 0.0)}      # shot → (scale, 0 left … 1 right)
 
 
 CITY = ("open", "chakra", "return", "layers", "build", "kill", "inc"); _x = np.arange(256) / 255.0; _up = _x + (_x ** .60 - _x) * np.exp(-(_x / .33) ** 2); _up = np.maximum.accumulate(np.where(_up > .66, .66 + (_up - .66) * .85, _up)); UP = (_up * 255).astype(np.uint8)
@@ -305,6 +305,15 @@ def vid(img, shot, t, t0, band=(150, 110)):
 
 
 LIFT3 = np.clip(((lambda x: np.maximum(x + .10 * np.sin(2 * np.pi * (x - .5)) * .9, 0))(np.arange(256) / 255.0)) ** .92 * 262, 0, 255).astype(np.uint8)
+
+
+def scr3(shot, t, t0):
+    """where the places of the 3D map are in this picture"""
+    if shot not in _PJ: _PJ[shot] = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "map", V3 + "_" + shot + ".json")))
+    P = _PJ[shot]; return P[min(max(int(round(t * 30)) - int(round(t0 * 30)), 0), len(P) - 1)]
+
+
+_PJ = {}
 
 
 def wd(name, sec): return T(name) + sec                    # a spoken word: seconds after the line starts
@@ -360,16 +369,13 @@ def options_card():
 
 CH4 = ("7 May 2025", "15 August 2025", "23 August 2025", "23 July 2026")
 MOD = "Source: PIB, Ministry of Defence"; PHF = "Photo: Lucky181993, Ranjeet Chauhan (CC BY-SA 4.0) · Wikimedia Commons"; PHA = "Photo: Ank Kumar (CC BY-SA 4.0) · Wikimedia Commons"; REAL = "Asli photo: August 2025 ka test · PIB / DRDO"
-SITES = [(74.80, 34.08), (74.98, 33.92), (74.86, 32.73), (75.65, 32.27), (74.87, 31.63), (75.38, 31.38), (75.58, 31.33), (75.72, 31.43), (75.86, 30.90), (74.95, 30.21), (76.78, 30.73), (73.20, 28.07), (72.36, 27.13), (71.48, 25.81), (69.67, 23.25)]
 NAMED = ((0, "SRINAGAR", 1), (4, "AMRITSAR", -1), (10, "CHANDIGARH", 1), (12, "PHALODI", 1), (14, "BHUJ", 1))
-V_N0 = V2(79, 23.5 if WIDE else 25, 40, 31, 84); V_N1 = V2(71.6 if WIDE else 74.5, 28.8 if WIDE else 30.6, 26.5, 16.5, 82)
 
 
 def night(img, t, a):
     """the 15 places named in the ministry's release, one red dot each"""
-    e = T("stop"); scr, cam, lv = mapv(img, t, [(a - .4, V_N0), (a + .5, V_N0), (a + 2.3, V_N1), (e + 1, V_N1)]); s0 = wd("night", 2.9)
-    for i, p in enumerate(SITES): x, y, _ = scr(*p); pin(img, x, y, t, s0 + i * .13, RED_, 12)
-    for i, nm, sd in NAMED: x, y, _ = scr(*SITES[i]); label(img, nm, x + sd * (150 if WIDE else 165), y - 6, t, s0 + .3 + i * .13, None, WHITE, 32 if WIDE else 34)
+    vid(img, "night", t, a - .4, band=(150, 40)); P = scr3("night", t, a - .4); s0 = wd("night", 2.9)                              # real 3D map: blender_map.py
+    for i, nm, sd in NAMED: x, y = P[i]; label(img, nm, x + sd * (160 if WIDE else 175), y - 6, t, s0 + .3 + i * .13, None, WHITE, 32 if WIDE else 34)
     m, h = s0 - .25, wd("night", 4.5); J = [("{y}MAY 2025", a, m, 84, 88), ("EK HI {y}RAAT!", wd("night", .95), m, 124, 130), ("India ke {y}15 SAINIK", m, h, 88, 82), ("{y}THIKAANE{/} nishaane par", m + .5, h, 84, 78), ("{r}DRONES{/} + {r}MISSILES{/} se", h, None, 84, 82), ("hamle ki {r}KOSHISH!", wd("night", 5.9), None, 92, 92)]
     for i, (tx, q0, q1, zw, zt) in enumerate(J): head(img, tx, t, q0, q1, size=zw if WIDE else zt, **(dict(x=500, mw=800, y=(400, 540)[i % 2]) if WIDE else dict(y=(300, 425)[i % 2])))
 
@@ -443,15 +449,14 @@ def why(img, t, a): b, c, d = wd("why", 1.9), wd("why", 2.95), wd("why", 3.95); 
 def layer(img, t, a): b, c, d = wd("layer", 1.7), wd("layer", 3.55), wd("layer", 4.6); vid(img, "layers", t, a - .35, band=(140, 90)); credit(img, ILL, t, a); head(img, "Raksha Mantri ne bataya…", t, a, b, size=92); head(img, "Suraksha {y}3 LAYER{/} ki!", t, b, c, size=120); head(img, "Ek se bacha…", t, c, d, size=112); head(img, "{y}AGLI LAYER{/} taiyaar!", t, d, None, size=116)
 
 
-ODI = (87.02, 21.44)
 
 
 def real_w(img, t, d): paste(img, _bgd("iadws"), 1.0, (150, 120)); framed(img, "iadws", CX, 585, 1080, 720, t, d - .2)
 
 
 def can(img, t, a):
-    b, c, d = wd("can", 1.75), wd("can", 3.9), wd("can", 6.3); v0, v1 = V2(82, 22.5, 34, 26, 84), V2(85.5, 20.6, 13, 10, 82)
-    def m(): scr, cam, lv = mapv(img, t, [(a - .4, v0), (b + .4, v0), (b + 2.4, v1), (a + 20, v1)]); x, y, _ = scr(*ODI); pin(img, x, y, t, wd("can", 4.6), RED_, 17); label(img, "ODISHA KA TAT", x - 250, y + 6, t, wd("can", 4.7), d - .1, RED_, 42, WHITE)
+    b, c, d = wd("can", 1.75), wd("can", 3.9), wd("can", 6.3)
+    def m(): vid(img, "odisha", t, a - .4, band=(150, 40)); x, y = scr3("odisha", t, a - .4)[0]; label(img, "ODISHA KA TAT", x + 20, y + 95, t, wd("can", 4.7), d - .1, RED_, 42, WHITE)
     shots(img, t, [(a - .4, m), (d, lambda: real_w(img, t, d))], .5); head(img, "Kya India ye {y}BANA{/} sakta hai?", t, a, b, size=104); head(img, "Elaan ke sirf {y}8 DIN{/} baad…", t, b, c, size=108); head(img, "{y}DRDO{/} ne kiya ek test", t, c, None, size=108); credit(img, REAL, t, d + .2)
 
 

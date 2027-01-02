@@ -26,5 +26,11 @@
   "file": "kusha.jpg",
   "src": "PIB release 2288526, 23 Jul 2026",
   "by": "PIB / DRDO"
+ },
+ {
+  "file": "map/",
+  "src": "Colours: NASA Blue Marble Next Generation (GIBS). Heights: AWS Terrain Tiles (Mapzen, SRTM, GMTED2010, ETOPO1). Border: Natural Earth, India view",
+  "by": "NASA Earth Observatory; Mapzen; Natural Earth",
+  "lic": "public domain / open data"
  }
 ]
