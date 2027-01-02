@@ -1,65 +1,24 @@
-"""Search Wikimedia Commons for freely licensed photos and save candidates + licence info (index.json).
-The chat workspace cannot reach Wikimedia, so this runs on a GitHub runner from a temporary branch
-that carries a one-off workflow (never merged). Edit QUERIES, then: python studio/fetch_commons.py OUT_DIR"""
-import json, os, re, sys, time, urllib.parse, urllib.request
-
-UA = {"User-Agent": "SmartStudyIndia-studio/1.0 (https://github.com/hhmprodesign/ca-agent)"}
-API = "https://commons.wikimedia.org/w/api.php"
-OK = re.compile(r"^(public domain|pd|cc0|cc[ -]by(-sa)?([ -][0-9.]+)?( [a-z]+)?)", re.I)
-BAD = re.compile(r"\b(nc|nd)\b", re.I)
-
-QUERIES = {
-  'gate': ['Lahori Gate Red Fort Delhi', 'Red Fort Delhi facade flag'],
-  'qr': ['QRSAM', 'DRDO missile launch'],
-}
-
-def get(params):
-    q = urllib.parse.urlencode({**params, "format": "json"})
-    with urllib.request.urlopen(urllib.request.Request(API + "?" + q, headers=UA), timeout=60) as r:
-        return json.load(r)
-
-def clean(html):
-    return re.sub(r"<[^>]+>", "", html or "").strip()
-
-out = sys.argv[1]; os.makedirs(out, exist_ok=True)
-index = []
-for key, qs in QUERIES.items():
-    seen, n = set(), 0
-    for q in qs:
-        d = get({"action": "query", "generator": "search", "gsrsearch": f"filetype:bitmap {q}",
-                 "gsrnamespace": 6, "gsrlimit": 30, "prop": "imageinfo",
-                 "iiprop": "url|size|extmetadata|mime", "iiurlwidth": 1600})
-        for _ in range(12):
-            if "error" not in d: break
-            time.sleep(20); d = get({"action": "query", "generator": "search", "gsrsearch": f"filetype:bitmap {q}", "gsrnamespace": 6, "gsrlimit": 30, "prop": "imageinfo", "iiprop": "url|size|extmetadata|mime", "iiurlwidth": 1600})
-        print(key, q, list(d)[:4], len(d.get("query", {}).get("pages", {})), str(d.get("error", ""))[:200], flush=True)
-        pages = sorted(d.get("query", {}).get("pages", {}).values(), key=lambda p: p.get("index", 99))
-        for p in pages:
-            if n >= 8: break
-            ii = (p.get("imageinfo") or [{}])[0]; m = ii.get("extmetadata", {})
-            lic = clean(m.get("LicenseShortName", {}).get("value"))
-            if p["title"] in seen or not OK.match(lic) or BAD.search(lic): continue
-            if ii.get("mime") not in ("image/jpeg", "image/png") or min(ii.get("width", 0), ii.get("height", 0)) < 900: continue
-            seen.add(p["title"]); n += 1
-            fn = f"{key}_{n:02d}.jpg"
-            req = urllib.request.Request(ii.get("thumburl") or ii["url"], headers=UA)
-            with urllib.request.urlopen(req, timeout=120) as r, open(os.path.join(out, fn), "wb") as f:
-                f.write(r.read())
-            index.append({"file": fn, "animal": key, "title": p["title"], "license": lic,
-                          "artist": clean(m.get("Artist", {}).get("value")),
-                          "date": clean(m.get("DateTimeOriginal", {}).get("value")),
-                          "desc": clean(m.get("ImageDescription", {}).get("value"))[:300],
-                          "size": [ii.get("width"), ii.get("height")], "page": ii.get("descriptionurl")})
-            time.sleep(1)
-        time.sleep(1)
-json.dump(index, open(os.path.join(out, "index.json"), "w"), indent=1, ensure_ascii=False)
-print(len(index), "photos")
-
-
-# official release pictures
-for prid in ("2160257",):
-    try:
-        h = urllib.request.urlopen(urllib.request.Request(f"https://www.pib.gov.in/PressReleasePage.aspx?PRID={prid}&reg=3&lang=1", headers={"User-Agent": "Mozilla/5.0"}), timeout=60).read().decode("utf8", "ignore")
-        im = list(dict.fromkeys(re.findall(r"https://static\.pib\.gov\.in/[^\"' )]+?\.(?:jpg|jpeg|png|JPG)", h))); print(prid, re.findall(r"<title>(.*?)</title>", h, re.S)[:1], im[:8], flush=True)
-        for i, u in enumerate(im[:6]): open(os.path.join(out, f"pib_{prid}_{i}.jpg"), "wb").write(urllib.request.urlopen(urllib.request.Request(u.replace(" ", "%20"), headers={"User-Agent": "Mozilla/5.0"}), timeout=60).read())
-    except Exception as e: print(prid, "failed", e, flush=True)
+"""India and its neighbours: real heights (AWS Terrain Tiles) and real colours (NASA Blue Marble Next Generation, public domain), both in web Mercator."""
+import io, math, os, time, urllib.request, subprocess, sys
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", "numpy", "pillow"])
+import numpy as np
+from PIL import Image
+from concurrent.futures import ThreadPoolExecutor
+out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out"); os.makedirs(out, exist_ok=True)
+def get(u):
+    for k in range(6):
+        try: return urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 ssi-studio"}), timeout=60).read()
+        except Exception as e: err = e; time.sleep(2 + 3 * k)
+    raise err
+def rng(z, lo0, lo1, la0, la1):
+    n = 2 ** z; X = lambda lo: int((lo + 180) / 360 * n); Y = lambda la: int((1 - math.asinh(math.tan(math.radians(la))) / math.pi) / 2 * n); return range(X(lo0), X(lo1) + 1), range(Y(la1), Y(la0) + 1)
+def mosaic(z, url, conv, dtype, ch):
+    xs, ys = rng(z, 52, 110, -4, 45); M = np.zeros((len(ys) * 256, len(xs) * 256) + ch, dtype)
+    def one(a): x, y = a; i, j = (y - ys[0]) * 256, (x - xs[0]) * 256; M[i:i + 256, j:j + 256] = conv(np.array(Image.open(io.BytesIO(get(url(z, x, y)))).convert("RGB")))
+    with ThreadPoolExecutor(12) as p: list(p.map(one, [(x, y) for x in xs for y in ys]))
+    print(z, xs, ys, M.shape, M.min(), M.max(), flush=True); return M, xs, ys
+D, xs, ys = mosaic(7, lambda z, x, y: f"https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png", lambda a: (a[..., 0].astype(np.float32) * 256 + a[..., 1] + a[..., 2] / 256 - 32768).round().astype(np.int16), np.int16, ())
+np.savez_compressed(out + "/dem.npz", d=D, x0=xs[0], y0=ys[0], z=7)
+C, xs, ys = mosaic(8, lambda z, x, y: f"https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_NextGeneration/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg", lambda a: a, np.uint8, (3,))
+Image.fromarray(C).save(out + "/sat.jpg", quality=90); open(out + "/sat.txt", "w").write(f"{xs[0]} {ys[0]} 8 {C.shape}")
+for f in os.listdir(out): print(f, os.path.getsize(os.path.join(out, f)) // 1000, "KB")
