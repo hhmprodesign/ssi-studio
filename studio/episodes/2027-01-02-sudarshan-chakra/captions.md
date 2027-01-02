@@ -53,7 +53,7 @@ Shri Krishna ke CHAKRA par naam, MISSILE rokna kaam! | Mission Sudarshan Chakra
 India ka MISSILE KAVACH kaise kaam karega? | Mission Sudarshan Chakra Explained
 ```
 ```
-UPSC 2026 mein pucha: Mission SUDARSHAN CHAKRA kya hai? | DRDO | Full Explained
+UPSC 2026 mein poocha: Mission SUDARSHAN CHAKRA kya hai? | DRDO | Full Explained
 ```
 
 ## YouTube: description (long)
@@ -98,5 +98,5 @@ Mission Sudarshan Chakra, Sudarshan Chakra, DRDO, air defence, missile shield, I
 
 ## Pinned answer: Reel and Short (same question in the full video)
 ```
-✅ Answer: B) 15 August 2025, Lal Qila se. 23 August 2025 ko DRDO ka IADWS test hua tha, isliye kai log confuse ho gaye! Kitne logon ne sahi answer diya? 👏
+✅ Answer: B) 15 August 2025, Lal Qila se. 23 August 2025 ko DRDO ka IADWS test hua tha, isliye confuse mat hona! Kitne logon ne sahi answer diya? 👏
 ```
