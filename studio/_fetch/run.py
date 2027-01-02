@@ -1,6 +1,5 @@
 """India and its neighbours: real heights (AWS Terrain Tiles) and real colours (NASA Blue Marble Next Generation, public domain), both in web Mercator."""
 import io, math, os, time, urllib.request, subprocess, sys
-subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--break-system-packages", "numpy", "pillow"])
 import numpy as np
 from PIL import Image
 from concurrent.futures import ThreadPoolExecutor
