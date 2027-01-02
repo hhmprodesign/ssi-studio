@@ -9,11 +9,9 @@ OK = re.compile(r"^(public domain|pd|cc0|cc[ -]by(-sa)?([ -][0-9.]+)?( [a-z]+)?)
 BAD = re.compile(r"\b(nc|nd)\b", re.I)
 
 QUERIES = {
-  'fort': ['Red Fort Delhi Lahori Gate', 'Lal Qila Delhi facade', 'Red Fort Delhi panorama'],
-  'qrsam': ['QRSAM missile DRDO', 'Quick Reaction Surface to Air Missile India', 'IADWS DRDO'],
-  'kusha': ['Kusha missile DRDO', 'DRDO surface to air missile launch Odisha', 'Akash missile launch test'],
-  'vsh': ['VSHORADS DRDO', 'DRDO laser weapon', 'Directed energy weapon DRDO'],
-  'parl': ['Chandipur beach Odisha Integrated Test Range', 'Abdul Kalam Island'],
+  'fort': ['Red Fort Delhi', 'Red Fort Lahori Gate', 'Lal Qila', 'Red Fort Independence Day'],
+  'msl': ['QRSAM', 'Akash missile', 'Indian surface-to-air missile launch', 'DRDO missile'],
+  'rly': ['New Delhi railway station night', 'Chhatrapati Shivaji Terminus night'],
 }
 
 def get(params):
@@ -32,6 +30,7 @@ for key, qs in QUERIES.items():
         d = get({"action": "query", "generator": "search", "gsrsearch": f"filetype:bitmap {q}",
                  "gsrnamespace": 6, "gsrlimit": 30, "prop": "imageinfo",
                  "iiprop": "url|size|extmetadata|mime", "iiurlwidth": 1600})
+        print(key, q, list(d)[:4], len(d.get("query", {}).get("pages", {})), str(d.get("error", ""))[:200], flush=True)
         pages = sorted(d.get("query", {}).get("pages", {}).values(), key=lambda p: p.get("index", 99))
         for p in pages:
             if n >= 8: break
@@ -54,3 +53,11 @@ for key, qs in QUERIES.items():
 json.dump(index, open(os.path.join(out, "index.json"), "w"), indent=1, ensure_ascii=False)
 print(len(index), "photos")
 
+
+# official release pictures
+for prid in ("2288526", "2160183", "2272327"):
+    try:
+        h = urllib.request.urlopen(urllib.request.Request(f"https://www.pib.gov.in/PressReleasePage.aspx?PRID={prid}&reg=3&lang=1", headers={"User-Agent": "Mozilla/5.0"}), timeout=60).read().decode("utf8", "ignore")
+        im = list(dict.fromkeys(re.findall(r"https://static\.pib\.gov\.in/[^\"' )]+?\.(?:jpg|jpeg|png|JPG)", h))); print(prid, re.findall(r"<title>(.*?)</title>", h, re.S)[:1], im[:8], flush=True)
+        for i, u in enumerate(im[:6]): open(os.path.join(out, f"pib_{prid}_{i}.jpg"), "wb").write(urllib.request.urlopen(urllib.request.Request(u.replace(" ", "%20"), headers={"User-Agent": "Mozilla/5.0"}), timeout=60).read())
+    except Exception as e: print(prid, "failed", e, flush=True)
