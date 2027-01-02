@@ -275,12 +275,23 @@ _extract()
 def _vn(shot): return len(glob.glob(os.path.join(CACHE, V3 + "_" + shot, "*.jpg")))
 
 
-FULL = ("weap", "hit", "drone", "kusha", "return", "radar"); ROOM = {"kill": (.82, 1.0), "layers": (.88, .5), "hosp": (.86, 0.0)}      # shot → (scale, 0 left … 1 right)
+FULL = ("weap", "hit", "drone", "kusha", "return", "radar"); ROOM = {"open": (.76, .5), "kill": (.82, 1.0), "layers": (.88, .5), "hosp": (.86, 0.0)}      # shot → (scale, 0 left … 1 right)
+
+
+CITY = ("open", "chakra", "return", "layers", "build", "kill", "inc"); _x = np.arange(256) / 255.0; _up = _x + (_x ** .60 - _x) * np.exp(-(_x / .33) ** 2); _up = np.maximum.accumulate(np.where(_up > .66, .66 + (_up - .66) * .85, _up)); UP = (_up * 255).astype(np.uint8)
+
+
+def town(a, shot, f=999):
+    """city shots: walls, roofs and streets come up out of the dark and the lamps stay back; the sky keeps its depth"""
+    h, w = a.shape[:2]
+    if WIDE and shot in ("layers", "build", "open") and (shot != "open" or f > 92):                     # the low sun's mirror image in the river: calmer
+        y0, x1 = int(h * .74), int(w * .34); c = a[y0:, :x1]; m = cv2.erode((c.max(2) > 120).astype(np.float32), np.ones((9, 9))); m = np.clip(cv2.GaussianBlur(cv2.dilate(m, np.ones((31, 31))), (0, 0), 9), 0, 1)[..., None]; a = a.copy(); a[y0:, :x1] = (c * (1 - m) + np.minimum(c, 150) * .36 * m).astype(np.uint8)
+    k = np.clip((np.arange(h) / h - .34) / .26, 0, 1)[:, None, None]; k = (k * k * (3 - 2 * k) * 256).astype(np.uint16); return ((a * (256 - k) + cv2.LUT(a, UP) * k) >> 8).astype(np.uint8)
 
 
 def room(a, WSC=.80, side=.5):
     """wide night shots: the picture a little smaller and lower, so the headline has empty sky above it"""
-    w, h = int(W * WSC), int(H * WSC); x0, y0 = int((W - w) * side), H - h; b = cv2.copyMakeBorder(cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA), y0, 0, x0, W - w - x0, cv2.BORDER_REFLECT_101); c = b[y0:y0 + 12].reshape(-1, 3); c = np.median(c, 0) * .8
+    w, h = int(W * WSC), int(H * WSC); x0, y0 = int((W - w) * side), H - h; t_ = 130; k_ = np.arange(W) - x0; tri = lambda q: np.where(q % (2 * t_) < t_, q % (2 * t_), 2 * t_ - 1 - q % (2 * t_)); ix = np.where(k_ < 0, tri(-k_ - 1), np.where(k_ >= w, w - 1 - tri(k_ - w), k_)); b = cv2.copyMakeBorder(cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA)[:, ix], y0, 0, 0, 0, cv2.BORDER_REFLECT_101); c = b[y0:y0 + 12].reshape(-1, 3); c = np.median(c, 0) * .8
     k = np.clip((y0 + 70 - np.arange(y0 + 70)) / 130, 0, 1)[:, None, None]; k = k * k * (3 - 2 * k); b[:y0 + 70] = (b[:y0 + 70] * (1 - k) + c * k).astype(np.uint8); return b
 
 
@@ -288,6 +299,7 @@ def vid(img, shot, t, t0, band=(150, 110)):
     """the 3D shot, exactly one rendered picture per video frame (no skipped or repeated pictures); t0 = when it starts"""
     f = min(max(1 + int(round(t * 30)) - int(round(t0 * 30)), 1), _vn(shot)); a = cv2.imread(os.path.join(CACHE, V3 + "_" + shot, "%04d.jpg" % f))[..., ::-1]
     if shot == "radar": a = cv2.convertScaleAbs(a, alpha=1.45)
+    if shot in CITY: a, band = town(a, shot, f), (band[0], 0)
     if WIDE and shot not in FULL: a, band = room(a, *ROOM.get(shot, (.80, .5))), (90, band[1])
     paste(img, cv2.LUT(a, LIFT3), 1.0, band, False)
 
