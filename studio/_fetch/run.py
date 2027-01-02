@@ -9,9 +9,8 @@ OK = re.compile(r"^(public domain|pd|cc0|cc[ -]by(-sa)?([ -][0-9.]+)?( [a-z]+)?)
 BAD = re.compile(r"\b(nc|nd)\b", re.I)
 
 QUERIES = {
-  'fort': ['Red Fort Delhi', 'Red Fort Lahori Gate', 'Lal Qila', 'Red Fort Independence Day'],
-  'msl': ['QRSAM', 'Akash missile', 'Indian surface-to-air missile launch', 'DRDO missile'],
-  'rly': ['New Delhi railway station night', 'Chhatrapati Shivaji Terminus night'],
+  'gate': ['Lahori Gate Red Fort Delhi', 'Red Fort Delhi facade flag'],
+  'qr': ['QRSAM', 'DRDO missile launch'],
 }
 
 def get(params):
@@ -30,6 +29,9 @@ for key, qs in QUERIES.items():
         d = get({"action": "query", "generator": "search", "gsrsearch": f"filetype:bitmap {q}",
                  "gsrnamespace": 6, "gsrlimit": 30, "prop": "imageinfo",
                  "iiprop": "url|size|extmetadata|mime", "iiurlwidth": 1600})
+        for _ in range(12):
+            if "error" not in d: break
+            time.sleep(20); d = get({"action": "query", "generator": "search", "gsrsearch": f"filetype:bitmap {q}", "gsrnamespace": 6, "gsrlimit": 30, "prop": "imageinfo", "iiprop": "url|size|extmetadata|mime", "iiurlwidth": 1600})
         print(key, q, list(d)[:4], len(d.get("query", {}).get("pages", {})), str(d.get("error", ""))[:200], flush=True)
         pages = sorted(d.get("query", {}).get("pages", {}).values(), key=lambda p: p.get("index", 99))
         for p in pages:
@@ -55,7 +57,7 @@ print(len(index), "photos")
 
 
 # official release pictures
-for prid in ("2288526", "2160183", "2272327"):
+for prid in ("2160257",):
     try:
         h = urllib.request.urlopen(urllib.request.Request(f"https://www.pib.gov.in/PressReleasePage.aspx?PRID={prid}&reg=3&lang=1", headers={"User-Agent": "Mozilla/5.0"}), timeout=60).read().decode("utf8", "ignore")
         im = list(dict.fromkeys(re.findall(r"https://static\.pib\.gov\.in/[^\"' )]+?\.(?:jpg|jpeg|png|JPG)", h))); print(prid, re.findall(r"<title>(.*?)</title>", h, re.S)[:1], im[:8], flush=True)
