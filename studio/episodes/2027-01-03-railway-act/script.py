@@ -52,3 +52,8 @@ _R = "hook guess reveal count law linen court seat stone hurt stove exam_s comme
 _LONG = ("hook guess reveal count law linen court seat stone hurt stove wait name pass assent old sec third bullet rules "
          "rpf snatch nia niaact trap cut minor bond fifty quiz answer card sub").split()
 CUTS = {"short": [N[k] for k in _R], "long": [N[k] for k in _LONG]}
+GAPS = {N[k]: .30 for k in N}
+GAPS.update({N["hook"]: .25, N["guess"]: .45, N["quiz"]: 4.6, N["answer"]: .6, N["card"]: 7.5})
+GAPS_SHORT = {N[k]: .06 for k in _R}      # every clip already ends with ~0.12 s of silence
+GAPS_SHORT.update({N["hook"]: .15, N["guess"]: .40, N["reveal"]: .15})
+TAIL_SHORT = 1.5          # no end card: the Reel loops
