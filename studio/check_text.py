@@ -31,7 +31,7 @@ for s in st.SCENES:
         continue
     j = next((x for x in S.CUT.lines[S.CUT.lines.index(i) + 1:] if x in own), None); t0 = S.CUT.start[i] - (.15 if own[0] != i else S.CUT.start[i]); t1 = (S.CUT.start[j] + .05) if j else S.CUT.dur
     src = [("SOURCE",) + ((W / 2 - 420, 1772, W / 2 + 420, 1808) if not st.WIDE else (20, H - 42, 1000, H - 8)) + (1,)] if s.get("src") else []
-    fn = getattr(st, {"spring": "spring_", "sky": "sky_", "floor": "floor_", "quiz": "quiz_bg", "open": "open_"}.get(inv[i], inv[i]), None)
+    fn = getattr(st, {"spring": "spring_", "sky": "sky_", "floor": "floor_", "quiz": "quiz_bg", "open": "open_", "name": "name_", "two": "two_"}.get(inv[i], inv[i]), None)
     if fn is None:
         continue
     for t in np.arange(t0, t1, 1 / 15):

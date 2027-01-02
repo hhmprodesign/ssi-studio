@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from scenes import *          # noqa: F401,F403
 import scenes as S
 import mapkit as mk, paths
-from script import EXAM_CARD, N
+from script import EXAM_CARD, N, _LONG, _R
 
 HIGHLIGHT, BORDERS = {}, []
 ZOOMS = [(58.0, 124.0, -18.0, 38.0), (88.0, 101.0, 1.0, 12.0), (67.0, 81.0, 4.0, 14.0)]
@@ -159,7 +159,7 @@ def live(name, t, hz, amp=2.4):
 
 def shots(img, t, items, d=.45):
     """calm picture changes: [(start, draw)] — the next picture fades in softly over the one before"""
-    i = max([j for j, (s, _) in enumerate(items) if t >= s] or [0]); k = ease(ramp(t, items[i][0], items[i][0] + d)) if i else 1.0
+    i = max([j for j, (s, _) in enumerate(items) if t >= s] or [0]); k = smooth(ramp(t, items[i][0], items[i][0] + d)) if i else 1.0
     if k >= 1:
         items[i][1](); return
     items[i - 1][1](); old = img.copy(); items[i][1](); img.paste(Image.blend(old, img, k), (0, 0))
@@ -242,7 +242,7 @@ def part(P, q):
 
 def credit(img, text, t, t0, until=None):
     """small truth tag"""
-    x, y = (W - 230, 1000) if WIDE else (CX, 1480); tput(img, pill_sprite(text, 28 if WIDE else 38, (16, 28, 66), WHITE), x, y, fade(t, t0, until), 1.0, "tag")
+    x, y = (W - 230, 1000) if WIDE else (CX, 1585); tput(img, pill_sprite(text, 28 if WIDE else 38, (16, 28, 66), WHITE), x, y, fade(t, t0, until), 1.0, "tag")
 
 
 @lru_cache(64)
@@ -275,9 +275,21 @@ _extract()
 def _vn(shot): return len(glob.glob(os.path.join(CACHE, V3 + "_" + shot, "*.jpg")))
 
 
+FULL = ("weap", "hit", "drone", "kusha", "return", "radar"); ROOM = {"kill": (.82, 1.0), "layers": (.88, .5), "hosp": (.86, 0.0)}      # shot → (scale, 0 left … 1 right)
+
+
+def room(a, WSC=.80, side=.5):
+    """wide night shots: the picture a little smaller and lower, so the headline has empty sky above it"""
+    w, h = int(W * WSC), int(H * WSC); x0, y0 = int((W - w) * side), H - h; b = cv2.copyMakeBorder(cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA), y0, 0, x0, W - w - x0, cv2.BORDER_REFLECT_101); c = b[y0:y0 + 12].reshape(-1, 3); c = np.median(c, 0) * .8
+    k = np.clip((y0 + 70 - np.arange(y0 + 70)) / 130, 0, 1)[:, None, None]; k = k * k * (3 - 2 * k); b[:y0 + 70] = (b[:y0 + 70] * (1 - k) + c * k).astype(np.uint8); return b
+
+
 def vid(img, shot, t, t0, band=(150, 110)):
     """the 3D shot, exactly one rendered picture per video frame (no skipped or repeated pictures); t0 = when it starts"""
-    f = min(max(1 + int(round(t * 30)) - int(round(t0 * 30)), 1), _vn(shot)); a = cv2.imread(os.path.join(CACHE, V3 + "_" + shot, "%04d.jpg" % f))[..., ::-1]; paste(img, cv2.LUT(a, LIFT3), 1.0, band, False)
+    f = min(max(1 + int(round(t * 30)) - int(round(t0 * 30)), 1), _vn(shot)); a = cv2.imread(os.path.join(CACHE, V3 + "_" + shot, "%04d.jpg" % f))[..., ::-1]
+    if shot == "radar": a = cv2.convertScaleAbs(a, alpha=1.45)
+    if WIDE and shot not in FULL: a, band = room(a, *ROOM.get(shot, (.80, .5))), (90, band[1])
+    paste(img, cv2.LUT(a, LIFT3), 1.0, band, False)
 
 
 LIFT3 = np.clip(((lambda x: np.maximum(x + .10 * np.sin(2 * np.pi * (x - .5)) * .9, 0))(np.arange(256) / 255.0)) ** .92 * 262, 0, 255).astype(np.uint8)
@@ -295,12 +307,178 @@ def hook(img, t, a):
     credit(img, ILL, t, .2)
     two(img, "Naam {y}SHRI KRISHNA{/}", "ke {y}CHAKRA{/} par…", t, -1, -1, k, (84, 112) if WIDE else (82, 112))
     two(img, "Kaam {y}MISSILE{/} ko", "{y}HAWA MEIN{/} ROKNA!", t, k, k + .30, c, (84, 112) if WIDE else (84, 88))
-    two(img, "Kya hai ye", "{y}MISSION?", t, c, c + .2, e, (84, 128) if WIDE else (88, 138))
+    two(img, "Kya hai ye", "{y}MISSION?", t, c, c + .2, e, (84, 128) if WIDE else (84, 118))
 
 
-def one(name, fn, src=ILL):
+@lru_cache(12)
+def _bgd(name):
+    a = _photo(name, 2400); s = max(W / a.shape[1], H / a.shape[0]) * 1.1 / 8; a = cv2.resize(a, None, fx=s, fy=s, interpolation=cv2.INTER_AREA); a = cv2.GaussianBlur(a, (0, 0), 7); y, x = (a.shape[0] - H // 8) // 2, (a.shape[1] - W // 8) // 2; return cv2.convertScaleAbs(cv2.resize(a[y:y + H // 8, x:x + W // 8], (W, H), interpolation=cv2.INTER_CUBIC), alpha=.62)
+
+
+def place_pic(img, a, bg, s, cx, cy, X, Y, feather=150):
+    """picture `a` at scale s with its point (cx, cy) at (X, Y); top and bottom melt into the blurred copy"""
+    h, w = a.shape[:2]; M = np.float32([[s, 0, X - cx * w * s], [0, s, Y - cy * h * s]]); o = cv2.warpAffine(a, M, (W, H), flags=cv2.INTER_AREA if s < .8 else cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); y0, y1 = M[1, 2], M[1, 2] + h * s; yy = np.arange(H, dtype=np.float32); k = np.clip((yy - y0) / feather, 0, 1) * np.clip((y1 - yy) / feather, 0, 1); k = k * k * (3 - 2 * k)
+    x0, x1 = M[0, 2], M[0, 2] + w * s; xx = np.arange(W, dtype=np.float32); kx = np.clip((xx - x0) / feather, 0, 1) * np.clip((x1 - xx) / feather, 0, 1) if x0 > 0 or x1 < W else np.ones(W, np.float32); k = (k[:, None] * kx[None] * 255).astype(np.uint8); k3 = cv2.merge([k] * 3)
+    paste(img, cv2.add(cv2.multiply(o, k3, scale=1 / 255), cv2.multiply(bg, cv2.bitwise_not(k3), scale=1 / 255)), 1.0, (130, 110), False); return lambda x, y: (M[0, 2] + x * w * s, M[1, 2] + y * h * s)
+
+
+def exam_card(n):
+    w, rh = 1460, 104; h = 130 + rh * len(EXAM_CARD) + 24; s = Image.new("RGBA", (w + 80, h + 80), (0, 0, 0, 0)); ImageDraw.Draw(s).rounded_rectangle((40, 56, 40 + w, 56 + h), 44, fill=(0, 0, 0, 200)); s = s.filter(ImageFilter.GaussianBlur(18)); d = ImageDraw.Draw(s)
+    d.rounded_rectangle((40, 40, 40 + w, 40 + h), 44, fill=(252, 253, 255)); d.rounded_rectangle((40, 40, 40 + w, 170), 44, fill=ORANGE); d.rectangle((40, 110, 40 + w, 170), fill=ORANGE); d.text((84, 105), "MISSION SUDARSHAN CHAKRA", font=mk.MONT(56, 900), anchor="lm", fill=NAVY); d.text((w, 105), "UPSC · SSC · RRB", font=mk.MONT(32, 850), anchor="rm", fill=NAVY)
+    for i, (k, v) in enumerate(EXAM_CARD[:n]):
+        y = 190 + i * rh
+        if i % 2 == 0: d.rounded_rectangle((60, y, 20 + w, y + rh - 8), 18, fill=(238, 243, 252))
+        d.text((92, y + rh / 2 - 4), k, font=mk.MONT(38, 700), anchor="lm", fill=(70, 84, 120)); d.text((w - 12, y + rh / 2 - 4), v, font=mk.MONT(40, 900), anchor="rm", fill=NAVY)
+    return s
+
+
+exam_card = lru_cache(8)(exam_card)
+
+
+@lru_cache(2)
+def options_card():
+    w, h = 920, 790; s = Image.new("RGBA", (w + 60, h + 60), (0, 0, 0, 0)); ImageDraw.Draw(s).rounded_rectangle((30, 44, 30 + w, 44 + h), 46, fill=(0, 0, 0, 170)); s = s.filter(ImageFilter.GaussianBlur(14)); d = ImageDraw.Draw(s); m = 30 + w / 2
+    d.rounded_rectangle((30, 30, 30 + w, 30 + h), 46, fill=(255, 255, 255, 250)); d.rounded_rectangle((m - 240, 62, m + 240, 138), 38, fill=ORANGE); d.text((m, 100), "EXAM QUESTION", font=mk.MONT(44, 900), anchor="mm", fill=WHITE)
+    d.text((m, 200), "Mission Sudarshan Chakra", font=mk.MONT(46, 900), anchor="mm", fill=NAVY); d.text((m, 264), "ka elaan kab hua?", font=mk.MONT(46, 900), anchor="mm", fill=NAVY)
+    for i, o in enumerate(CH4):
+        y = 332 + i * 116; d.rounded_rectangle((78, y, w - 18, y + 96), 48, fill=(236, 241, 250), outline=(200, 212, 235), width=4); d.ellipse((90, y + 12, 162, y + 84), fill=NAVY); d.text((126, y + 48), "ABCD"[i], font=mk.MONT(42, 900), anchor="mm", fill=WHITE); d.text((196, y + 48), o, font=mk.MONT(52, 850), anchor="lm", fill=NAVY)
+    return s
+
+
+
+CH4 = ("7 May 2025", "15 August 2025", "23 August 2025", "23 July 2026")
+MOD = "Source: PIB, Ministry of Defence"; PHF = "Photo: Lucky181993, Ranjeet Chauhan (CC BY-SA 4.0) · Wikimedia Commons"; PHA = "Photo: Ank Kumar (CC BY-SA 4.0) · Wikimedia Commons"; REAL = "Asli photo: August 2025 ka test · PIB / DRDO"
+SITES = [(74.80, 34.08), (74.98, 33.92), (74.86, 32.73), (75.65, 32.27), (74.87, 31.63), (75.38, 31.38), (75.58, 31.33), (75.72, 31.43), (75.86, 30.90), (74.95, 30.21), (76.78, 30.73), (73.20, 28.07), (72.36, 27.13), (71.48, 25.81), (69.67, 23.25)]
+NAMED = ((0, "SRINAGAR", 1), (4, "AMRITSAR", -1), (10, "CHANDIGARH", 1), (12, "PHALODI", 1), (14, "BHUJ", 1))
+V_N0 = V2(79, 23.5 if WIDE else 25, 40, 31, 84); V_N1 = V2(71.6 if WIDE else 74.5, 28.8 if WIDE else 30.6, 26.5, 16.5, 82)
+
+
+def night(img, t, a):
+    """the 15 places named in the ministry's release, one red dot each"""
+    e = T("stop"); scr, cam, lv = mapv(img, t, [(a - .4, V_N0), (a + .5, V_N0), (a + 2.3, V_N1), (e + 1, V_N1)]); s0 = wd("night", 2.9)
+    for i, p in enumerate(SITES): x, y, _ = scr(*p); pin(img, x, y, t, s0 + i * .13, RED_, 12)
+    for i, nm, sd in NAMED: x, y, _ = scr(*SITES[i]); label(img, nm, x + sd * (150 if WIDE else 165), y - 6, t, s0 + .3 + i * .13, None, WHITE, 32 if WIDE else 34)
+    m, h = s0 - .25, wd("night", 4.5); J = [("{y}MAY 2025", a, m, 84, 88), ("EK HI {y}RAAT!", wd("night", .95), m, 124, 130), ("India ke {y}15 SAINIK", m, h, 88, 82), ("{y}THIKAANE{/} nishaane par", m + .5, h, 84, 78), ("{r}DRONES{/} + {r}MISSILES{/} se", h, None, 84, 82), ("hamle ki {r}KOSHISH!", wd("night", 5.9), None, 92, 92)]
+    for i, (tx, q0, q1, zw, zt) in enumerate(J): head(img, tx, t, q0, q1, size=zw if WIDE else zt, **(dict(x=500, mw=800, y=(400, 540)[i % 2]) if WIDE else dict(y=(300, 425)[i % 2])))
+
+
+def stop(img, t, a):
+    c = wd("stop", 2.3); shots(img, t, [(a - .4, lambda: vid(img, "launch", t, a - .4, band=(110, 80))), (c - .1, lambda: vid(img, "hosp", t, c - .15, band=(150, 90)))], .45); credit(img, ILL, t, a - .2)
+    two(img, "India ke {y}AIR DEFENCE", "ne unhe {y}ROK DIYA!", t, a, wd("stop", 1.4), c, (88, 112) if WIDE else (78, 100)); head(img, "Par agla {y}KAVACH{/}…", t, c, None, size=88, y=96 if WIDE else 300); head(img, "{y}HOSPITAL{/} + {y}RAILWAY{/} bhi!", t, wd("stop", 3.3), None, size=96 if WIDE else 72, y=900 if WIDE else 425)
+
+
+def name_(img, t, a):
+    b, c, d = wd("name", 2.45), wd("name", 3.9), wd("name", 4.95); vid(img, "chakra", t, a - .35, band=(150, 90)); credit(img, ILL, t, a)
+    two(img, "{y}MISSION", "{y}SUDARSHAN CHAKRA", t, wd("name", .5), wd("name", .9), b, (96, 112) if WIDE else (100, 84)); two(img, "Shri Krishna ke", "{y}CHAKRA{/} ki tarah", t, b, wd("name", 3.1), c, (84, 104)); head(img, "{y}SATEEK NISHAANA", t, c, d, size=124 if WIDE else 100); two(img, "Aur dushman ko", "{y}JAWAB!", t, d, d + .4, None, (84, 128) if WIDE else (88, 140))
+
+
+def radar(img, t, a): vid(img, "radar", t, a - .35, band=(140, 90)); credit(img, ILL, t, a); two(img, "1. {y}RADAR{/} khatre ko", "{y}DOOR{/} se pakdega", t, a, wd("radar", .9), None, (88, 100))
+
+
+def cmd(img, t, a): b = wd("cmd", 1.6); vid(img, "cmd", t, a - .35, band=(245, 110)); credit(img, ILL, t, a); two(img, "2. {y}COMMAND CENTRE", "tay karega…", t, a, wd("cmd", .7), b, (80, 104)); two(img, "Kaunsa {y}HATHIYAR", "chalega?", t, b, b + .35, None, (88, 124))
+
+
+def gone(img, t, a): vid(img, "kill", t, a - .18, band=(120, 80)); credit(img, ILL, t, a); two(img, "3. Khatra", "{y}HAWA MEIN{/} KHATAM!", t, a, wd("gone", .5), None, (88, 76))
+
+
+def real_t(img, t, a):
+    """the ministry's own picture of the test, whole, as a print over its blurred copy"""
+    paste(img, _bgd("iadws"), 1.0, (150, 120)); framed(img, "iadws", CX, 890, 960, 640, t, a - .4, z=1.0)
+
+
+def proof(img, t, a):
+    b, c, d = wd("proof", 2.2), wd("proof", 3.6), wd("proof", 4.4); z = a - .30; shots(img, t, [(a - .4, lambda: real_t(img, t, a)), (b - .25, lambda: vid(img, "weap", t, z, band=(140, 90))), (d - .08, lambda: vid(img, "hit", t, d - .1, band=(140, 90)))], .4); credit(img, REAL, t, a, b - .1); credit(img, ILL, t, b + .1)
+    two(img, "{y}DRDO{/} iski jhalak", "{y}DIKHA CHUKA{/} hai!", t, a, wd("proof", 1.2), b, (88, 90)); head(img, "{y}2 TARAH{/} ki missile", t, b, c, size=92); head(img, "{y}1 LASER", t, c, d, size=150); two(img, "{y}3 TARGET", "EK SAATH {y}DHER!", t, d, wd("proof", 5.3), None, (124, 92))
+
+
+def goal(img, t, a): b = wd("goal", 1.8); vid(img, "build", t, a - .35, band=(150, 90)); credit(img, ILL, t, a); two(img, "TARGET", "{y}2035", t, a, wd("goal", .7), b, (84, 160)); two(img, "{y}HOSPITAL{/} · {y}RAILWAY", "+ zaroori jagah", t, b, wd("goal", 3.5), None, (76, 84)); sub(img, "sab par suraksha kavach", t, wd("goal", 4.8), None, y=1330, bg=YELLOW, size=54)
+
+
+def exs(img, t, a):
+    global TEXT_K
+    A0 = T("exam_s"); keep = TEXT_K; TEXT_K = 1.0 if t > A0 + 2 else TEXT_K                  # question and "comment" are one picture: nothing may fade between them
+    photo(img, "bg_t", t, A0 - .5, S.CUT.dur, z=(1.0, 1.08), band=(190, 170)); u = wd("exam_s", 3.3); head(img, "{y}UPSC 2026{/} mein sawaal aaya!", t, A0, u, size=86); head(img, "Ab {y}AAP{/} batao!", t, u, None, size=112); q = smooth(ramp(t, u, u + .9))
+    if q > 0: tput(img, options_card(), CX, 860 + (1 - q) * 60, q, 1, "options")
+    sub(img, "Comment your answer!", t, T("comment"), y=1400, bg=YELLOW, size=58); TEXT_K = keep
+
+
+# ── only in the YouTube video ─────────────────────────────────────────────
+def fort(img, t, a): b, c = wd("fort", 1.4), wd("fort", 3.4); e = T(("end", "fort")) + .5; shots(img, t, [(a - .4, lambda: photo(img, "fort", t, a - .4, c + .6, z=(1.0, 1.10), fy=.45, band=(170, 120))), (c, lambda: photo(img, "fort2", t, c, e, z=(1.0, 1.08), fy=.40, band=(180, 120)))], .5); head(img, "{y}15 AUGUST 2025", t, a, b, size=124); two(img, "{y}LAL QILA", "Delhi", t, b, b + .3, c, (120, 84)); two(img, "Pradhan Mantri ne kiya", "MISSION ka {y}ELAAN", t, c, wd("fort", 5.0), None, (84, 112))
+
+
+def krishna(img, t, a): b, c, d = wd("krishna", 1.4), wd("krishna", 3.3), wd("krishna", 4.6); vid(img, "return", t, a - .35, band=(150, 90)); credit(img, ILL, t, a); head(img, "Naam {y}MAHABHARAT{/} se aaya", t, a, b, size=100); two(img, "Shri Krishna ka", "{y}SUDARSHAN CHAKRA", t, b, wd("krishna", 2.3), c, (84, 104)); head(img, "{y}NISHAANA{/} lagakar…", t, c, d, size=108); head(img, "{y}WAPAS{/} laut aata tha!", t, d, None, size=108)
+
+
+def two_(img, t, a): b, c = wd("two", 2.05), wd("two", 3.2); shots(img, t, [(a - .4, lambda: vid(img, "kill", t, b - 1.45, band=(140, 80))), (c, lambda: vid(img, "launch", t, c - .2, band=(120, 80)))], .35); credit(img, ILL, t, a); head(img, "Mission ke {y}2 KAAM", t, a, b, size=124); head(img, "1. Hamla {y}ROKNA", t, b, c, size=124); head(img, "2. Sateek {y}JAWAB{/} dena", t, c, None, size=116)
+
+
+def how(img, t, a): vid(img, "inc", t, a - .35, band=(140, 90)); credit(img, ILL, t, a); two(img, "Par missile ko", "{y}HAWA MEIN{/} kaise rokte hain?", t, a, wd("how", .9), None, (84, 92))
+
+
+def stepa(img, t, a): b = wd("stepa", 2.6); vid(img, "radar", t, a - .35, band=(140, 90)); credit(img, ILL, t, a); two(img, "STEP 1: {y}RADAR", "Aasman par nazar", t, a, wd("stepa", 1.3), b, (116, 88)); head(img, "Khatre ko {y}PAKADTA{/} hai", t, b, None, size=112)
+
+
+def stepb(img, t, a): vid(img, "cmd", t, a - .35, band=(245, 110)); credit(img, ILL, t, a); two(img, "STEP 2: {y}COMMAND CENTRE", "Saari jaankari yahan", t, a, wd("stepb", .7), None, (92, 84))
+
+
+def stepc(img, t, a):
+    c = wd("stepc", 2.45); shots(img, t, [(a - .4, lambda: vid(img, "cmd", t, T("stepb") - .35, band=(245, 110))), (c - .25, lambda: vid(img, "kill", t, c - .30, band=(130, 80)))], .3); credit(img, ILL, t, a); two(img, "STEP 3:", "Sahi {y}HATHIYAR{/} chuno", t, a, wd("stepc", .75), c, (96, 104)); head(img, "{y}HAWA MEIN{/} khatam!", t, c, None, size=120)
+
+
+def why(img, t, a): b, c, d = wd("why", 1.9), wd("why", 2.95), wd("why", 3.95); shots(img, t, [(a - .4, lambda: vid(img, "drone", t, a - .4, band=(140, 90))), (c - .15, lambda: vid(img, "inc", t, c - .15, band=(140, 90)))], .6); credit(img, ILL, t, a); two(img, "{y}EK HI{/} hathiyar", "kaafi kyun {y}NAHI?", t, a, wd("why", 1.1), b, (96, 112)); head(img, "Chhota {y}DRONE", t, b, c, size=128); head(img, "Tez {y}MISSILE", t, c, d, size=128); head(img, "Dono {y}ALAG{/} khatre hain", t, d, None, size=112)
+
+
+def layer(img, t, a): b, c, d = wd("layer", 1.7), wd("layer", 3.55), wd("layer", 4.6); vid(img, "layers", t, a - .35, band=(140, 90)); credit(img, ILL, t, a); head(img, "Raksha Mantri ne bataya…", t, a, b, size=92); head(img, "Suraksha {y}3 LAYER{/} ki!", t, b, c, size=120); head(img, "Ek se bacha…", t, c, d, size=112); head(img, "{y}AGLI LAYER{/} taiyaar!", t, d, None, size=116)
+
+
+ODI = (87.02, 21.44)
+
+
+def real_w(img, t, d): paste(img, _bgd("iadws"), 1.0, (150, 120)); framed(img, "iadws", CX, 585, 1080, 720, t, d - .2)
+
+
+def can(img, t, a):
+    b, c, d = wd("can", 1.75), wd("can", 3.9), wd("can", 6.3); v0, v1 = V2(82, 22.5, 34, 26, 84), V2(85.5, 20.6, 13, 10, 82)
+    def m(): scr, cam, lv = mapv(img, t, [(a - .4, v0), (b + .4, v0), (b + 2.4, v1), (a + 20, v1)]); x, y, _ = scr(*ODI); pin(img, x, y, t, wd("can", 4.6), RED_, 17); label(img, "ODISHA KA TAT", x - 250, y + 6, t, wd("can", 4.7), d - .1, RED_, 42, WHITE)
+    shots(img, t, [(a - .4, m), (d, lambda: real_w(img, t, d))], .5); head(img, "Kya India ye {y}BANA{/} sakta hai?", t, a, b, size=104); head(img, "Elaan ke sirf {y}8 DIN{/} baad…", t, b, c, size=108); head(img, "{y}DRDO{/} ne kiya ek test", t, c, None, size=108); credit(img, REAL, t, d + .2)
+
+
+def weap(img, t, a): b, c, d = wd("weap", 1.45), wd("weap", 2.95), wd("weap", 4.35); vid(img, "weap", t, a - .35, band=(140, 90)); credit(img, ILL, t, a); two(img, "{y}QRSAM", "Quick Reaction missile", t, a, a + .5, b, (110, 72)); two(img, "{y}VSHORADS", "bahut kam doori ki missile", t, b, b + .5, c, (110, 72)); two(img, "High power", "{y}LASER", t, c, c + .4, d, (84, 124)); two(img, "Teeno {y}EK HI", "{y}COMMAND CENTRE{/} se jude", t, d, wd("weap", 5.5), None, (100, 88))
+
+
+def hit(img, t, a): b, c, d = wd("hit", .8), wd("hit", 1.6), wd("hit", 2.85); vid(img, "hit", t, a - .3, band=(140, 90)); credit(img, ILL, t, a); head(img, "{y}2 TEZ DRONE", t, b - .4, c, size=124); head(img, "+ {y}1 MULTI-COPTER", t, c, d, size=116); two(img, "Teeno", "{y}EK SAATH KHATAM!", t, d, wd("hit", 3.5), None, (88, 112))
+
+
+def kph(img, t, t0, t1): z = 1.0 + .05 * ramp(t, t0, t1); place_pic(img, _photo("kusha", 2400), _bgd("kusha"), H / 2400 * 1.02 * z, .5, .5, W * .76, H / 2, 10)
+
+
+def kusha(img, t, a):
+    b, c, e, s = wd("kusha", 1.9), wd("kusha", 4.05), T(("end", "strong")) + .4, T("strong") - .1; X = dict(x=620, mw=1000); shots(img, t, [(a - .4, lambda: vid(img, "kusha", t, T("kusha") - .4, band=(140, 90))), (c, lambda: kph(img, t, c, e))], .5)
+    credit(img, ILL, t, a, c); credit(img, "Asli photo: 23 July 2026 · PIB / DRDO", t, c + .2); head(img, "{y}JULY 2026", t, a, b, size=128); two(img, "Lambi doori ki missile", "{y}KUSHA", t, b, wd("kusha", 3.4), c, (84, 130))
+    head(img, "Pehla test", t, c, s, y=400, size=112, **X); head(img, "{y}SAFAL!", t, c + .5, s, y=560, size=150, **X); head(img, "Aise hi hathiyar", t, s, None, y=360, size=100, **X); head(img, "kavach ko {y}MAZBOOT", t, wd("strong", 1.2), None, y=500, size=92, **X); head(img, "bana sakte hain", t, wd("strong", 2.3), None, y=635, size=92, **X)
+
+
+def make(img, t, a): c = wd("make", 2.4); e = T(("end", "make")) + .5; shots(img, t, [(a - .4, lambda: photo(img, "drdo", t, a - .4, c + .5, z=(1.0, 1.08), band=(170, 120))), (c - .1, lambda: photo(img, "akash", t, c - .1, e, z=(1.0, 1.08), band=(170, 120)))], .5); two(img, "Research · Development", "{y}MANUFACTURING", t, a, wd("make", 1.7), c, (84, 112)); two(img, "Sab {y}INDIA{/} mein", "karne ka lakshya", t, c, wd("make", 3.5), None, (110, 92)); credit(img, "Asli photo: DRDO ki Akash missile", t, a + .2)
+
+
+def still(img, t, a): b = wd("still", 2.65); vid(img, "build", t, a - .35, band=(150, 90)); credit(img, ILL, t, a); two(img, "Yaad rakhiye: kavach", "abhi {y}BAN RAHA{/} hai", t, a, wd("still", 1.7), b, (84, 108)); two(img, "TARGET", "{y}2035", t, b, wd("still", 3.4), None, (84, 130))
+
+
+def quiz_bg(img, t, a):
+    r = T("answer"); photo(img, "bg_w", t, a - .5, a + 20, z=(1.0, 1.08), band=(170, 150))
+    if t > r + 1.0: o = img.copy(); photo(o, "fort", t, r + 1, r + 9, z=(1.0, 1.06), fy=.45, band=(190, 150)); img.paste(Image.blend(img.convert("RGB"), o.convert("RGB"), smooth(ramp(t, r + 1.0, r + 1.7))))
+
+
+def card(img, t, a): photo(img, "bg_w", t, a - 12, a + 12, z=(1.08, 1.0), band=(210, 210)); n = min(len(EXAM_CARD), 1 + int(max(0, t - a - .1) / .18)); tput(img, exam_card(n), CX, H / 2 - 28, smooth(ramp(t, a + .1, a + .9)), .90, "examcard"); sub(img, "Take a screenshot, for exam pointers!", t, T(("end", "card")) + .2, y=1008, bg=YELLOW, size=32)
+
+
+def one(name, fn, src=None):
     def f(img, t, k, a): fn(img, t, 0.0 if name == "hook" else T(name))
     return scene(N[name], ("color",), [custom(0.0, f)], src)
 
 
-SCENES = [one("hook", hook, None), scene(999, "map", cam=[(0.0, INDIA_V)])]
+Q = ("Mission Sudarshan Chakra", "ka elaan kab hua?", CH4, 1)
+SCENES = [one("hook", hook), one("night", night, MOD), one("stop", stop), one("name", name_), one("radar", radar), one("cmd", cmd), one("gone", gone), one("proof", proof), one("goal", goal), one("fort", fort, PHF), one("krishna", krishna), one("two", two_), one("how", how), one("stepa", stepa), one("stepb", stepb), one("stepc", stepc), one("why", why), one("layer", layer), one("can", can), one("weap", weap), one("hit", hit), one("kusha", kusha), one("make", make, PHA), one("still", still),
+    scene(N["quiz"], ("color",), [custom(0.0, lambda img, t, k, a: quiz_bg(img, t, T("quiz"))), quiz(N["quiz"], *Q, reveal=N["answer"], answer_text="15 AUGUST 2025!")], None), one("card", card), scene(999, "map", cam=[(0.0, INDIA_V)])]
+if not WIDE: SCENES += [one("exam_s", exs), one("comment", exs)]
+SCENES = sorted([x for x in SCENES if x["line"] == 999 or x["line"] in {N[k] for k in (_LONG if WIDE else _R)}], key=lambda s: s["line"])

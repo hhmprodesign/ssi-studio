@@ -13,6 +13,7 @@ S = K.start(); lerp = lambda a, b, q: a + (b - a) * q; sat = lambda x: min(max(x
 DR, DC = 420.0, Vector((0, 0, 10)); TOP = DC.z + DR                      # dome radius and centre
 CH = Vector((0, 0, TOP + 62))                                             # the chakra hangs just above the top
 T_OPEN, T_FULL, T_HIT = 1.75, 3.0, 3.35                                    # s: light ring leaves the chakra, dome complete, missile stopped
+YC = -1900 if A.shot == 'layers' else -1450; DAY = A.shot in ('weap', 'hit', 'drone', 'kusha'); GEAR = A.shot in ('launch', 'radar', 'cmd', 'weap', 'hit', 'drone', 'kusha', 'hosp')
 HITDIR = Vector((.40, -.42, .81)).normalized(); HIT = DC + HITDIR * DR
 
 
@@ -33,8 +34,9 @@ def key(sock, pts):
 
 
 # ── air: night haze that takes the far city away softly ─────────────────────────────────────────────
-HAZE = (.046, .036, .050)
+HAZE = (.50, .66, .82) if DAY else (.012, .020, .040) if A.shot in ("none",) else (.046, .036, .050); FOGK = .55 if A.shot in ("launch", "radar", "hosp") else 1.0
 def fog(m, D=2600.0):
+    D *= FOGK
     N, L = m.node_tree.nodes, m.node_tree.links; out = next(n for n in N if n.type == "OUTPUT_MATERIAL"); s = out.inputs[0].links[0].from_socket; cd = N.new("ShaderNodeCameraData"); f = mth(N, L, "SUBTRACT", 1.0, mth(N, L, "EXPONENT", mth(N, L, "DIVIDE", cd.outputs["View Distance"], -D)))
     lp = N.new("ShaderNodeLightPath"); em = N.new("ShaderNodeEmission"); em.inputs[0].default_value = (*HAZE, 1); x = N.new("ShaderNodeMixShader"); L.new(mth(N, L, "MULTIPLY", f, lp.outputs["Is Camera Ray"]), x.inputs[0]); L.new(s, x.inputs[1]); L.new(em.outputs[0], x.inputs[2]); L.new(x.outputs[0], out.inputs[0]); m.cycles.emission_sampling = "NONE"; return m
 
@@ -98,7 +100,7 @@ def city(R=2900, seed=4):
     for i in range(len(gx) - 1):
         for j in range(len(gy) - 1):
             x0, x1, y0, y1 = gx[i][0] + gx[i][1] / 2 + 3, gx[i + 1][0] - gx[i + 1][1] / 2 - 3, gy[j][0] + gy[j][1] / 2 + 3, gy[j + 1][0] - gy[j + 1][1] / 2 - 3; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2; d = math.hypot(cx, cy)
-            if d > R or (cy < -1450): continue
+            if d > R or (cy < YC): continue
             if rd.random() < .075:                                       # a park
                 for _ in range(46): TR.append((rd.uniform(x0, x1), rd.uniform(y0, y1), rd.uniform(3.2, 6)))
                 continue
@@ -118,10 +120,10 @@ def city(R=2900, seed=4):
     # street lamps, traffic
     LA, LW = [], []
     for (x, w) in gx:
-        for y in np.arange(-1450, R, 34 if w < 15 else 27):
+        for y in np.arange(YC, R, 34 if w < 15 else 27):
             if math.hypot(x, y) < R: (LW if w > 15 else LA).extend([(x + s * (w / 2 + .5), y, 8.5) for s in ((-1, 1) if w > 15 else (1,))])
     for (y, w) in gy:
-        if y < -1450: continue
+        if y < YC: continue
         for x in np.arange(-R, R, 34 if w < 15 else 27):
             if math.hypot(x, y) < R: (LW if w > 15 else LA).extend([(x, y + s * (w / 2 + .5), 8.5) for s in ((-1, 1) if w > 15 else (1,))])
     dots(LA, .55, glow("lampa", (1.0, .48, .14), 15)); dots(LW, .70, glow("lampw", (1.0, .80, .56), 20)); hw, tl = glow("headl", (1.0, .93, .78), 14), glow("taill", (1.0, .05, .02), 4)
@@ -132,7 +134,7 @@ def city(R=2900, seed=4):
                 for la in lanes:
                     z = -R - 300
                     while z < R + 300: z += rd.expovariate(1 / (22 if w > 15 else 48)) + 6; o = p + sgn * la * (1 if ax == 1 else -1); Q += [(o - .7, z, .8), (o + .7, z, .8)] if ax == 0 else [(z, o - .7, .8), (z, o + .7, .8)]
-                Q = [q for q in Q if math.hypot(q[0], q[1]) < R and q[1] > -1450]
+                Q = [q for q in Q if math.hypot(q[0], q[1]) < R and q[1] > YC]
                 if not Q: continue
                 v = rd.uniform(9, 15) * sgn; toward = (ax == 0 and sgn < 0) or (ax == 1 and (sgn > 0) == (p % 2 > 1)); ob = dots(Q, .42, hw if toward else tl)
                 for f in (0, LEN): ob.location[1 - ax] = v * f / FPS; ob.keyframe_insert("location", frame=f)
@@ -142,6 +144,11 @@ def city(R=2900, seed=4):
         if math.hypot(x, y) < 1500: o = bpy.data.objects.new("t", me); K.col.objects.link(o); o.location = (x, y, r * 1.15); o.scale = (r, r, r * rd.uniform(.8, 1.05)); o.rotation_euler[2] = rd.uniform(0, 6)
     # red aviation lamps on the towers
     dots(sorted({(round(p[0]), round(p[1]), round(p[2])) for p in RF.V if p[2] > 104})[::4], .8, glow("avi", (1.0, .04, .02), 10))
+
+
+def flight(t):
+    """out to the far target and back again in one smooth loop"""
+    u = sat((t - 2.0) / 3.6); w = .5 - .5 * math.cos(2 * math.pi * u); return CH + Vector((260 * math.sin(2 * math.pi * u), 1500 * w, 70 * w))
 
 
 # ── the chakra: gold, thin, sharp ─────────────────────────────────────────────────────────────────────
@@ -168,67 +175,111 @@ def chakra(R=30.0):
         for f in (-1, LEN + 1): ho.rotation_euler = (.05 * (n_ - 1), .04 * n_, n_ * 2.1 + sp_ * f / FPS); ho.keyframe_insert("rotation_euler", frame=f)
     root.location = CH
     for f in range(-1, LEN + 2):
-        t = f / FPS; q = sm((t - 1.15) / 1.0); root.rotation_euler = (lerp(math.radians(83), math.radians(44), q), 0, math.radians(lerp(-16, 0, q))); root.keyframe_insert("rotation_euler", frame=f); spin.rotation_euler = (0, 0, 1.15 * t + .9 * max(0, t - 1.1) ** 2 if t < 2.6 else 1.15 * t + .9 * 2.25 + 2.7 * (t - 2.6)); spin.keyframe_insert("rotation_euler", frame=f); k = 1 + .10 * math.exp(-((t - T_OPEN) / .16) ** 2); k *= lerp(1, 2.3, sm((t - 1.1) / 1.7)); root.scale = (k,) * 3; root.keyframe_insert("scale", frame=f)
-    key(lit.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"], [(0, 5), (1.2, 6), (T_OPEN, 40), (2.4, 16), (LEN / FPS, 12)])
+        t = f / FPS; q = sm((t - 1.15) / 1.0)
+        if A.shot in ("chakra", "return"):
+            u = f / LEN; root.rotation_euler = (math.radians(lerp(74, 86, sm(u))), 0, math.radians(lerp(-38, 24, sm(u)))) if A.shot == "chakra" else (math.radians(70), math.radians(14 * math.sin(t * 1.3)), 0); root.keyframe_insert("rotation_euler", frame=f); spin.rotation_euler = (0, 0, (1.3 if A.shot == "chakra" else 3.2) * t); spin.keyframe_insert("rotation_euler", frame=f)
+            if A.shot == "return": root.location = flight(t); root.keyframe_insert("location", frame=f)
+            continue
+        root.rotation_euler = (lerp(math.radians(83), math.radians(44), q), 0, math.radians(lerp(-16, 0, q))); root.keyframe_insert("rotation_euler", frame=f); spin.rotation_euler = (0, 0, 1.15 * t + .9 * max(0, t - 1.1) ** 2 if t < 2.6 else 1.15 * t + .9 * 2.25 + 2.7 * (t - 2.6)); spin.keyframe_insert("rotation_euler", frame=f); k = 1 + .10 * math.exp(-((t - T_OPEN) / .16) ** 2); k *= lerp(1, 2.3, sm((t - 1.1) / 1.7)); root.scale = (k,) * 3; root.keyframe_insert("scale", frame=f)
+    key(lit.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"], [(0, 5), (1.2, 6), (T_OPEN, 40), (2.4, 16), (LEN / FPS, 12)] if A.shot not in ('chakra', 'return') else [(0, 9), (LEN / FPS, 9)])
     c = CH
     K.area(c + Vector((-60, -75, 45)), c, 60, 60, 62000, (1, .80, .52)); K.area(c + Vector((75, -50, 20)), c, 25, 70, 60000, (.35, .58, 1)); K.area(c + Vector((10, 50, 70)), c, 80, 30, 90000, (1, .70, .35)); K.area(c + Vector((0, -70, -60)), c, 70, 20, 34000, (1, .55, .22))
     p = bpy.data.lights.new("cl", "POINT"); p.color = (1, .62, .22); p.shadow_soft_size = 24; o = bpy.data.objects.new("cl", p); K.col.objects.link(o); o.location = c - Vector((0, 0, 20))
-    for t, e in ((0, 5e5), (1.3, 7e5), (T_OPEN, 9e6), (2.6, 3e6), (LEN / FPS, 2.4e6)): p.energy = e; p.keyframe_insert("energy", frame=t * FPS)
+    for t, e in ((0, 5e5), (1.3, 7e5), (T_OPEN, 9e6), (2.6, 3e6), (LEN / FPS, 2.4e6)) if A.shot not in ('chakra', 'return') else ((0, 7e5), (LEN / FPS, 7e5)): p.energy = e; p.keyframe_insert("energy", frame=t * FPS)
 
 
 # ── the shield ─────────────────────────────────────────────────────────────────────────────────────────
-def hexgrid():
+def hexgrid(DR=DR, th=.55):
     """geodesic cells (the dual of an icosphere) as one thin wire mesh on the dome"""
-    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=5, radius=1); bm.faces.ensure_lookup_table(); C = [f.calc_center_median().normalized() for f in bm.faces]; E = [(e.link_faces[0].index, e.link_faces[1].index) for e in bm.edges]; bm.free(); cv = bpy.data.curves.new("hx", "CURVE"); cv.dimensions = "3D"; cv.bevel_depth = .55; cv.bevel_resolution = 1
+    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=5, radius=1); bm.faces.ensure_lookup_table(); C = [f.calc_center_median().normalized() for f in bm.faces]; E = [(e.link_faces[0].index, e.link_faces[1].index) for e in bm.edges]; bm.free(); cv = bpy.data.curves.new("hx", "CURVE"); cv.dimensions = "3D"; cv.bevel_depth = th; cv.bevel_resolution = 1
     for a, b in E:
         if C[a].z < .12 or C[b].z < .12: continue
         s = cv.splines.new("POLY"); s.points.add(1); s.points[0].co = (*(C[a] * DR), 1); s.points[1].co = (*(C[b] * DR), 1)
     o = bpy.data.objects.new("hx", cv); K.col.objects.link(o); o.location = DC; return o
 
 
-def shield():
-    ZT = math.radians(82)
+def shield(DR=DR, COL=(1.0, .40, .055, 1), FR=None, HD=None, TH=None, gain=1.0, th=.55):
+    ZT = math.radians(82); HD = HD or HITDIR; TH = T_HIT if TH is None else TH; FR = FR or [(0, -.5), (T_OPEN, -.12)] + [(T_OPEN + (T_FULL - T_OPEN) * i / 12, -.12 + (ZT + .22) * sm(i / 12)) for i in range(1, 13)]
     def mk(kind):
         m = bpy.data.materials.new("sh" + kind); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.clear(); out = N.new("ShaderNodeOutputMaterial"); tc = N.new("ShaderNodeTexCoord"); nv = node(N, "ShaderNodeVectorMath", operation="NORMALIZE"); L.new(tc.outputs["Object"], nv.inputs[0]); s = N.new("ShaderNodeSeparateXYZ"); L.new(nv.outputs[0], s.inputs[0]); th = mth(N, L, "ARCCOSINE", s.outputs[2])
-        fr = N.new("ShaderNodeValue"); key(fr.outputs[0], [(0, -.5), (T_OPEN, -.12)] + [(T_OPEN + (T_FULL - T_OPEN) * i / 12, -.12 + (ZT + .22) * sm(i / 12)) for i in range(1, 13)]); d = mth(N, L, "SUBTRACT", fr.outputs[0], th); on = rng(N, L, d, 0, .05); front = mth(N, L, "MULTIPLY", mth(N, L, "EXPONENT", mth(N, L, "MULTIPLY", mth(N, L, "ABSOLUTE", d), -26.0)), 1.0)
+        fr = N.new("ShaderNodeValue"); key(fr.outputs[0], FR); d = mth(N, L, "SUBTRACT", fr.outputs[0], th); on = rng(N, L, d, 0, .05); front = mth(N, L, "MULTIPLY", mth(N, L, "EXPONENT", mth(N, L, "MULTIPLY", mth(N, L, "ABSOLUTE", d), -26.0)), 1.0)
         # ripples from the place of the hit
-        dp = node(N, "ShaderNodeVectorMath", operation="DOT_PRODUCT"); L.new(nv.outputs[0], dp.inputs[0]); dp.inputs[1].default_value = HITDIR; ha = mth(N, L, "ARCCOSINE", mth(N, L, "MINIMUM", dp.outputs["Value"], .99999)); rp = None
+        dp = node(N, "ShaderNodeVectorMath", operation="DOT_PRODUCT"); L.new(nv.outputs[0], dp.inputs[0]); dp.inputs[1].default_value = HD; ha = mth(N, L, "ARCCOSINE", mth(N, L, "MINIMUM", dp.outputs["Value"], .99999)); rp = None
         for dly, am in ((0, 1.0), (.20, .7), (.42, .45)):
-            rv = N.new("ShaderNodeValue"); key(rv.outputs[0], [(0, -1), (T_HIT + dly - .03, -1), (T_HIT + dly, 0), (T_HIT + dly + 2.2, 1.55)]); w = mth(N, L, "EXPONENT", mth(N, L, "MULTIPLY", mth(N, L, "POWER", mth(N, L, "MULTIPLY", mth(N, L, "SUBTRACT", ha, rv.outputs[0]), 24.0), 2.0), -1.0)); w = mth(N, L, "MULTIPLY", mth(N, L, "MULTIPLY", w, am), rng(N, L, rv.outputs[0], 0, 1.25, 1.0, 0.0)); rp = w if rp is None else mth(N, L, "ADD", rp, w)
-        near = N.new("ShaderNodeValue"); key(near.outputs[0], [(0, 0), (T_HIT - .03, 0), (T_HIT + .04, 1.0), (T_HIT + .9, .25), (LEN / FPS + .2, .12)]); spot = mth(N, L, "MULTIPLY", mth(N, L, "EXPONENT", mth(N, L, "MULTIPLY", ha, -7.0)), near.outputs[0]); base = rng(N, L, th, .55, 1.45, 1.0, .35)
+            rv = N.new("ShaderNodeValue"); key(rv.outputs[0], [(0, -1), (TH + dly - .03, -1), (TH + dly, 0), (TH + dly + 2.2, 1.55)]); w = mth(N, L, "EXPONENT", mth(N, L, "MULTIPLY", mth(N, L, "POWER", mth(N, L, "MULTIPLY", mth(N, L, "SUBTRACT", ha, rv.outputs[0]), 24.0), 2.0), -1.0)); w = mth(N, L, "MULTIPLY", mth(N, L, "MULTIPLY", w, am), rng(N, L, rv.outputs[0], 0, 1.25, 1.0, 0.0)); rp = w if rp is None else mth(N, L, "ADD", rp, w)
+        near = N.new("ShaderNodeValue"); key(near.outputs[0], [(0, 0), (TH - .03, 0), (TH + .04, 1.0), (TH + .9, .25), (LEN / FPS + .2, .12)]); spot = mth(N, L, "MULTIPLY", mth(N, L, "EXPONENT", mth(N, L, "MULTIPLY", ha, -7.0)), near.outputs[0]); base = rng(N, L, th, .55, 1.45, 1.0, .35)
         lw = N.new("ShaderNodeLayerWeight"); lw.inputs[0].default_value = .5; edge = mth(N, L, "POWER", lw.outputs["Facing"], 3.2); lit = mth(N, L, "MULTIPLY", on, base)
         if kind == "film": I = mth(N, L, "ADD", mth(N, L, "MULTIPLY", lit, mth(N, L, "MULTIPLY_ADD", edge, .30, .004)), mth(N, L, "ADD", mth(N, L, "MULTIPLY", front, 1.3), mth(N, L, "ADD", mth(N, L, "MULTIPLY", rp, .55), mth(N, L, "MULTIPLY", spot, 1.1))))
         else: I = mth(N, L, "ADD", mth(N, L, "MULTIPLY", lit, mth(N, L, "MULTIPLY_ADD", edge, .9, .20)), mth(N, L, "ADD", mth(N, L, "MULTIPLY", front, 5.0), mth(N, L, "ADD", mth(N, L, "MULTIPLY", rp, 3.0), mth(N, L, "MULTIPLY", spot, 5.0))))
-        I = mth(N, L, "MULTIPLY", I, rng(N, L, mth(N, L, "ADD", fr.outputs[0], 0), -.13, -.05)); em = N.new("ShaderNodeEmission"); em.inputs[0].default_value = (1.0, .40, .055, 1); L.new(I, em.inputs[1]); tr = N.new("ShaderNodeBsdfTransparent"); ad = N.new("ShaderNodeAddShader"); L.new(em.outputs[0], ad.inputs[0]); L.new(tr.outputs[0], ad.inputs[1]); L.new(ad.outputs[0], out.inputs[0]); m.cycles.emission_sampling = "NONE"; return m
-    o = K.lathe([(max(DR * math.sin(ZT * i / 90), .0001), DR * math.cos(ZT * i / 90)) for i in range(91)], mk("film"), 200); o.location = DC; h = hexgrid(); h.data.materials.append(mk("wire"))
+        I = mth(N, L, "MULTIPLY", I, gain); I = mth(N, L, "MULTIPLY", I, rng(N, L, mth(N, L, "ADD", fr.outputs[0], 0), -.13, -.05)); em = N.new("ShaderNodeEmission"); em.inputs[0].default_value = COL; L.new(I, em.inputs[1]); tr = N.new("ShaderNodeBsdfTransparent"); ad = N.new("ShaderNodeAddShader"); L.new(em.outputs[0], ad.inputs[0]); L.new(tr.outputs[0], ad.inputs[1]); L.new(ad.outputs[0], out.inputs[0]); m.cycles.emission_sampling = "NONE"; return m
+    o = K.lathe([(max(DR * math.sin(ZT * i / 90), .0001), DR * math.cos(ZT * i / 90)) for i in range(91)], mk("film"), 200); o.location = DC; h = hexgrid(DR, th); h.data.materials.append(mk("wire"))
     for q in (o, h):
         for a in ("diffuse", "glossy", "shadow", "transmission"): setattr(q, "visible_" + a, False)
 
 
 # ── the missile: stopped on the shield, high above the city ───────────────────────────────────────────
-def missile():
-    dr = Vector((.42, .05, .90)).normalized(); SP = 430.0; root = K.empty(); X = (0, math.pi / 2, 0); skin = K.mat("msk", (.34, .35, .36), .35, .6); fire = K.mat("mfire", (0, 0, 0), emit=(1, .42, .10), power=60); core = K.mat("mcore", (0, 0, 0), emit=(1, .80, .48), power=160); s = 2.4
+def body(s=2.4, flame=True):
+    """nose at the origin, pointing to +z"""
+    root = K.empty(); skin = K.mat("msk", (.34, .35, .36), .35, .6); fire = K.mat("mfire", (0, 0, 0), emit=(1, .42, .10), power=60); core = K.mat("mcore", (0, 0, 0), emit=(1, .80, .48), power=160)
     K.lathe([(.0001, 0), (.25 * s, -1.1 * s), (.42 * s, -2.4 * s), (.45 * s, -3.4 * s), (.45 * s, -9.0 * s), (.36 * s, -9.3 * s), (.0001, -9.3 * s)], skin, 48, root)
-    for i in range(4): K.box((1.9 * s, .06 * s, 1.4 * s), (.9 * s * math.cos(i * math.pi / 2), .9 * s * math.sin(i * math.pi / 2), -8.3 * s), skin, .02, (0, 0, i * math.pi / 2), root)
-    K.lathe([(.30 * s, -9.3 * s), (.55 * s, -11 * s), (.34 * s, -14 * s), (.0001, -19 * s)], core, 32, root); K.lathe([(.42 * s, -9.4 * s), (1.0 * s, -12 * s), (.7 * s, -17 * s), (.0001, -27 * s)], fire, 32, root); root.rotation_euler = (-dr).to_track_quat("Z", "Y").to_euler()
-    gone = T_HIT
+    for i in range(4):
+        for L_ in ([(.42, -9.1), (1.45, -9.3), (1.45, -8.5), (.42, -7.2)], [(.42, -3.9), (.95, -4.1), (.95, -3.8), (.42, -3.0)]):
+            o = K.plate([[(x * s, y * s) for x, y in L_]], .07 * s, skin, .02 * s, parent=root); o.rotation_euler = (math.pi / 2, 0, i * math.pi / 2 + .785)
+    for z_ in (-3.5, -6.2, -8.9): K.lathe([(.455 * s, (z_ - .05) * s), (.468 * s, z_ * s), (.455 * s, (z_ + .05) * s)], skin, 48, root)
+    if not flame: return root
+    for rad, ln_, col_, k_ in ((.95, 17, (1, .30, .05, 1), 7.0), (.60, 11, (1, .52, .16, 1), 22.0), (.34, 6.5, (1, .80, .52, 1), 70.0)):
+        pf = [(s * rad * (.44 + .56 * math.sin(min(1, q * 3.2) * math.pi / 2)) * (1 - q) ** .62 + .0001, -(9.25 + ln_ * q) * s) for q in np.linspace(0, 1, 26)]; m = bpy.data.materials.new("flame"); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.clear(); out = N.new("ShaderNodeOutputMaterial"); tc = N.new("ShaderNodeTexCoord"); z = N.new("ShaderNodeSeparateXYZ"); L.new(tc.outputs["Object"], z.inputs[0]); lw = N.new("ShaderNodeLayerWeight"); lw.inputs[0].default_value = .5; nz = node(N, "ShaderNodeTexNoise", noise_dimensions="4D"); nz.inputs["Scale"].default_value = 1.1 / s; nz.inputs["Detail"].default_value = 3; L.new(tc.outputs["Object"], nz.inputs["Vector"]); key(nz.inputs["W"], [(0, 0), (LEN / FPS, 9 * LEN / FPS)])
+        I = mth(N, L, "MULTIPLY", mth(N, L, "POWER", mth(N, L, "SUBTRACT", 1.0, lw.outputs["Facing"]), 1.7), mth(N, L, "MULTIPLY", rng(N, L, z.outputs[2], -(9.25 + ln_) * s, -(9.25 + ln_ * .15) * s), rng(N, L, nz.outputs[0], .25, .7, .55, 1.0))); em = N.new("ShaderNodeEmission"); em.inputs[0].default_value = col_; L.new(mth(N, L, "MULTIPLY", I, k_), em.inputs[1]); tr = N.new("ShaderNodeBsdfTransparent"); ad = N.new("ShaderNodeAddShader"); L.new(em.outputs[0], ad.inputs[0]); L.new(tr.outputs[0], ad.inputs[1]); L.new(ad.outputs[0], out.inputs[0]); m.cycles.emission_sampling = "NONE"; K.lathe(pf, m, 40, root)
+    return root
+
+
+def rocket(HIT, dr, SP, gone, show=1.2, s=2.4, L0=900, glow_=5.0, end=None):
+    """flies along -dr and reaches HIT at second `gone`, with a glowing trail"""
+    HIT = Vector(HIT); dr = Vector(dr).normalized(); root = body(s); root.rotation_euler = (-dr).to_track_quat("Z", "Y").to_euler()
     for f in range(-1, LEN + 2): t = f / FPS; root.location = HIT + dr * SP * max(0, gone - t); root.keyframe_insert("location", frame=f)
     for o in [o for o in bpy.data.objects if o.parent == root]:
-        for f, h in ((0, True), (int(1.2 * FPS), False), (int(math.ceil(gone * FPS)), True)): o.hide_render = h; o.keyframe_insert("hide_render", frame=f)
+        for f, h in ((0, True), (int(show * FPS), False), (int(math.ceil(gone * FPS)), True)): o.hide_render = h; o.keyframe_insert("hide_render", frame=f)
     # glowing trail along its path: bright behind the missile, fading with age, gone soon after the hit
-    L0 = 900; q = K.lathe([(1.2, 0), (2.6, 80), (4.6, 400), (7.5, L0)], None, 24); q.location = HIT; q.rotation_euler = dr.to_track_quat("Z", "Y").to_euler(); m = bpy.data.materials.new("trail"); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.clear(); out = N.new("ShaderNodeOutputMaterial"); tc = N.new("ShaderNodeTexCoord"); z = N.new("ShaderNodeSeparateXYZ"); L.new(tc.outputs["Object"], z.inputs[0]); hd = N.new("ShaderNodeValue"); key(hd.outputs[0], [(0, SP * gone), (gone, 0), (gone + 2, -SP * 1.1)]); ag = mth(N, L, "SUBTRACT", z.outputs[2], hd.outputs[0]); no = N.new("ShaderNodeTexNoise"); no.inputs["Scale"].default_value = .06; no.inputs["Detail"].default_value = 5; L.new(tc.outputs["Object"], no.inputs[0]); I = mth(N, L, "MULTIPLY", mth(N, L, "MULTIPLY", rng(N, L, ag, 20, 34), mth(N, L, "EXPONENT", mth(N, L, "DIVIDE", ag, -170.0))), rng(N, L, no.outputs[0], .3, .7, .35, 1.0)); lw = N.new("ShaderNodeLayerWeight"); lw.inputs[0].default_value = .5; I = mth(N, L, "MULTIPLY", I, mth(N, L, "POWER", mth(N, L, "SUBTRACT", 1.0, lw.outputs["Facing"]), 2.0)); em = N.new("ShaderNodeEmission"); em.inputs[0].default_value = (1, .55, .26, 1); L.new(mth(N, L, "MULTIPLY", I, 5.0), em.inputs[1]); tr = N.new("ShaderNodeBsdfTransparent"); ad = N.new("ShaderNodeAddShader"); L.new(em.outputs[0], ad.inputs[0]); L.new(tr.outputs[0], ad.inputs[1]); L.new(ad.outputs[0], out.inputs[0]); m.cycles.emission_sampling = "NONE"; q.data.materials.append(m)
+    q = K.lathe([(1.2, 0), (2.6, 80), (4.6, 400), (7.5, L0)], None, 24); q.location = HIT; q.rotation_euler = dr.to_track_quat("Z", "Y").to_euler(); m = bpy.data.materials.new("trail"); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.clear(); out = N.new("ShaderNodeOutputMaterial"); tc = N.new("ShaderNodeTexCoord"); z = N.new("ShaderNodeSeparateXYZ"); L.new(tc.outputs["Object"], z.inputs[0]); hd = N.new("ShaderNodeValue"); key(hd.outputs[0], [(0, SP * gone), (gone, 0), (gone + 2, -SP * 1.1)]); ag = mth(N, L, "SUBTRACT", z.outputs[2], hd.outputs[0]); no = N.new("ShaderNodeTexNoise"); no.inputs["Scale"].default_value = .06; no.inputs["Detail"].default_value = 5; L.new(tc.outputs["Object"], no.inputs[0]); I = mth(N, L, "MULTIPLY", mth(N, L, "MULTIPLY", rng(N, L, ag, 20, 34), mth(N, L, "EXPONENT", mth(N, L, "DIVIDE", ag, -170.0))), rng(N, L, no.outputs[0], .3, .7, .35, 1.0)); lw = N.new("ShaderNodeLayerWeight"); lw.inputs[0].default_value = .5; I = mth(N, L, "MULTIPLY", I, mth(N, L, "POWER", mth(N, L, "SUBTRACT", 1.0, lw.outputs["Facing"]), 2.0)); em = N.new("ShaderNodeEmission"); em.inputs[0].default_value = (1, .55, .26, 1); L.new(mth(N, L, "MULTIPLY", I, glow_), em.inputs[1]); tr = N.new("ShaderNodeBsdfTransparent"); ad = N.new("ShaderNodeAddShader"); L.new(em.outputs[0], ad.inputs[0]); L.new(tr.outputs[0], ad.inputs[1]); L.new(ad.outputs[0], out.inputs[0]); m.cycles.emission_sampling = "NONE"; q.data.materials.append(m)
+
+
+def burst(HIT, HITDIR, gone, n=760, R=1.0, smoke=True, light=1.0, thin=1.0):
+    HIT, HITDIR = Vector(HIT), Vector(HITDIR).normalized()
     # the burst: a short flash, sparks that slide off the dome, a little glowing smoke
     fl = bpy.data.lights.new("fl", "POINT"); fl.color = (1, .78, .50); fl.shadow_soft_size = 12; o = bpy.data.objects.new("fl", fl); K.col.objects.link(o); o.location = HIT + HITDIR * 14
-    for t, e in ((0, 0), (gone - .04, 0), (gone + .03, 1.3e7), (gone + .25, 4e6), (gone + .8, 3e5), (gone + 1.4, 0)): fl.energy = e; fl.keyframe_insert("energy", frame=t * FPS)
-    rd = np.random.default_rng(3); n = 760; up = np.array(HITDIR); dv = rd.normal(size=(n, 3)); dv -= (dv @ up)[:, None] * up * np.where(dv @ up < 0, 1.6, .3)[:, None]; dv /= np.linalg.norm(dv, axis=1)[:, None]; sp = rd.gamma(2.2, 42, n); life = rd.uniform(.45, 1.25, n); mt = K.mat("spark", (0, 0, 0), emit=(1, .50, .15), power=26); mt.cycles.emission_sampling = "NONE"
+    for t, e in ((0, 0), (gone - .04, 0), (gone + .03, 1.3e7), (gone + .25, 4e6), (gone + .8, 3e5), (gone + 1.4, 0)): fl.energy = e * light; fl.keyframe_insert("energy", frame=t * FPS)
+    rd = np.random.default_rng(3); up = np.array(HITDIR); dv = rd.normal(size=(n, 3)); dv -= (dv @ up)[:, None] * up * np.where(dv @ up < 0, 1.6, .3)[:, None]; dv /= np.linalg.norm(dv, axis=1)[:, None]; sp = rd.gamma(2.2, 42, n) * R; life = rd.uniform(.45, 1.25, n); mt = K.mat("spark", (0, 0, 0), emit=(1, .50, .15), power=26); mt.cycles.emission_sampling = "NONE"
     bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=1, radius=1); me = bpy.data.meshes.new("sp"); bm.to_mesh(me); bm.free(); me.materials.append(mt)
     for i in range(n):
-        o = bpy.data.objects.new("sp", me); K.col.objects.link(o); pos = lambda a: Vector(HIT) + Vector((up * 3 + dv[i] * sp[i] * (1 - math.exp(-2.1 * a)) / 2.1 * 1.0).tolist()) + Vector((0, 0, -16 * a * a)); f0 = int(gone * FPS)
+        o = bpy.data.objects.new("sp", me); K.col.objects.link(o); pos = lambda a: Vector(HIT) + Vector((up * 3 + dv[i] * sp[i] * (1 - math.exp(-2.1 * a)) / 2.1 * 1.0).tolist()) + Vector((0, 0, -16 * a * a * R)); f0 = int(gone * FPS)
         o.scale = (0, 0, 0); o.keyframe_insert("scale", frame=0); o.keyframe_insert("scale", frame=f0)
         for f in range(f0 + 1, min(LEN + 2, f0 + int(life[i] * FPS) + 2)):
-            a = (f / FPS - gone); p, v = pos(a), pos(a + .02) - pos(a); k = max(0, 1 - a / life[i]) ** .7; o.location = p; o.rotation_mode = "QUATERNION"; o.rotation_quaternion = v.to_track_quat("Z", "Y"); o.scale = (.34 * k, .34 * k, (.5 + v.length / .02 * .040) * k); [o.keyframe_insert(c, frame=f) for c in ("location", "rotation_quaternion", "scale")]
-    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=5, radius=1); me = bpy.data.meshes.new("fb"); bm.to_mesh(me); bm.free(); m = bpy.data.materials.new("fb"); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.clear(); out = N.new("ShaderNodeOutputMaterial"); tc = N.new("ShaderNodeTexCoord"); no = N.new("ShaderNodeTexNoise"); no.inputs["Scale"].default_value = 1.7; no.inputs["Detail"].default_value = 6; no.inputs["Roughness"].default_value = .62; L.new(tc.outputs["Object"], no.inputs[0]); ln = node(N, "ShaderNodeVectorMath", operation="LENGTH"); L.new(tc.outputs["Object"], ln.inputs[0]); den = mth(N, L, "MULTIPLY", rng(N, L, mth(N, L, "MULTIPLY_ADD", no.outputs[0], 1.15, mth(N, L, "MULTIPLY", ln.outputs["Value"], -.85)), .02, .42), 1.0); dk = N.new("ShaderNodeValue"); key(dk.outputs[0], [(0, 0), (gone - .03, 0), (gone + .03, .22), (gone + .5, .05), (gone + 1.3, .012), (gone + 2.2, 0)]); ek = N.new("ShaderNodeValue"); key(ek.outputs[0], [(0, 0), (gone - .03, 0), (gone + .03, 9), (gone + .22, 1.5), (gone + .7, .03), (gone + 1.1, 0)]); pv = N.new("ShaderNodeVolumePrincipled"); pv.inputs["Color"].default_value = (.5, .45, .42, 1); pv.inputs["Emission Color"].default_value = (1, .48, .14, 1); L.new(mth(N, L, "MULTIPLY", den, dk.outputs[0]), pv.inputs["Density"]); L.new(mth(N, L, "MULTIPLY", mth(N, L, "MULTIPLY", den, den), ek.outputs[0]), pv.inputs["Emission Strength"]); L.new(pv.outputs[0], out.inputs[1]); o = K.add("fb", me, m); o.location = HIT + HITDIR * 10
-    for t, r in ((0, .01), (gone - .03, .01), (gone + .03, 14), (gone + .2, 30), (gone + .6, 42), (gone + 2.2, 58)): o.scale = (r,) * 3; o.keyframe_insert("scale", frame=t * FPS)
+            a = (f / FPS - gone); p, v = pos(a), pos(a + .02) - pos(a); k = max(0, 1 - a / life[i]) ** .7; o.location = p; o.rotation_mode = "QUATERNION"; o.rotation_quaternion = v.to_track_quat("Z", "Y"); o.scale = (.26 * k * R ** .5 * thin, .26 * k * R ** .5 * thin, (.4 * R ** .5 * thin + v.length / .02 * .040 * min(1, thin * 1.5)) * k); [o.keyframe_insert(c, frame=f) for c in ("location", "rotation_quaternion", "scale")]
+    if not smoke: return
+    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=5, radius=1); me = bpy.data.meshes.new("fb"); bm.to_mesh(me); bm.free(); m = bpy.data.materials.new("fb"); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.clear(); out = N.new("ShaderNodeOutputMaterial"); tc = N.new("ShaderNodeTexCoord"); no = N.new("ShaderNodeTexNoise"); no.inputs["Scale"].default_value = 1.7; no.inputs["Detail"].default_value = 6; no.inputs["Roughness"].default_value = .62; L.new(tc.outputs["Object"], no.inputs[0]); ln = node(N, "ShaderNodeVectorMath", operation="LENGTH"); L.new(tc.outputs["Object"], ln.inputs[0]); den = mth(N, L, "MULTIPLY", rng(N, L, mth(N, L, "MULTIPLY_ADD", no.outputs[0], 1.15, mth(N, L, "MULTIPLY", ln.outputs["Value"], -.85)), .02, .42), 1.0); dk = N.new("ShaderNodeValue"); key(dk.outputs[0], [(0, 0), (gone - .03, 0), (gone + .03, .22), (gone + .5, .05), (gone + 1.3, .012), (gone + 2.2, 0)]); ek = N.new("ShaderNodeValue"); key(ek.outputs[0], [(0, 0), (gone - .03, 0), (gone + .03, 9), (gone + .22, 1.5), (gone + .7, .03), (gone + 1.1, 0)]); pv = N.new("ShaderNodeVolumePrincipled"); pv.inputs["Color"].default_value = (.5, .45, .42, 1); pv.inputs["Emission Color"].default_value = (1, .48, .14, 1); L.new(mth(N, L, "MULTIPLY", den, dk.outputs[0]), pv.inputs["Density"]); L.new(mth(N, L, "MULTIPLY", mth(N, L, "MULTIPLY", den, den), ek.outputs[0]), pv.inputs["Emission Strength"]); L.new(pv.outputs[0], out.inputs[1]); o = K.add("fb", me, m); o.location = HIT + HITDIR * 10 * R
+    for t, r in ((0, .01), (gone - .03, .01), (gone + .03, 14), (gone + .2, 30), (gone + .6, 42), (gone + 2.2, 58)): o.scale = (r * R,) * 3; o.keyframe_insert("scale", frame=t * FPS)
+
+
+def missile(): rocket(HIT, (.42, .05, .90), 430.0, T_HIT); burst(HIT, HITDIR, T_HIT)
+
+
+def clouds(z=-420):
+    """a sea of cloud under the moon"""
+    n = 420; E = 5200; rg = np.random.default_rng(5); h = np.zeros((n, n), np.float32)
+    for c_, a_ in ((7, 1.0), (15, .62), (31, .42), (62, .24), (120, .12)): g = rg.random((c_, c_)).astype(np.float32); g = cv2.resize(cv2.GaussianBlur(g, (0, 0), .8), (n, n), interpolation=cv2.INTER_CUBIC); g = (g - g.min()) / (g.max() - g.min()); h += a_ * (1 - np.abs(2 * g - 1)) ** (1.0 if c_ < 20 else .75)
+    h = (h - h.min()) / (h.max() - h.min()); h = cv2.GaussianBlur(np.clip((h - .25) / .75, 0, 1), (0, 0), 1.6) ** 1.1 * 420; x = np.linspace(-E, E, n); V = np.stack([np.repeat(x[None], n, 0), np.repeat(x[:, None], n, 1) + 2400, h + z], -1).reshape(-1, 3); i = np.arange(n * n).reshape(n, n); F = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4); me = bpy.data.meshes.new("cl"); me.from_pydata(V.tolist(), [], F.tolist()); m = K.mat("cloud", (.72, .78, .90), 1.0); N, L = m.node_tree.nodes, m.node_tree.links; P = N["Principled BSDF"]; g = N.new("ShaderNodeNewGeometry"); sp = N.new("ShaderNodeSeparateXYZ"); L.new(g.outputs["Position"], sp.inputs[0]); cm = node(N, "ShaderNodeMix", data_type="RGBA"); L.new(rng(N, L, sp.outputs[2], z + 190, z, 0, 1), cm.inputs[0]); cm.inputs[6].default_value = (.075, .105, .19, 1); cm.inputs[7].default_value = (.20, .11, .075, 1); L.new(cm.outputs[2], P.inputs["Emission Color"]); P.inputs["Emission Strength"].default_value = .62; P.inputs["Subsurface Weight"].default_value = 0; no = N.new("ShaderNodeTexNoise"); no.inputs["Scale"].default_value = .02; no.inputs["Detail"].default_value = 9; no.inputs["Roughness"].default_value = .66; L.new(g.outputs["Position"], no.inputs["Vector"]); bp = N.new("ShaderNodeBump"); bp.inputs["Distance"].default_value = 60; bp.inputs["Strength"].default_value = .10; L.new(no.outputs[0], bp.inputs["Height"]); L.new(bp.outputs[0], P.inputs["Normal"]); K.add("cl", me, fog(m, 3600)); bpy.data.lights["moon"].energy = .85
+
+
+def near(shot):
+    """what fills the sky shots"""
+    if shot == "chakra": city(); chakra()
+    elif shot == "return": city(); chakra(); burst(CH + Vector((0, 1540, 70)), (0, -1, .2), 3.82, 500, 2.2, False, 1.0)
+    elif shot == "layers":
+        city(); H1, H2 = Vector((.50, -.45, .74)).normalized(), Vector((.28, -.42, .86)).normalized(); on = lambda a: [(0, -.5), (a, -.12)] + [(a + 1.0 * i / 8, -.12 + 1.65 * sm(i / 8)) for i in range(1, 9)]; p2 = DC + H2 * 480; d = Vector((.38, -.06, .92)).normalized(); sp = 250.0; b = (p2 - DC).dot(d); tt = -b + math.sqrt(b * b - (480 ** 2 - 680 ** 2)); H1 = ((p2 + d * tt) - DC).normalized()
+        shield(300, (1.0, .40, .055, 1), on(2.9), H2, 99, .9, .5); shield(480, (.55, .85, 1.0, 1), on(2.4), H2, 5.9, .42, .6); shield(680, (.10, .45, 1.0, 1), on(1.9), H1, 5.9 - tt / sp, .55, .7); rocket(p2, d, sp, 5.9, 2.9, 2.6, 700); burst(p2, H2, 5.9)
+    elif shot == "build": city(); chakra_off = shield(FR=[(0, .18), (LEN / FPS, .95)], TH=99)
+    elif shot == "kill": city(); P = Vector((30, 0, 660)); d = Vector((.80, .25, .52)).normalized(); rocket(P + d * 12, d, 520, 1.55, 0, 2.4, 1000); u = Vector((-.42, -.30, -.85)).normalized(); rocket(P + u * 6, u, 430, 1.55, 0, 1.7, 900, 6.5); burst(P, (-.2, -.3, .9), 1.55, 900, 1.5, True, .6)
+    elif shot == "inc": city(); d = Vector((-.93, .18, .32)).normalized(); rocket(Vector((0, 0, 820)) - d * 900, d, 300, (LEN / FPS) * .5 + 3.0, 0, 2.6, 2600, 2.2); o = K.area((-20, -40, 30), (0, 0, 0), 30, 30, 30000, (.6, .75, 1))
 
 
 def spline(K_, t):
@@ -243,9 +294,24 @@ CAM = {"open": {True: [(0, -20, -108, z - 16, 0, 0, z - 4, 30), (.95, -12, -136,
                 False: [(0, -20, -100, z - 12, 0, 0, z - 2, 30), (.95, -10, -122, z - 16, 0, 0, z - 3, 30), (2.75, 30, -900, 240, 0, 0, 268, 28), (LEN / FPS, 70, -1000, 226, 0, 0, 262, 28)]}}
 
 
+CAM["chakra"] = {True: [(0, -26, -104, z - 26, 0, 0, z + 2, 30), (LEN / FPS, 22, -92, z - 8, 0, 0, z + 2, 30)], False: [(0, -46, -96, z - 22, 2, 0, z + 1, 30), (LEN / FPS, 34, -88, z - 6, 2, 0, z + 1, 30)]}
+CAM["return"] = {k: [(0, 0, -124, z + 2, 0, 200, z + 12, 30), (LEN / FPS, 6, -134, z + 10, 0, 200, z + 20, 30)] for k in (True, False)}
+CAM["layers"] = {k: [(0, -40, -1330, 300, 0, 0, 300, 27), (LEN / FPS, 90, -1520, 330, 0, 0, 330, 27)] for k in (True, False)}
+CAM["build"] = {k: [(0, -140, -960, 215, 0, 0, 262, 28), (LEN / FPS, 60, -1060, 250, 0, 0, 262, 28)] for k in (True, False)}
+CAM["kill"] = {True: [(0, -40, -560, 560, 20, 0, 640, 28), (LEN / FPS, 10, -470, 570, 26, 0, 636, 28)], False: [(0, -40, -430, 560, 10, 0, 630, 26), (LEN / FPS, 20, -360, 575, 20, 0, 640, 26)]}
+
+
 def build():
-    world(); city(); chakra(); shield(); missile(); cd = bpy.data.cameras.new("c"); cam = bpy.data.objects.new("c", cd); K.col.objects.link(cam); S.camera = cam; cam.rotation_mode = "QUATERNION"; cd.sensor_fit = "VERTICAL"; cd.sensor_height = 36 if TALL else 20.25; cd.clip_start = 1; cd.clip_end = 12000
-    for f in range(-1, LEN + 2): v = spline(CAM[A.shot][TALL], f / FPS); p, l = Vector(v[:3]), Vector(v[3:6]); cam.location = p; cam.rotation_quaternion = (l - p).to_track_quat("-Z", "Y"); cd.lens = v[6]; [cam.keyframe_insert(c, frame=f) for c in ("location", "rotation_quaternion")]; cd.keyframe_insert("lens", frame=f)
+    if GEAR: exec(compile(open(os.path.join(HERE, "blender_gear.py")).read(), "blender_gear.py", "exec"), globals())
+    else: world()
+    if A.shot == "open": city(); chakra(); shield(); missile()
+    elif not GEAR: near(A.shot)
+    cd = bpy.data.cameras.new("c"); cam = bpy.data.objects.new("c", cd); K.col.objects.link(cam); S.camera = cam; cam.rotation_mode = "QUATERNION"; cd.sensor_fit = "VERTICAL"; cd.sensor_height = 36 if TALL else 20.25; cd.clip_start = .1 if GEAR else 1; cd.clip_end = 14000
+    for f in range(-1, LEN + 2):
+        t = f / FPS
+        if A.shot == "inc": d = Vector((-.93, .18, .32)).normalized(); tc = t - ((LEN / FPS) * .5 + 3.0); c = Vector((0, 0, 820)) - d * 900 + d * 300 * -tc - Vector((12, 0, 4)); u = f / LEN; p = c + Vector((lerp(34, 10, u), lerp(-40, -48, u), lerp(6, 16, u))); l, le = c + Vector((lerp(-6, -12, u), 0, lerp(-1, 1, u))), 26
+        else: v = spline(CAM[A.shot][TALL], t); p, l, le = Vector(v[:3]), Vector(v[3:6]), v[6]
+        cam.location = p; cam.rotation_quaternion = (l - p).to_track_quat("-Z", "Y"); cd.lens = le; [cam.keyframe_insert(c, frame=f) for c in ("location", "rotation_quaternion")]; cd.keyframe_insert("lens", frame=f)
 
 
 def linear():
@@ -262,6 +328,6 @@ def bloom(p):
 
 
 t0 = time.time(); build(); linear(); print("built", round(time.time() - t0), "s", flush=True); S.render.engine = "CYCLES"; cy = S.cycles; cy.device = "CPU"; cy.samples = A.samples; cy.use_adaptive_sampling = True; cy.adaptive_threshold = .03; cy.use_denoising = True; cy.max_bounces = 3; cy.transparent_max_bounces = 40; cy.sample_clamp_indirect = 3; cy.sample_clamp_direct = 30; cy.caustics_reflective = cy.caustics_refractive = False; cy.volume_max_steps = 128; r = S.render
-r.resolution_x, r.resolution_y = (1080, 1920) if TALL else (1920, 1080); r.resolution_percentage = A.pct; r.use_motion_blur = True; r.motion_blur_shutter = .45; r.use_persistent_data = True; r.fps = FPS; r.image_settings.file_format = "PNG"; S.view_settings.view_transform = "AgX"; S.view_settings.look = "AgX - Punchy"; S.view_settings.exposure = .85; S.frame_start, S.frame_end = 0, LEN - 1
+r.resolution_x, r.resolution_y = (1080, 1920) if TALL else (1920, 1080); r.resolution_percentage = A.pct; r.use_motion_blur = True; r.motion_blur_shutter = .45; r.use_persistent_data = True; r.fps = FPS; r.image_settings.file_format = "PNG"; S.view_settings.view_transform = "AgX"; S.view_settings.look = "AgX - Punchy"; S.view_settings.exposure = dict(weap=.25, hit=.2, drone=.2, kusha=.25, cmd=.6, kill=.9, inc=1.0).get(A.shot, .85); S.frame_start, S.frame_end = 0, LEN - 1
 F = [int(x) for x in A.frames.split(",")] if A.frames else [f for f in range(LEN) if f % int(A.part.split("/")[1]) == int(A.part.split("/")[0])]; os.makedirs(A.out, exist_ok=True)
 for f in F: t0 = time.time(); S.frame_set(f); r.filepath = f"{A.out}/f{f:04d}.png"; bpy.ops.render.render(write_still=True); bloom(r.filepath); print("frame", f, round(time.time() - t0), "s", flush=True)
