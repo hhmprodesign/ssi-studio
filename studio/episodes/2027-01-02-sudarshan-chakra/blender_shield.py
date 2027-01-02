@@ -34,41 +34,58 @@ def key(sock, pts):
 
 
 # ── air: night haze that takes the far city away softly ─────────────────────────────────────────────
-HAZE = (.50, .66, .82) if DAY else (.012, .020, .040) if A.shot in ("none",) else (.046, .036, .050); FOGK = .55 if A.shot in ("launch", "radar", "hosp") else 1.0
-def fog(m, D=2600.0):
+HAZE = (.50, .66, .82) if DAY else (.012, .020, .040) if A.shot in ("none",) else (.105, .088, .112); FOGK = .55 if A.shot in ("launch", "radar", "hosp") else 1.0
+def warmfog(N, L, em):
+    """the haze takes the colour of the sky behind it, so the horizon has no hard line"""
+    if DAY: return
+    gi = N.new("ShaderNodeNewGeometry"); dq = node(N, "ShaderNodeVectorMath", operation="DOT_PRODUCT"); L.new(gi.outputs["Incoming"], dq.inputs[0]); dq.inputs[1].default_value = -GLOWDIR; hz = node(N, "ShaderNodeMix", data_type="RGBA"); cw = N.new("ShaderNodeCameraData"); L.new(mth(N, L, "MULTIPLY", rng(N, L, dq.outputs["Value"], .05, 1.0), rng(N, L, cw.outputs["View Distance"], 900, 5200)), hz.inputs[0]); hz.inputs[6].default_value = (*HAZE, 1); hz.inputs[7].default_value = (*WARM0, 1); L.new(hz.outputs[2], em.inputs[0])
+GLOWDIR = Vector((-.62, .78, .0)).normalized(); WARM0 = (.225, .112, .084)        # where the sun went down, and the colour of the horizon there
+def fog(m, D=2600.0 if DAY else 3000.0):
     D *= FOGK
-    N, L = m.node_tree.nodes, m.node_tree.links; out = next(n for n in N if n.type == "OUTPUT_MATERIAL"); s = out.inputs[0].links[0].from_socket; cd = N.new("ShaderNodeCameraData"); f = mth(N, L, "SUBTRACT", 1.0, mth(N, L, "EXPONENT", mth(N, L, "DIVIDE", cd.outputs["View Distance"], -D)))
-    lp = N.new("ShaderNodeLightPath"); em = N.new("ShaderNodeEmission"); em.inputs[0].default_value = (*HAZE, 1); x = N.new("ShaderNodeMixShader"); L.new(mth(N, L, "MULTIPLY", f, lp.outputs["Is Camera Ray"]), x.inputs[0]); L.new(s, x.inputs[1]); L.new(em.outputs[0], x.inputs[2]); L.new(x.outputs[0], out.inputs[0]); m.cycles.emission_sampling = "NONE"; return m
+    N, L = m.node_tree.nodes, m.node_tree.links; out = next(n for n in N if n.type == "OUTPUT_MATERIAL"); s = out.inputs[0].links[0].from_socket; cd = N.new("ShaderNodeCameraData"); f = mth(N, L, "SUBTRACT", 1.0, mth(N, L, "EXPONENT", mth(N, L, "MULTIPLY", mth(N, L, "POWER", mth(N, L, "DIVIDE", cd.outputs["View Distance"], D), 1.0 if DAY else 1.55), -1.0)))
+    lp = N.new("ShaderNodeLightPath"); em = N.new("ShaderNodeEmission"); em.inputs[0].default_value = (*HAZE, 1); warmfog(N, L, em); x = N.new("ShaderNodeMixShader"); L.new(mth(N, L, "MULTIPLY", f, lp.outputs["Is Camera Ray"]), x.inputs[0]); L.new(s, x.inputs[1]); L.new(em.outputs[0], x.inputs[2]); L.new(x.outputs[0], out.inputs[0]); m.cycles.emission_sampling = "NONE"; return m
 
 
 def world():
-    w = bpy.data.worlds.new("w"); S.world = w; w.use_nodes = True; N, L = w.node_tree.nodes, w.node_tree.links; b = N["Background"]; t = N.new("ShaderNodeTexCoord"); s = N.new("ShaderNodeSeparateXYZ"); L.new(t.outputs["Generated"], s.inputs[0])
-    r = N.new("ShaderNodeValToRGB"); r.color_ramp.interpolation = "B_SPLINE"; E = r.color_ramp.elements; E[0].position, E[0].color = 0, (*HAZE, 1); E[1].position, E[1].color = 1, (.0016, .0035, .013, 1)
-    for p, c in ((.02, HAZE), (.07, (.030, .030, .055)), (.28, (.006, .012, .036)), (.55, (.0026, .006, .021))): e = E.new(p); e.color = (*c, 1)
-    L.new(s.outputs[2], r.inputs[0])
-    # thin moonlit cloud
-    mp = N.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (1, 1, 3.2); L.new(t.outputs["Generated"], mp.inputs[0]); n = N.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = 2.6; n.inputs["Detail"].default_value = 9; n.inputs["Roughness"].default_value = .58; n.inputs["Distortion"].default_value = .5; L.new(mp.outputs[0], n.inputs[0]); cl = mth(N, L, "MULTIPLY", rng(N, L, n.outputs[0], .47, .78), rng(N, L, s.outputs[2], .03, .22))
-    a = node(N, "ShaderNodeMix", data_type="RGBA", blend_type="ADD", clamp_factor=False); L.new(cl, a.inputs[0]); L.new(r.outputs[0], a.inputs[6]); a.inputs[7].default_value = (.030, .038, .062, 1)
-    v = N.new("ShaderNodeTexVoronoi"); v.inputs["Scale"].default_value = 190; L.new(t.outputs["Generated"], v.inputs["Vector"]); wn = N.new("ShaderNodeSeparateColor"); L.new(v.outputs["Color"], wn.inputs[0]); st = mth(N, L, "MULTIPLY", rng(N, L, v.outputs["Distance"], .075, .02), rng(N, L, wn.outputs[0], .72, 1.0)); st = mth(N, L, "MULTIPLY", st, rng(N, L, s.outputs[2], .08, .4)); st = mth(N, L, "MULTIPLY", st, mth(N, L, "SUBTRACT", 1.0, cl))
-    a2 = node(N, "ShaderNodeMix", data_type="RGBA", blend_type="ADD", clamp_factor=False); L.new(st, a2.inputs[0]); L.new(a.outputs[2], a2.inputs[6]); a2.inputs[7].default_value = (.75, .85, 1.1, 1); L.new(a2.outputs[2], b.inputs[0])
-    d = bpy.data.lights.new("moon", "SUN"); d.energy = .32; d.angle = .02; d.color = (.55, .70, 1.0); o = bpy.data.objects.new("moon", d); K.col.objects.link(o); o.rotation_euler = Vector((-.55, -.45, .7)).to_track_quat("Z", "Y").to_euler()
+    """a quarter of an hour after sunset: deep blue above, the last warm band on the horizon, thin lit cloud, first stars"""
+    w = bpy.data.worlds.new("w"); S.world = w; w.use_nodes = True; N, L = w.node_tree.nodes, w.node_tree.links; b = N["Background"]; t = N.new("ShaderNodeTexCoord"); s = N.new("ShaderNodeSeparateXYZ"); L.new(t.outputs["Generated"], s.inputs[0]); z_ = s.outputs[2]
+    def ramp_(P):
+        r = N.new("ShaderNodeValToRGB"); r.color_ramp.interpolation = "B_SPLINE"; E = r.color_ramp.elements; E[0].position, E[0].color = P[0][0], (*P[0][1], 1); E[1].position, E[1].color = P[-1][0], (*P[-1][1], 1)
+        for p, c in P[1:-1]: e = E.new(p); e.color = (*c, 1)
+        L.new(z_, r.inputs[0]); return r.outputs[0]
+    cool = ramp_([(0, HAZE), (.03, (.100, .092, .125)), (.12, (.060, .078, .140)), (.32, (.026, .046, .110)), (.65, (.012, .026, .074)), (1, (.008, .018, .056))]); warm = ramp_([(0, WARM0), (.03, WARM0), (.09, (.170, .100, .098)), (.19, (.064, .066, .122)), (.5, (.018, .034, .088)), (1, (.008, .018, .056))])
+    dp = node(N, "ShaderNodeVectorMath", operation="DOT_PRODUCT"); L.new(t.outputs["Generated"], dp.inputs[0]); dp.inputs[1].default_value = GLOWDIR; g = rng(N, L, dp.outputs["Value"], .05, 1.0); mx = node(N, "ShaderNodeMix", data_type="RGBA", clamp_factor=False); L.new(g, mx.inputs[0]); L.new(cool, mx.inputs[6]); L.new(warm, mx.inputs[7])
+    # cloud: two sizes of noise stretched along the horizon, its underside still catching the glow
+    mp = N.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (1, 1, 4.6); L.new(t.outputs["Generated"], mp.inputs[0]); n = N.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = 2.3; n.inputs["Detail"].default_value = 12; n.inputs["Roughness"].default_value = .60; n.inputs["Distortion"].default_value = .35; L.new(mp.outputs[0], n.inputs[0]); cl = mth(N, L, "MULTIPLY", rng(N, L, n.outputs[0], .46, .76), rng(N, L, z_, .03, .16)); cl = mth(N, L, "MULTIPLY", cl, rng(N, L, z_, .85, .30))
+    cc = node(N, "ShaderNodeMix", data_type="RGBA", clamp_factor=False); L.new(mth(N, L, "MULTIPLY", g, rng(N, L, z_, .45, .05)), cc.inputs[0]); cc.inputs[6].default_value = (.060, .072, .118, 1); cc.inputs[7].default_value = (.34, .15, .115, 1); a = node(N, "ShaderNodeMix", data_type="RGBA", clamp_factor=False); L.new(mth(N, L, "MULTIPLY", cl, .72), a.inputs[0]); L.new(mx.outputs[2], a.inputs[6]); L.new(cc.outputs[2], a.inputs[7])
+    v = N.new("ShaderNodeTexVoronoi"); v.inputs["Scale"].default_value = 170; L.new(t.outputs["Generated"], v.inputs["Vector"]); wn = N.new("ShaderNodeSeparateColor"); L.new(v.outputs["Color"], wn.inputs[0]); st = mth(N, L, "MULTIPLY", rng(N, L, v.outputs["Distance"], .060, .018), rng(N, L, wn.outputs[0], .86, 1.0)); st = mth(N, L, "MULTIPLY", mth(N, L, "MULTIPLY", st, rng(N, L, z_, .22, .6)), mth(N, L, "SUBTRACT", 1.0, cl)); lp = N.new("ShaderNodeLightPath"); st = mth(N, L, "MULTIPLY", st, lp.outputs["Is Camera Ray"])
+    a2 = node(N, "ShaderNodeMix", data_type="RGBA", blend_type="ADD", clamp_factor=False); L.new(st, a2.inputs[0]); L.new(a.outputs[2], a2.inputs[6]); a2.inputs[7].default_value = (.55, .62, .80, 1); L.new(a2.outputs[2], b.inputs[0])
+    for nm, e, an, c, d_ in (("moon", .62, .03, (.56, .70, 1.0), (.42, -.62, .66)), ("dusk", .55, .35, (1.0, .50, .26), (GLOWDIR.x, GLOWDIR.y, .16))): d = bpy.data.lights.new(nm, "SUN"); d.energy = e; d.angle = an; d.color = c; d.specular_factor = .0 if nm == "dusk" else .5; o = bpy.data.objects.new(nm, d); K.col.objects.link(o); o.rotation_euler = Vector(d_).to_track_quat("Z", "Y").to_euler()
 
 
 # ── city ──────────────────────────────────────────────────────────────────────────────────────────────
-def wall_mat():
-    """plaster walls with rows of windows; every window has its own state and its own lamp colour"""
-    m = bpy.data.materials.new("wall"); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; P = N["Principled BSDF"]; P.inputs["Roughness"].default_value = .8
+PAL = ((.50, .44, .34), (.56, .53, .47), (.44, .27, .18), (.52, .40, .24), (.40, .41, .41), (.58, .55, .50), (.36, .42, .44), (.50, .34, .26), (.60, .58, .55))
+def wall_mat(glass=False):
+    """facades: plaster with floor slabs, balconies and windows, or a curtain wall of glass. Only some rooms are lit, each in its own colour"""
+    m = bpy.data.materials.new("wall"); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; P = N["Principled BSDF"]
     uv = N.new("ShaderNodeUVMap"); uv.uv_map = "uv"; s = N.new("ShaderNodeSeparateXYZ"); L.new(uv.outputs[0], s.inputs[0]); at = node(N, "ShaderNodeVertexColor", layer_name="tint"); sp = N.new("ShaderNodeSeparateColor"); L.new(at.outputs["Color"], sp.inputs[0]); u, v = s.outputs[0], s.outputs[1]
-    cu, cv = mth(N, L, "DIVIDE", u, 3.3), mth(N, L, "DIVIDE", v, 3.2); fu, fv = mth(N, L, "FRACT", cu), mth(N, L, "FRACT", cv); iu, iv = mth(N, L, "FLOOR", cu), mth(N, L, "FLOOR", cv)
-    band = lambda f, a, b: mth(N, L, "MULTIPLY", rng(N, L, f, a - .02, a + .02), rng(N, L, f, b + .02, b - .02)); win = mth(N, L, "MULTIPLY", band(fu, .24, .76), band(fv, .34, .80))
-    c = N.new("ShaderNodeCombineXYZ"); L.new(iu, c.inputs[0]); L.new(iv, c.inputs[1]); L.new(mth(N, L, "MULTIPLY", sp.outputs[0], 977.0), c.inputs[2]); wn = node(N, "ShaderNodeTexWhiteNoise", noise_dimensions="3D"); L.new(c.outputs[0], wn.inputs[0]); ws = N.new("ShaderNodeSeparateColor"); L.new(wn.outputs["Color"], ws.inputs[0])
-    lit = mth(N, L, "LESS_THAN", ws.outputs[0], mth(N, L, "MULTIPLY_ADD", sp.outputs[1], .42, .10)); r = N.new("ShaderNodeValToRGB"); E = r.color_ramp.elements; E[0].color = (1.0, .50, .17, 1); E[1].position = .95; E[1].color = (.62, .82, 1.0, 1); e = E.new(.55); e.color = (1.0, .74, .42, 1); L.new(ws.outputs[1], r.inputs[0])
-    pw = mth(N, L, "MULTIPLY", mth(N, L, "MULTIPLY", win, lit), mth(N, L, "MULTIPLY_ADD", ws.outputs[2], 2.6, .5))
-    # street light climbs the lowest floors
-    ge = N.new("ShaderNodeNewGeometry"); g = N.new("ShaderNodeSeparateXYZ"); L.new(ge.outputs["Position"], g.inputs[0]); st = mth(N, L, "MULTIPLY", mth(N, L, "EXPONENT", mth(N, L, "DIVIDE", g.outputs[2], -7.5)), .17)
-    mx = node(N, "ShaderNodeMix", data_type="RGBA", clamp_factor=False); L.new(mth(N, L, "MINIMUM", pw, 1.0), mx.inputs[0]); mx.inputs[6].default_value = (1.0, .56, .24, 1); L.new(r.outputs[0], mx.inputs[7]); L.new(mx.outputs[2], P.inputs["Emission Color"]); L.new(mth(N, L, "ADD", pw, st), P.inputs["Emission Strength"])
-    b = N.new("ShaderNodeValToRGB"); E = b.color_ramp.elements; E[0].color = (.20, .17, .145, 1); E[1].color = (.36, .345, .33, 1); e = E.new(.5); e.color = (.30, .235, .18, 1); L.new(sp.outputs[2], b.inputs[0]); dk = node(N, "ShaderNodeMix", data_type="RGBA"); L.new(win, dk.inputs[0]); L.new(b.outputs[0], dk.inputs[6]); dk.inputs[7].default_value = (.02, .025, .035, 1); L.new(dk.outputs[2], P.inputs["Base Color"]); L.new(rng(N, L, win, 0, 1, .85, .15), P.inputs["Roughness"])
-    return fog(m)
+    cu, cv = mth(N, L, "DIVIDE", u, 3.3), mth(N, L, "DIVIDE", v, 3.2); fu, fv = mth(N, L, "FRACT", cu), mth(N, L, "FRACT", cv); iu, iv = mth(N, L, "FLOOR", cu), mth(N, L, "FLOOR", cv); seed = mth(N, L, "MULTIPLY", sp.outputs[0], 977.0)
+    band = lambda f, a, b, e=.02: mth(N, L, "MULTIPLY", rng(N, L, f, a - e, a + e), rng(N, L, f, b + e, b - e)); mul = lambda a, b: mth(N, L, "MULTIPLY", a, b); inv = lambda a: mth(N, L, "SUBTRACT", 1.0, a)
+    def white(x, y): c = N.new("ShaderNodeCombineXYZ"); L.new(x, c.inputs[0]); (L.new(y, c.inputs[1]) if y is not None else None); L.new(seed, c.inputs[2]); q = node(N, "ShaderNodeTexWhiteNoise", noise_dimensions="3D"); L.new(c.outputs[0], q.inputs[0]); o = N.new("ShaderNodeSeparateColor"); L.new(q.outputs["Color"], o.inputs[0]); return o
+    ws, wc = white(iu, iv), white(iu, None); up = N.new("ShaderNodeNewGeometry"); nz = N.new("ShaderNodeSeparateXYZ"); L.new(up.outputs["Normal"], nz.inputs[0]); side = mth(N, L, "LESS_THAN", nz.outputs[2], .5)
+    def mixc(f, a, b):
+        x = node(N, "ShaderNodeMix", data_type="RGBA", clamp_factor=True); L.new(f, x.inputs[0]); [(L.new(q, x.inputs[i]) if hasattr(q, "node") else setattr(x.inputs[i], "default_value", (*q, 1))) for i, q in ((6, a), (7, b))]; return x.outputs[2]
+    r = N.new("ShaderNodeValToRGB"); E = r.color_ramp.elements; E[0].color = (1.0, .55, .22, 1); E[1].position = .95; E[1].color = (.70, .86, 1.0, 1); e = E.new(.55); e.color = (1.0, .76, .46, 1); L.new(ws.outputs[1], r.inputs[0])
+    if glass:
+        win = mul(mul(band(fu, .05, .95, .012), band(fv, .05, .80, .012)), side); lit = mth(N, L, "LESS_THAN", ws.outputs[0], mth(N, L, "MULTIPLY_ADD", sp.outputs[1], .20, .05)); tone = node(N, "ShaderNodeValToRGB"); E = tone.color_ramp.elements; E[0].color = (.020, .040, .060, 1); E[1].color = (.045, .070, .085, 1); L.new(sp.outputs[2], tone.inputs[0]); L.new(mixc(win, (.20, .21, .22), tone.outputs[0]), P.inputs["Base Color"]); L.new(rng(N, L, win, 0, 1, .45, .06), P.inputs["Roughness"]); P.inputs["IOR"].default_value = 1.9; pw = mul(mul(win, lit), mth(N, L, "MULTIPLY_ADD", ws.outputs[2], .75, .18)); wm = win
+    else:
+        bal = mul(mth(N, L, "GREATER_THAN", wc.outputs[0], .62), side); w1 = mul(band(fu, .26, .74), band(fv, .32, .80)); w2 = mul(band(fu, .08, .92), band(fv, .40, .90)); win = mul(mth(N, L, "ADD", mul(w1, inv(bal)), mul(w2, bal)), side); lit = mth(N, L, "LESS_THAN", ws.outputs[0], mth(N, L, "MULTIPLY_ADD", sp.outputs[1], .30, .09))
+        b = N.new("ShaderNodeValToRGB"); b.color_ramp.interpolation = "CONSTANT"; E = b.color_ramp.elements; E[0].color = (*PAL[0], 1); E[1].position = 1 / len(PAL); E[1].color = (*PAL[1], 1)
+        for i, c in enumerate(PAL[2:], 2): e = E.new(i / len(PAL)); e.color = (*c, 1)
+        L.new(sp.outputs[2], b.inputs[0]); mp = N.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (.35, .06, 1); L.new(uv.outputs[0], mp.inputs[0]); n = N.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = 1.0; n.inputs["Detail"].default_value = 6; n.inputs["Roughness"].default_value = .7; L.new(mp.outputs[0], n.inputs[0]); stain = rng(N, L, n.outputs[0], .30, .70, .58, 1.06); slab = mul(band(fv, -.1, .09, .01), side); rail = mul(mul(bal, band(fu, .04, .96)), band(fv, .09, .38, .01)); shade = mth(N, L, "ADD", mul(stain, mth(N, L, "MULTIPLY_ADD", slab, .16, 1.0)), mul(rail, -.22)); vm = node(N, "ShaderNodeVectorMath", operation="SCALE"); L.new(b.outputs[0], vm.inputs[0]); L.new(shade, vm.inputs["Scale"]); L.new(mixc(win, vm.outputs[0], (.020, .027, .038)), P.inputs["Base Color"]); L.new(rng(N, L, win, 0, 1, .88, .10), P.inputs["Roughness"]); pw = mul(mul(win, lit), mth(N, L, "MULTIPLY_ADD", ws.outputs[2], 1.25, .25)); wm = mth(N, L, "MAXIMUM", win, mul(rail, .3))
+        bp = N.new("ShaderNodeBump"); bp.inputs["Distance"].default_value = .25; bp.inputs["Strength"].default_value = .6; L.new(inv(wm), bp.inputs["Height"]); L.new(bp.outputs[0], P.inputs["Normal"])
+    # lamps in the street warm only the lowest floors
+    g = N.new("ShaderNodeSeparateXYZ"); L.new(up.outputs["Position"], g.inputs[0]); st = mul(mth(N, L, "EXPONENT", mth(N, L, "DIVIDE", g.outputs[2], -6.0)), .050); L.new(mixc(mth(N, L, "GREATER_THAN", pw, .01), (1.0, .56, .24), r.outputs[0]), P.inputs["Emission Color"]); L.new(mth(N, L, "ADD", pw, st), P.inputs["Emission Strength"]); return fog(m)
 
 
 class Mesh:
@@ -91,59 +108,102 @@ def dots(P, r, m, sub=1):
     bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=1); v = np.array([q.co[:] for q in bm.verts]); f = np.array([[q.index for q in t.verts] for t in bm.faces]); bm.free(); P = np.asarray(P, float); r = np.broadcast_to(np.asarray(r, float), (len(P),)); V = (v[None] * r[:, None, None] + P[:, None]).reshape(-1, 3); F = (f[None] + (np.arange(len(P)) * len(v))[:, None, None]).reshape(-1, 3); me = bpy.data.meshes.new("d"); me.from_pydata(V.tolist(), [], F.tolist()); return K.add("d", me, m, None, False)
 
 
-def city(R=2900, seed=4):
-    rd = random.Random(seed); B, RF = Mesh(), Mesh(); gx, gy = [], []; x = -R
-    while x < R: gx.append((x, rd.choice((9, 9, 9, 22)))); x += rd.uniform(62, 120)
+def grove(TR, rd, lift=1.15):
+    # trees: three shapes of leafy crown
+    TM = []; lf = K.mat("leaf", (.050, .085, .030), .9); N, L = lf.node_tree.nodes, lf.node_tree.links; P = N["Principled BSDF"]; oi = N.new("ShaderNodeObjectInfo"); tc = N.new("ShaderNodeTexCoord"); n = N.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = 5; n.inputs["Detail"].default_value = 6; L.new(tc.outputs["Object"], n.inputs["Vector"]); q = N.new("ShaderNodeValToRGB"); E = q.color_ramp.elements; E[0].position, E[0].color = .36, (.012, .024, .008, 1); E[1].position, E[1].color = .66, (.085, .135, .045, 1); L.new(mth(N, L, "MULTIPLY_ADD", oi.outputs["Random"], .14, mth(N, L, "SUBTRACT", n.outputs[0], .07)), q.inputs[0]); L.new(q.outputs[0], P.inputs["Base Color"]); fog(lf); nr = np.random.default_rng(5)
+    for k in range(3):
+        V, F, n0 = [], [], 0; bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=3, radius=1); bv = np.array([q.co[:] for q in bm.verts]); bf = np.array([[q.index for q in t.verts] for t in bm.faces]); bm.free()
+        for _ in range(9): c = nr.normal(size=3) * (.42, .42, .26); rr = nr.uniform(.38, .62); d_ = 1 + .16 * np.sin(bv @ nr.normal(size=(3, 5)) * 5).sum(1, keepdims=True) * .5; V.append(bv * d_ * rr + c); F.append(bf + n0); n0 += len(bv)
+        me = bpy.data.meshes.new("t%d" % k); me.from_pydata(np.vstack(V).tolist(), [], np.vstack(F).tolist()); me.materials.append(lf); TM.append(me)
+    for (x, y, r_) in TR:
+        o = bpy.data.objects.new("t", rd.choice(TM)); K.col.objects.link(o); o.location = (x, y, r_ * lift); o.scale = (r_, r_, r_ * rd.uniform(.85, 1.2)); o.rotation_euler[2] = rd.uniform(0, 6)
+
+
+RIVER = lambda x: -285 + 62 * math.sin(x / 340 + .6) + 24 * math.sin(x / 151)      # the river's centre line
+RW = 58
+def wet(x, y, m=0): return abs(y - RIVER(x)) < RW + m
+def city(R=3000, seed=4):
+    rd = random.Random(seed); B, GL, RF, PV = Mesh(), Mesh(), Mesh(), Mesh(); gx, gy = [], []; x = -R
+    while x < R: gx.append((x, rd.choice((10, 10, 10, 24)))); x += rd.uniform(88, 150)
     y = -R
-    while y < R: gy.append((y, rd.choice((9, 9, 10, 24)))); y += rd.uniform(70, 150)
-    TR = []
+    while y < R: gy.append((y, rd.choice((10, 10, 11, 26)))); y += rd.uniform(90, 165)
+    TR = []; lot = lambda c, w, e: any(wet(c[0] + a * w / 2, c[1] + b * e / 2, 13) for a in (-1, 0, 1) for b in (-1, 0, 1))
     for i in range(len(gx) - 1):
         for j in range(len(gy) - 1):
-            x0, x1, y0, y1 = gx[i][0] + gx[i][1] / 2 + 3, gx[i + 1][0] - gx[i + 1][1] / 2 - 3, gy[j][0] + gy[j][1] / 2 + 3, gy[j + 1][0] - gy[j + 1][1] / 2 - 3; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2; d = math.hypot(cx, cy)
-            if d > R or (cy < YC): continue
-            if rd.random() < .075:                                       # a park
-                for _ in range(46): TR.append((rd.uniform(x0, x1), rd.uniform(y0, y1), rd.uniform(3.2, 6)))
+            x0, x1, y0, y1 = gx[i][0] + gx[i][1] / 2 + 5, gx[i + 1][0] - gx[i + 1][1] / 2 - 5, gy[j][0] + gy[j][1] / 2 + 5, gy[j + 1][0] - gy[j + 1][1] / 2 - 5; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2; d = math.hypot(cx, cy)
+            if d > R or cy < YC: continue
+            if d < 1700:                                                 # street trees round every block
+                for q in np.arange(x0, x1, 11): TR += [(q + rd.uniform(-2, 2), yy, rd.uniform(2.4, 4.2)) for yy in (y0 - 1.5, y1 + 1.5) if rd.random() < .62]
+                for q in np.arange(y0, y1, 11): TR += [(xx, q + rd.uniform(-2, 2), rd.uniform(2.4, 4.2)) for xx in (x0 - 1.5, x1 + 1.5) if rd.random() < .62]
+            if rd.random() < .085:                                       # a park
+                for _ in range(120): TR.append((rd.uniform(x0, x1), rd.uniform(y0, y1), rd.uniform(3.4, 7)))
                 continue
-            cen = math.exp(-((cx - 130) ** 2 + (cy - 420) ** 2) / 420 ** 2) + .8 * math.exp(-((cx + 480) ** 2 + (cy - 900) ** 2) / 380 ** 2); nx = max(1, round((x1 - x0) / rd.uniform(17, 28))); ny = max(1, round((y1 - y0) / rd.uniform(17, 27))); wx, wy = (x1 - x0) / nx, (y1 - y0) / ny
-            if cen > .45 and rd.random() < .5: nx, ny = max(1, nx // 2), max(1, ny // 2); wx, wy = (x1 - x0) / nx, (y1 - y0) / ny
+            cen = math.exp(-((cx - 150) ** 2 + (cy - 330) ** 2) / 430 ** 2) + .85 * math.exp(-((cx + 560) ** 2 + (cy - 760) ** 2) / 380 ** 2) + .7 * math.exp(-((cx - 900) ** 2 + (cy - 900) ** 2) / 420 ** 2); big = rd.random() < .22 + cen * .6; n0 = rd.uniform(38, 56) if big else rd.uniform(23, 34); nx, ny = max(1, round((x1 - x0) / n0)), max(1, round((y1 - y0) / n0)); wx, wy = (x1 - x0) / nx, (y1 - y0) / ny; est = rd.randint(9, 16); hue = rd.random(); society = big and rd.random() < .5       # a housing society: equal towers
             for a in range(nx):
                 for b in range(ny):
-                    if 0 < a < nx - 1 and 0 < b < ny - 1 and rd.random() < .35: TR.append((x0 + (a + .5) * wx, y0 + (b + .5) * wy, rd.uniform(3, 5))); continue
-                    fl = rd.choice((2, 3, 3, 4, 4, 5, 6)) + (rd.random() < .10) * rd.randint(3, 8) + int(rd.random() < cen * .85) * rd.randint(6, 30) * (cen > .25); h = fl * 3.2 + .9; w, e = wx * rd.uniform(.74, .93), wy * rd.uniform(.74, .93); c = (x0 + (a + .5) * wx, y0 + (b + .5) * wy); t = (rd.random(), rd.random() ** 1.5, rd.random())
-                    B.box(c, w, e, 0, h, 0, t)
-                    if fl > 14: B.box(c, w * .7, e * .7, h, h + rd.randint(2, 4) * 3.2, 0, t); RF.box(c, .5, .5, h, h + rd.uniform(14, 24), 0)
-                    if d < 1500:
-                        RF.box((c[0], c[1]), w * 1.02, e * 1.02, h, h + .18, 0); q = (c[0] + rd.uniform(-.25, .25) * w, c[1] + rd.uniform(-.25, .25) * e); RF.box(q, 3.4, 4.2, h, h + 2.7, 0); RF.box((q[0] + 3.6, q[1]), 1.7, 1.7, h + .9, h + 2.5, 0)
-    B.make(wall_mat()); RF.make(fog(K.mat("roof", (.17, .165, .16), .9)))
-    # ground: dark asphalt with warm pools of street light
-    g = K.mat("ground", (.030, .029, .030), .8); N, L = g.node_tree.nodes, g.node_tree.links; P = N["Principled BSDF"]; ge = N.new("ShaderNodeNewGeometry"); n = N.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = .035; n.inputs["Detail"].default_value = 2; L.new(ge.outputs["Position"], n.inputs["Vector"]); P.inputs["Emission Color"].default_value = (1.0, .50, .18, 1); L.new(rng(N, L, n.outputs[0], .35, .70, .05, .20), P.inputs["Emission Strength"]); fog(g); me = bpy.data.meshes.new("g"); e = 9000; me.from_pydata([(-e, -e, 0), (e, -e, 0), (e, e, 0), (-e, e, 0)], [], [(0, 1, 2, 3)]); K.add("g", me, g, None, False)
-    # street lamps, traffic
-    LA, LW = [], []
+                    c = (x0 + (a + .5) * wx, y0 + (b + .5) * wy)
+                    if 0 < a < nx - 1 and 0 < b < ny - 1 and rd.random() < .4: TR += [(c[0] + rd.uniform(-9, 9), c[1] + rd.uniform(-9, 9), rd.uniform(3, 5.5)) for _ in range(5)]; continue
+                    fl = est if society else (rd.randint(7, 13) if big else rd.choice((3, 4, 4, 5, 5, 6, 7, 8))) + int(big and rd.random() < cen) * rd.randint(6, 26); h = fl * 3.2 + .9; w, e = wx * rd.uniform(.58, .76) if big else wx * rd.uniform(.78, .92), wy * rd.uniform(.58, .76) if big else wy * rd.uniform(.78, .92)
+                    if lot(c, w, e): continue
+                    t = (rd.random(), rd.random() ** 1.7, hue if society else rd.random()); gl = fl > 17 and rd.random() < .55; M = GL if gl else B; top = h
+                    if gl: M.box(c, w, e, 0, h, 0, t); q = rd.uniform(.55, .8); M.box((c[0], c[1]), w * q, e * q, h, h + 3 * 3.2, 0, t); top = h + 9.6; RF.box(c, .6, .6, top, top + rd.uniform(12, 26), 0)
+                    elif big:                                            # slab with wings, and a lift tower
+                        M.box(c, w * .62, e, 0, h, 0, t); M.box(c, w, e * .46, 0, h - 3.2 * rd.randint(0, 2), 0, t); M.box((c[0] + w * .12, c[1]), 6, 8, h, h + 5.5, 0, t)
+                    else:
+                        M.box(c, w, e, 0, h, 0, t)
+                        if rd.random() < .4: M.box((c[0] - w * .2, c[1] + e * .1), w * .55, e * .7, h, h + 3.2, 0, t)
+                    for cc, ww, ee, hh in (((c, w * .62, e, h), (c, w, e * .46, 0)) if big and not gl else ((c, w, e, h),)):       # parapet and roof slab
+                        if d > 2000 or not hh: continue
+                        RF.box(cc, ww - .7, ee - .7, hh, hh + .06, 0)
+                        for px, py, sx, sy in ((0, -ee / 2 + .15, ww, .3), (0, ee / 2 - .15, ww, .3), (-ww / 2 + .15, 0, .3, ee), (ww / 2 - .15, 0, .3, ee)): RF.box((cc[0] + px, cc[1] + py), sx, sy, hh, hh + 1.0, 0)
+                        for _ in range(rd.randint(2, 4)): q = (cc[0] + rd.uniform(-.36, .36) * ww, cc[1] + rd.uniform(-.36, .36) * ee); RF.box(q, 1.9, 1.9, hh + .8, hh + 2.5, rd.uniform(0, 1))
+                        if rd.random() < .33: [PV.box((cc[0] - ww * .2 + k * 2.6, cc[1] - ee * .22), 2.1, 5.2, hh + .7, hh + .85, 0) for k in range(4)]
+    B.make(wall_mat()); GL.make(wall_mat(True)); rf = K.mat("roof", (.27, .255, .235), .9); RF.make(fog(rf)); PV.make(fog(K.mat("pv", (.010, .016, .040), .12)))
+    # ground: lawns and dust between the houses, asphalt on the roads
+    g = K.mat("ground", (.075, .070, .060), .9); N, L = g.node_tree.nodes, g.node_tree.links; P = N["Principled BSDF"]; ge = N.new("ShaderNodeNewGeometry"); n = N.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = .012; n.inputs["Detail"].default_value = 3; L.new(ge.outputs["Position"], n.inputs["Vector"]); q = N.new("ShaderNodeValToRGB"); E = q.color_ramp.elements; E[0].position, E[0].color = .40, (.030, .045, .020, 1); E[1].position, E[1].color = .58, (.125, .110, .090, 1); L.new(n.outputs[0], q.inputs[0]); L.new(q.outputs[0], P.inputs["Base Color"]); fog(g); e = 9000; quad = lambda nm, x0, x1, y0, y1, z, m: K.add(nm, (lambda me: (me.from_pydata([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], [], [(0, 1, 2, 3)]), me)[1])(bpy.data.meshes.new(nm)), m, None, False); quad("g", -e, e, -e, e, 0, g)
+    rm = K.mat("road", (.050, .050, .053), .55); N, L = rm.node_tree.nodes, rm.node_tree.links; P = N["Principled BSDF"]; ge = N.new("ShaderNodeNewGeometry"); n = N.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = .05; L.new(ge.outputs["Position"], n.inputs["Vector"]); P.inputs["Emission Color"].default_value = (1.0, .58, .28, 1); L.new(rng(N, L, n.outputs[0], .30, .70, .018, .055), P.inputs["Emission Strength"]); fog(rm); pave = fog(K.mat("pave", (.20, .19, .175), .9)); lane = fog(K.mat("lane", (.42, .41, .38), .8)); RD, PA, LN, BR = Mesh(), Mesh(), Mesh(), Mesh()
     for (x, w) in gx:
-        for y in np.arange(YC, R, 34 if w < 15 else 27):
-            if math.hypot(x, y) < R: (LW if w > 15 else LA).extend([(x + s * (w / 2 + .5), y, 8.5) for s in ((-1, 1) if w > 15 else (1,))])
+        PA.box((x, (YC + R) / 2), w + 8, R - YC, 0, .10, 0); RD.box((x, (YC + R) / 2), w, R - YC, .0, .16, 0)
+        if w > 15: LN.box((x, (YC + R) / 2), 1.2, R - YC, .1, .30, 0)
+        yb = RIVER(x); BR.box((x, yb), w + 5, 2 * RW + 26, 4.6, 6.0, 0); RD.box((x, yb), w, 2 * RW + 26, 5.9, 6.04, 0); [BR.box((x + k * (w / 2 + 2.3), yb), .4, 2 * RW + 26, 6, 7.1, 0) for k in (-1, 1)]; [BR.box((x, yb + k), w + 1, 2.4, -2, 4.7, 0) for k in (-36, -12, 12, 36)]
     for (y, w) in gy:
         if y < YC: continue
-        for x in np.arange(-R, R, 34 if w < 15 else 27):
-            if math.hypot(x, y) < R: (LW if w > 15 else LA).extend([(x, y + s * (w / 2 + .5), 8.5) for s in ((-1, 1) if w > 15 else (1,))])
-    dots(LA, .55, glow("lampa", (1.0, .48, .14), 15)); dots(LW, .70, glow("lampw", (1.0, .80, .56), 20)); hw, tl = glow("headl", (1.0, .93, .78), 14), glow("taill", (1.0, .05, .02), 4)
-    for ax, G in ((0, gx), (1, gy)):
-        for (p, w) in G:
-            for sgn in (1, -1):
-                lanes = (1.9, 5.2, 8.4) if w > 15 else (2.0,); Q = []
-                for la in lanes:
-                    z = -R - 300
-                    while z < R + 300: z += rd.expovariate(1 / (22 if w > 15 else 48)) + 6; o = p + sgn * la * (1 if ax == 1 else -1); Q += [(o - .7, z, .8), (o + .7, z, .8)] if ax == 0 else [(z, o - .7, .8), (z, o + .7, .8)]
-                Q = [q for q in Q if math.hypot(q[0], q[1]) < R and q[1] > YC]
-                if not Q: continue
-                v = rd.uniform(9, 15) * sgn; toward = (ax == 0 and sgn < 0) or (ax == 1 and (sgn > 0) == (p % 2 > 1)); ob = dots(Q, .42, hw if toward else tl)
-                for f in (0, LEN): ob.location[1 - ax] = v * f / FPS; ob.keyframe_insert("location", frame=f)
-    # trees: soft dark crowns
-    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=3, radius=1); [setattr(q, "co", q.co * (1 + .22 * math.sin(9 * q.co.x + 4 * q.co.y) * math.sin(8 * q.co.z + 5 * q.co.y))) for q in bm.verts]; me = bpy.data.meshes.new("t"); bm.to_mesh(me); bm.free(); me.materials.append(fog(K.mat("leaf", (.030, .055, .020), .9, emit=(.35, .30, .08), power=.05)))
-    for (x, y, r) in TR:
-        if math.hypot(x, y) < 1500: o = bpy.data.objects.new("t", me); K.col.objects.link(o); o.location = (x, y, r * 1.15); o.scale = (r, r, r * rd.uniform(.8, 1.05)); o.rotation_euler[2] = rd.uniform(0, 6)
-    # red aviation lamps on the towers
-    dots(sorted({(round(p[0]), round(p[1]), round(p[2])) for p in RF.V if p[2] > 104})[::4], .8, glow("avi", (1.0, .04, .02), 10))
+        xs = np.arange(-R, R, 24)
+        for xx in xs:
+            if not wet(xx, y, 14) and not wet(xx + 12, y, 14) and not wet(xx - 12, y, 14): PA.box((xx, y), 24.1, w + 8, 0, .12, 0); RD.box((xx, y), 24.1, w, 0, .18, 0)
+    PA.make(pave); RD.make(rm); LN.make(lane); BR.make(fog(K.mat("bridge", (.36, .34, .31), .8)))
+    # the river: dark moving water that mirrors the sky and the lamps, stone banks
+    wm = K.mat("water", (.010, .020, .026), .05); N, L = wm.node_tree.nodes, wm.node_tree.links; P = N["Principled BSDF"]; P.inputs["IOR"].default_value = 1.33; ge = N.new("ShaderNodeNewGeometry"); wv = None
+    for sc, am in ((.055, 1.0), (.21, .45)): n = node(N, "ShaderNodeTexNoise", noise_dimensions="4D"); n.inputs["Scale"].default_value = sc; n.inputs["Detail"].default_value = 3; mp = N.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (.45, 1.5, 1); L.new(ge.outputs["Position"], mp.inputs[0]); L.new(mp.outputs[0], n.inputs["Vector"]); key(n.inputs["W"], [(0, 0), (LEN / FPS, LEN / FPS * .5)]); q = mth(N, L, "MULTIPLY", n.outputs[0], am); wv = q if wv is None else mth(N, L, "ADD", wv, q)
+    bp = N.new("ShaderNodeBump"); bp.inputs["Distance"].default_value = .9; bp.inputs["Strength"].default_value = .22; L.new(wv, bp.inputs["Height"]); L.new(bp.outputs[0], P.inputs["Normal"]); fog(wm); xs = np.arange(-R - 600, R + 601, 12); V, F = [], []
+    for k, x in enumerate(xs): V += [(x, RIVER(x) - RW, .34), (x, RIVER(x) + RW, .34)]; F += [(2 * k, 2 * k + 2, 2 * k + 3, 2 * k + 1)] if k < len(xs) - 1 else []
+    me = bpy.data.meshes.new("wa"); me.from_pydata(V, [], F); K.add("wa", me, wm, None, False); bk = Mesh()
+    for x in xs[:-1]:
+        for sg in (-1, 1): a0, a1 = RIVER(x) + sg * (RW + 2), RIVER(x + 12) + sg * (RW + 2); bk.box((x + 6, (a0 + a1) / 2), 12.6, 5, 0, 2.3, math.atan2(a1 - a0, 12)); TR += [(x + rd.uniform(0, 12), a0 + sg * rd.uniform(6, 11), rd.uniform(3, 5.6))] if abs(x) < 1500 and rd.random() < .7 else []
+    bk.make(fog(K.mat("bank", (.27, .25, .22), .9)))
+    # street lamps and traffic: small, as they really are from the air
+    LA, LW = [], []
+    for (x, w) in gx:
+        for y in np.arange(YC, R, 38): o_ = 6 if wet(x, y, 12) else 0; (LW if w > 15 else LA).extend([(x + s * (w / 2 + .8), y, 8.5 + o_) for s in ((-1, 1) if w > 15 else (1,))] if math.hypot(x, y) < R else [])
+    for (y, w) in gy:
+        if y < YC: continue
+        for x in np.arange(-R, R, 38): (LW if w > 15 else LA).extend([(x, y + s * (w / 2 + .8), 8.5) for s in ((-1, 1) if w > 15 else (1,))] if math.hypot(x, y) < R and not wet(x, y, 14) else [])
+    dots(LA, .30, glow("lampa", (1.0, .56, .22), 7)); dots(LW, .36, glow("lampw", (1.0, .80, .56), 9)); hw, tl = glow("headl", (1.0, .93, .80), 6), glow("taill", (1.0, .06, .03), 2.2); CARS = [Mesh() for _ in range(4)]; cm = [fog(K.mat("car%d" % i, c, .25)) for i, c in enumerate(((.55, .55, .55), (.06, .065, .07), (.34, .04, .03), (.30, .31, .33)))]
+    for (p, w) in gx:                                                    # traffic runs along the avenues toward and away from us
+        for sgn in (1, -1):
+            lanes = (2.4, 5.6, 8.8) if w > 15 else (2.4,); Q, CB = [], [Mesh() for _ in range(4)]
+            for la in lanes:
+                z = -R
+                while z < R:
+                    z += rd.expovariate(1 / (26 if w > 15 else 60)) + 8; o = p - sgn * la
+                    if math.hypot(o, z) > R or z < YC or wet(p, z, 95): continue
+                    Q += [(o - .65, z + sgn * 2.1, .75), (o + .65, z + sgn * 2.1, .75)] if sgn < 0 else [(o - .65, z - 2.1, .85), (o + .65, z - 2.1, .85)]
+                    if math.hypot(o, z) < 1500: k = rd.randrange(4); CB[k].box((o, z), 1.75, 4.1, .35, 1.05, 0); CB[k].box((o, z - .2 * sgn), 1.55, 2.2, 1.0, 1.55, 0)
+            obs = ([dots(Q, .20, hw if sgn < 0 else tl)] if Q else []) + [c.make(m) for c, m in zip(CB, cm) if c.n]; v = rd.uniform(8, 13) * sgn
+            for ob in obs:
+                for f in (0, LEN): ob.location[1] = v * f / FPS; ob.keyframe_insert("location", frame=f)
+    grove([q for q in TR if math.hypot(q[0], q[1]) < 1700 and q[1] > YC and not wet(q[0], q[1], 3)], rd)
+    dots(sorted({(round(p[0]), round(p[1]), round(p[2])) for p in RF.V if p[2] > 104})[::4], .45, glow("avi", (1.0, .04, .02), 5))
 
 
 def flight(t):
@@ -181,7 +241,7 @@ def chakra(R=30.0):
             if A.shot == "return": root.location = flight(t); root.keyframe_insert("location", frame=f)
             continue
         root.rotation_euler = (lerp(math.radians(83), math.radians(44), q), 0, math.radians(lerp(-16, 0, q))); root.keyframe_insert("rotation_euler", frame=f); spin.rotation_euler = (0, 0, 1.15 * t + .9 * max(0, t - 1.1) ** 2 if t < 2.6 else 1.15 * t + .9 * 2.25 + 2.7 * (t - 2.6)); spin.keyframe_insert("rotation_euler", frame=f); k = 1 + .10 * math.exp(-((t - T_OPEN) / .16) ** 2); k *= lerp(1, 2.3, sm((t - 1.1) / 1.7)); root.scale = (k,) * 3; root.keyframe_insert("scale", frame=f)
-    key(lit.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"], [(0, 5), (1.2, 6), (T_OPEN, 40), (2.4, 16), (LEN / FPS, 12)] if A.shot not in ('chakra', 'return') else [(0, 9), (LEN / FPS, 9)])
+    key(lit.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"], [(0, 5), (1.2, 6), (T_OPEN, 18), (2.4, 5), (LEN / FPS, 3.5)] if A.shot not in ('chakra', 'return') else [(0, 9), (LEN / FPS, 9)])
     c = CH
     K.area(c + Vector((-60, -75, 45)), c, 60, 60, 62000, (1, .80, .52)); K.area(c + Vector((75, -50, 20)), c, 25, 70, 60000, (.35, .58, 1)); K.area(c + Vector((10, 50, 70)), c, 80, 30, 90000, (1, .70, .35)); K.area(c + Vector((0, -70, -60)), c, 70, 20, 34000, (1, .55, .22))
     p = bpy.data.lights.new("cl", "POINT"); p.color = (1, .62, .22); p.shadow_soft_size = 24; o = bpy.data.objects.new("cl", p); K.col.objects.link(o); o.location = c - Vector((0, 0, 20))
@@ -189,7 +249,7 @@ def chakra(R=30.0):
 
 
 # ── the shield ─────────────────────────────────────────────────────────────────────────────────────────
-def hexgrid(DR=DR, th=.55):
+def hexgrid(DR=DR, th=.34):
     """geodesic cells (the dual of an icosphere) as one thin wire mesh on the dome"""
     bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=5, radius=1); bm.faces.ensure_lookup_table(); C = [f.calc_center_median().normalized() for f in bm.faces]; E = [(e.link_faces[0].index, e.link_faces[1].index) for e in bm.edges]; bm.free(); cv = bpy.data.curves.new("hx", "CURVE"); cv.dimensions = "3D"; cv.bevel_depth = th; cv.bevel_resolution = 1
     for a, b in E:
@@ -198,7 +258,7 @@ def hexgrid(DR=DR, th=.55):
     o = bpy.data.objects.new("hx", cv); K.col.objects.link(o); o.location = DC; return o
 
 
-def shield(DR=DR, COL=(1.0, .40, .055, 1), FR=None, HD=None, TH=None, gain=1.0, th=.55):
+def shield(DR=DR, COL=(1.0, .58, .22, 1), FR=None, HD=None, TH=None, gain=1.0, th=.34):
     ZT = math.radians(82); HD = HD or HITDIR; TH = T_HIT if TH is None else TH; FR = FR or [(0, -.5), (T_OPEN, -.12)] + [(T_OPEN + (T_FULL - T_OPEN) * i / 12, -.12 + (ZT + .22) * sm(i / 12)) for i in range(1, 13)]
     def mk(kind):
         m = bpy.data.materials.new("sh" + kind); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.clear(); out = N.new("ShaderNodeOutputMaterial"); tc = N.new("ShaderNodeTexCoord"); nv = node(N, "ShaderNodeVectorMath", operation="NORMALIZE"); L.new(tc.outputs["Object"], nv.inputs[0]); s = N.new("ShaderNodeSeparateXYZ"); L.new(nv.outputs[0], s.inputs[0]); th = mth(N, L, "ARCCOSINE", s.outputs[2])
@@ -209,12 +269,12 @@ def shield(DR=DR, COL=(1.0, .40, .055, 1), FR=None, HD=None, TH=None, gain=1.0, 
             rv = N.new("ShaderNodeValue"); key(rv.outputs[0], [(0, -1), (TH + dly - .03, -1), (TH + dly, 0), (TH + dly + 2.2, 1.55)]); w = mth(N, L, "EXPONENT", mth(N, L, "MULTIPLY", mth(N, L, "POWER", mth(N, L, "MULTIPLY", mth(N, L, "SUBTRACT", ha, rv.outputs[0]), 24.0), 2.0), -1.0)); w = mth(N, L, "MULTIPLY", mth(N, L, "MULTIPLY", w, am), rng(N, L, rv.outputs[0], 0, 1.25, 1.0, 0.0)); rp = w if rp is None else mth(N, L, "ADD", rp, w)
         near = N.new("ShaderNodeValue"); key(near.outputs[0], [(0, 0), (TH - .03, 0), (TH + .04, 1.0), (TH + .9, .25), (LEN / FPS + .2, .12)]); spot = mth(N, L, "MULTIPLY", mth(N, L, "EXPONENT", mth(N, L, "MULTIPLY", ha, -7.0)), near.outputs[0]); base = rng(N, L, th, .55, 1.45, 1.0, .35)
         lw = N.new("ShaderNodeLayerWeight"); lw.inputs[0].default_value = .5; edge = mth(N, L, "POWER", lw.outputs["Facing"], 3.2); lit = mth(N, L, "MULTIPLY", on, base)
-        if kind == "film": I = mth(N, L, "ADD", mth(N, L, "MULTIPLY", lit, mth(N, L, "MULTIPLY_ADD", edge, .30, .004)), mth(N, L, "ADD", mth(N, L, "MULTIPLY", front, 1.3), mth(N, L, "ADD", mth(N, L, "MULTIPLY", rp, .55), mth(N, L, "MULTIPLY", spot, 1.1))))
-        else: I = mth(N, L, "ADD", mth(N, L, "MULTIPLY", lit, mth(N, L, "MULTIPLY_ADD", edge, .9, .20)), mth(N, L, "ADD", mth(N, L, "MULTIPLY", front, 5.0), mth(N, L, "ADD", mth(N, L, "MULTIPLY", rp, 3.0), mth(N, L, "MULTIPLY", spot, 5.0))))
+        if kind == "film": I = mth(N, L, "ADD", mth(N, L, "MULTIPLY", lit, mth(N, L, "MULTIPLY_ADD", edge, .16, .0015)), mth(N, L, "ADD", mth(N, L, "MULTIPLY", front, .42), mth(N, L, "ADD", mth(N, L, "MULTIPLY", rp, .13), mth(N, L, "MULTIPLY", spot, .45))))
+        else: I = mth(N, L, "ADD", mth(N, L, "MULTIPLY", lit, mth(N, L, "MULTIPLY_ADD", edge, .30, .060)), mth(N, L, "ADD", mth(N, L, "MULTIPLY", front, 2.0), mth(N, L, "ADD", mth(N, L, "MULTIPLY", rp, 1.0), mth(N, L, "MULTIPLY", spot, 1.5))))
         I = mth(N, L, "MULTIPLY", I, gain); I = mth(N, L, "MULTIPLY", I, rng(N, L, mth(N, L, "ADD", fr.outputs[0], 0), -.13, -.05)); em = N.new("ShaderNodeEmission"); em.inputs[0].default_value = COL; L.new(I, em.inputs[1]); tr = N.new("ShaderNodeBsdfTransparent"); ad = N.new("ShaderNodeAddShader"); L.new(em.outputs[0], ad.inputs[0]); L.new(tr.outputs[0], ad.inputs[1]); L.new(ad.outputs[0], out.inputs[0]); m.cycles.emission_sampling = "NONE"; return m
     o = K.lathe([(max(DR * math.sin(ZT * i / 90), .0001), DR * math.cos(ZT * i / 90)) for i in range(91)], mk("film"), 200); o.location = DC; h = hexgrid(DR, th); h.data.materials.append(mk("wire"))
     for q in (o, h):
-        for a in ("diffuse", "glossy", "shadow", "transmission"): setattr(q, "visible_" + a, False)
+        for a in ("diffuse", "shadow", "transmission"): setattr(q, "visible_" + a, False)
 
 
 # ── the missile: stopped on the shield, high above the city ───────────────────────────────────────────
@@ -290,8 +350,8 @@ def spline(K_, t):
 
 
 z = CH.z
-CAM = {"open": {True: [(0, -20, -108, z - 16, 0, 0, z - 4, 30), (.95, -12, -136, z - 19, 0, 0, z - 5, 30), (2.75, 20, -1010, 250, 0, 0, 268, 28), (LEN / FPS, 44, -1110, 236, 0, 0, 268, 28)],
-                False: [(0, -20, -100, z - 12, 0, 0, z - 2, 30), (.95, -10, -122, z - 16, 0, 0, z - 3, 30), (2.75, 30, -900, 240, 0, 0, 268, 28), (LEN / FPS, 70, -1000, 226, 0, 0, 262, 28)]}}
+CAM = {"open": {True: [(0, -20, -108, z - 16, 0, 0, z - 4, 30), (.95, -12, -136, z - 19, 0, 0, z - 5, 30), (2.75, 20, -1020, 330, 0, 0, 262, 28), (LEN / FPS, 44, -1120, 316, 0, 0, 262, 28)],
+                False: [(0, -20, -100, z - 12, 0, 0, z - 2, 30), (.95, -10, -122, z - 16, 0, 0, z - 3, 30), (2.75, 30, -930, 330, 0, 0, 232, 27), (LEN / FPS, 70, -1030, 318, 0, 0, 228, 27)]}}
 
 
 CAM["chakra"] = {True: [(0, -26, -104, z - 26, 0, 0, z + 2, 30), (LEN / FPS, 22, -92, z - 8, 0, 0, z + 2, 30)], False: [(0, -46, -96, z - 22, 2, 0, z + 1, 30), (LEN / FPS, 34, -88, z - 6, 2, 0, z + 1, 30)]}
@@ -324,10 +384,12 @@ def bloom(p):
     """light spills softly around lamps, gold and the flash, as in a real night photo"""
     i = cv2.imread(p).astype(np.float32) / 255; h = i.shape[0]; b = np.clip(i.max(2, keepdims=True) - .62, 0, 1) / .38 * i; o = i.copy()
     for s, k in ((h * .004, .30), (h * .014, .26), (h * .045, .22)): o = 1 - (1 - np.clip(o, 0, 1)) * (1 - np.clip(cv2.GaussianBlur(b, (0, 0), s) * k, 0, 1))
+    if A.shot not in ("weap", "hit", "drone", "kusha", "cmd"):            # grade: deeper shadows, a little more colour
+        g = np.clip(o, 0, 1); g = g + .55 * (g * g * (3 - 2 * g) - g); y = g.mean(2, keepdims=True); o = y + (g - y) * 1.14
     cv2.imwrite(p[:-4] + ".jpg", (np.clip(o, 0, 1) * 255 + np.random.default_rng(0).uniform(0, 1, o.shape)).astype(np.uint8), [1, 95]); os.remove(p)
 
 
 t0 = time.time(); build(); linear(); print("built", round(time.time() - t0), "s", flush=True); S.render.engine = "CYCLES"; cy = S.cycles; cy.device = "CPU"; cy.samples = A.samples; cy.use_adaptive_sampling = True; cy.adaptive_threshold = .03; cy.use_denoising = True; cy.max_bounces = 3; cy.transparent_max_bounces = 40; cy.sample_clamp_indirect = 3; cy.sample_clamp_direct = 30; cy.caustics_reflective = cy.caustics_refractive = False; cy.volume_max_steps = 128; r = S.render
-r.resolution_x, r.resolution_y = (1080, 1920) if TALL else (1920, 1080); r.resolution_percentage = A.pct; r.use_motion_blur = True; r.motion_blur_shutter = .45; r.use_persistent_data = True; r.fps = FPS; r.image_settings.file_format = "PNG"; S.view_settings.view_transform = "AgX"; S.view_settings.look = "AgX - Punchy"; S.view_settings.exposure = dict(weap=.25, hit=.2, drone=.2, kusha=.25, cmd=.6, kill=.9, inc=1.0).get(A.shot, .85); S.frame_start, S.frame_end = 0, LEN - 1
+r.resolution_x, r.resolution_y = (1080, 1920) if TALL else (1920, 1080); r.resolution_percentage = A.pct; r.use_motion_blur = True; r.motion_blur_shutter = .45; r.use_persistent_data = True; r.fps = FPS; r.image_settings.file_format = "PNG"; S.view_settings.view_transform = "AgX"; S.view_settings.look = "AgX - Punchy"; S.view_settings.exposure = dict(weap=.25, hit=.2, drone=.2, kusha=.25, cmd=.6, kill=.9, inc=1.0, hosp=1.1).get(A.shot, .85); S.frame_start, S.frame_end = 0, LEN - 1
 F = [int(x) for x in A.frames.split(",")] if A.frames else [f for f in range(LEN) if f % int(A.part.split("/")[1]) == int(A.part.split("/")[0])]; os.makedirs(A.out, exist_ok=True)
 for f in F: t0 = time.time(); S.frame_set(f); r.filepath = f"{A.out}/f{f:04d}.png"; bpy.ops.render.render(write_still=True); bloom(r.filepath); print("frame", f, round(time.time() - t0), "s", flush=True)
