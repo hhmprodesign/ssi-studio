@@ -25,7 +25,7 @@ jobs:
           set -o pipefail
           env ${{ matrix.j.env || 'X=1' }} python studio/episodes/2027-01-02-sudarshan-chakra/blender_shield.py ${{ matrix.j.args }} --out out/${{ matrix.j.dir }} 2>&1 | grep -v "^Fra\|Saved\|^$\|INFO"
       - uses: actions/upload-artifact@v4
-        with: { name: "p-${{ matrix.j.id }}", path: out/, compression-level: 0, retention-days: 2 }
+        with: { name: "p-${{ matrix.j.id }}", path: out/, compression-level: 0, retention-days: 3 }
   join:
     needs: go
     runs-on: ubuntu-latest
